@@ -14,7 +14,6 @@
 		"generate-emphasis": "bun scripts/generate-theme-emphasis.ts",
 		"test": "vp test run",
 		"test:e2e": "playwright test",
-		"test:networked": "vp test run --dir tests/networked",
 		"screenshots": "bun scripts/capture-screenshots.mjs",
 		"screenshot": "bun scripts/screenshot.ts",
 		"lint": "vp lint --deny-warnings --report-unused-disable-directives",

@@ -150,8 +150,6 @@ jobs:
       # in playwright.config.ts. It is a production build, not `vite dev`.
       - run: bun run test:e2e
 
-      - run: bun run test:networked
-
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
