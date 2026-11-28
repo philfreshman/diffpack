@@ -8,8 +8,8 @@ gate, so nothing on this page has ever blocked a commit.
 That property cuts both ways — a backlog nobody gates on is a backlog nobody rereads. So the
 arrangement here is:
 
-- **The ten candidates standing on `development` are triaged below, once, with the evidence.**
-  Row 10 records a candidate that has since been closed.
+- **The nine candidates standing on `development` are triaged below, once, with the evidence.**
+  Rows 9 and 10 record candidates that have since been closed.
 - **CI fails a pull request that makes a *new* one runtime-reachable**
   (`fallow security --gate newly-reachable`, in the `fallow audit (PR gate)` job). There is
   deliberately no `--gate all` mode in fallow; gating on the whole backlog is the anti-feature it
@@ -44,7 +44,7 @@ bunx fallow security
 | 6 | `src/routes/__root.tsx:86` | XSS (CWE-79) | **not attacker-reachable** |
 | 7 | `src/routes/__root.tsx:88` | XSS (CWE-79) | **not attacker-reachable** |
 | 8 | `src/routes/__root.tsx:91` | XSS (CWE-79) | **not attacker-reachable** |
-| 9 | `scripts/check-cache-key-vectors.ts:10` | SSRF (CWE-918) | **not attacker-reachable — CI script** |
+| 9 | `scripts/check-cache-key-vectors.ts:10` | SSRF (CWE-918) | **closed — file deleted** |
 | 10 | `scripts/check-wasm-types.mjs:35` | Path traversal (CWE-22) | **closed — file deleted** |
 | 11 | `src/lib/registries/http.ts:100` | SSRF (CWE-918) | **guarded — asserted by test** |
 
@@ -124,23 +124,16 @@ highlight.js really does mark the line up, and on a line too long to highlight (
 
 `DIFF_BOOT_SCRIPT` is `buildDiffBootScript(diffWorkerUrl)` (`src/lib/worker/bootScript.ts`), built
 once when the module loads, not per request. Everything it interpolates is fixed at build time:
-the registry ids, the Go version pattern's source, the worker's fingerprinted asset URL, the
-installed engine version, the cache schema and similarity threshold, the 1.5 s timeout, the cache
-origin (`VITE_DIFFPACK_CACHE_ORIGIN` at build time, else `https://mcp.diffpack.io`), the names of
-the two `window` globals it leaves its result on, and the `ignore-whitespace-preference` parser,
+the registry ids, the Go version pattern's source, the worker's fingerprinted asset URL, the name
+of the `window` global it leaves its result on, and the `ignore-whitespace-preference` parser,
 which `readInHead` emits as source and which only ever yields `true` or `false`. Strings go in
-through `JSON.stringify`, except the two global names, which are constant identifiers; numbers go
-in as they are. None of them contains `<`, so none can close the `<script>` element early.
+through `JSON.stringify`, except the global's name, which is a constant identifier. None of them
+contains `<`, so none can close the `<script>` element early.
 
 The script does read untrusted input, but only after it is in the page and only as data. It splits
-`location.pathname` into a registry, a package and two versions, then uses them three ways: it
-compares them against constants, posts them to the worker as a `build-tree` message, and hashes
-them with SHA-256 into the `diff_id` it asks the cache for. It never writes them into the DOM and
-never evaluates them. The cache request goes to the constant origin with only the hex digest in its
-path, `credentials: "omit"` and no referrer, so the URL cannot steer it to another host either.
-
-A cache hit carries text from the server, but the script only hands it on. The app renders a cached
-patch through the same diff rows as the worker's, so it gets the escaping that rows 3–4 assert.
+`location.pathname` into a registry, a package and two versions, then uses them two ways: it
+compares them against constants and posts them to the worker as a `build-tree` message. It never
+writes them into the DOM, never evaluates them and sends no request of its own.
 
 It is inline for the same reason as the next three: it has to start the engine before hydration.
 
@@ -162,20 +155,16 @@ They are inline because they have to be: the first two run before the first pain
 `data-theme` and the tree width, which is what stops the page rendering in one theme and flipping;
 the third is gtag.js's bootstrap queue, which must exist before the async library lands.
 
-### 9 · `fetch()` in `check-cache-key-vectors.ts`
+### 9 · `fetch()` in `check-cache-key-vectors.ts` — closed
 
-The script backs `bun run check:vectors`: it downloads diffpack-server's
-`fixtures/cache-key-vectors.json` and fails unless ours is byte-identical. The URL is
-`https://raw.githubusercontent.com/philfreshman/diffpack-server/${serverRef}/${VECTORS_PATH}`,
-non-literal only because `serverRef` is the first command-line argument, or the pinned commit
-without one.
+The script is gone. It backed `bun run check:vectors`, which downloaded diffpack-server's
+`fixtures/cache-key-vectors.json` from `raw.githubusercontent.com` and failed unless ours was
+byte-identical. The app stopped reading diffpack-server's diff cache when the server was shut
+down, so the fixture, the check and the script went with it. The row is kept for the same reason
+as row 10.
 
-The host is fixed before the argument appears: the authority ends at the first `/`, so a ref can
-change only the path on `raw.githubusercontent.com`. And the argument is not untrusted: CI runs the
-two `package.json` scripts, which pass nothing or the literal `development`, and anyone else who
-passes a ref is the person running the script on their own machine. The script is not part of the
-app, so fallow puts its blast radius at 0. What it downloads is compared byte for byte and then
-dropped. It is never written, parsed or run.
+It was never reachable in any case: the host was fixed before the one argument, a git ref, could
+appear, CI passed nothing or the literal `development`, and fallow put its blast radius at 0.
 
 ### 10 · `path.join()` in `check-wasm-types.mjs` — closed
 

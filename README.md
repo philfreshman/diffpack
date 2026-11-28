@@ -115,9 +115,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#the-engine) for the detail.
 
 <br>
 
-### The four repositories
+### The three repositories
 
-diffpack is split across four repositories that are meant to be cloned as siblings under one
+diffpack is split across three repositories that are meant to be cloned as siblings under one
 parent directory — which is what `DIFFPACK_ENGINE_LOCAL=../diffpack-engine/pkg` and every relative
 path below assumes:
 
@@ -125,8 +125,7 @@ path below assumes:
 <parent>/
 ├── diffpack/          github.com/philfreshman/diffpack
 ├── diffpack-engine/   github.com/philfreshman/diffpack-engine
-├── diffpack-proxy/    github.com/philfreshman/diffpack-proxy
-└── diffpack-server/   github.com/philfreshman/diffpack-server
+└── diffpack-proxy/    github.com/philfreshman/diffpack-proxy
 ```
 
 | Repo | What lives there |
@@ -134,7 +133,6 @@ path below assumes:
 | **diffpack** | The web app — TanStack Start, the UI, the registry adapters, the worker that drives the engine. Deployed to [diffpack.io](https://diffpack.io). |
 | **diffpack-engine** | The Rust crate compiled to WebAssembly: fetching archives, extraction, the diff and the file tree. Published to npm as `@philfreshman/diffpack-engine` and consumed by the app as a pinned dependency; the app never builds it. |
 | **diffpack-proxy** | A Cloudflare Worker that fetches Packagist's version metadata and Composer archives for the browser and adds the CORS header they lack. It streams the bytes without storing them and serves only archives Packagist lists. The app calls it for Composer versions and Go keyword search, the engine for Composer archives. |
-| **diffpack-server** | An MCP server at `mcp.diffpack.io` that diffs packages for AI agents with the same engine, natively, and caches the results. The app reads that cache by `diff_id` and computes the key itself, held to the server's `fixtures/cache-key-vectors.json`. |
 
 Nothing links them at build time except that npm package (the proxy is reached over HTTP, at run
 time), so a change that crosses a boundary crosses a release: see
@@ -151,8 +149,6 @@ time), so a change that crosses a boundary crosses a release: see
 | `bun run preview` | serve the production build |
 | `bun run test` | unit tests (Vitest, through `vp test run`) |
 | `bun run test:e2e` | Playwright — hits the real registries, so slow and online |
-| `bun run test:networked` | the cache key checked against the live diffpack-server's own `diff_id`s |
-| `bun run check:vectors` | `fixtures/cache-key-vectors.json` is byte-identical to the server's at a pinned commit (`:development` compares with the server's tip) |
 | `bun run screenshots` | recapture the reference set (`scripts/capture-screenshots.mjs`) |
 | `bun run typecheck` | `tsc --noEmit` |
 | `bun run lint` · `lint:fix` | `vp lint` (oxlint): check · apply safe fixes |
