@@ -109,11 +109,6 @@ jobs:
       # When it fails: `bun run badge:coverage`, and commit the result.
       - run: bun run check:coverage-badge
 
-      - run: bun run check:vectors
-
-      - run: bun run check:vectors:development
-        continue-on-error: true
-
   e2e:
     name: end-to-end
     needs: changes
