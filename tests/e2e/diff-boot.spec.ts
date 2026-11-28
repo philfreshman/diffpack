@@ -13,6 +13,8 @@ async function recordWorkerRequests(page: Page) {
 		const posted: unknown[] = [];
 		(window as unknown as Record<string, unknown>).__posted = posted;
 
+		// fallow-ignore-next-line added-suppression -- type-aware linting flags the prototype method this patch re-applies
+		// oxlint-disable-next-line typescript/unbound-method -- applied below with the patched worker as `this`
 		const original = Worker.prototype.postMessage;
 		Worker.prototype.postMessage = function patched(
 			this: Worker,
@@ -47,8 +49,6 @@ test("builds the comparison without waiting for React", async ({ page }) => {
 
 	const outcome = await page.evaluate(async () => {
 		type Reply = { id?: number; ok?: boolean; error?: string };
-		const holder = window as unknown as Record<string, unknown>;
-		await (holder.__diffpackEntryBoot as { served: Promise<unknown> }).served;
 		const boot = (window as unknown as Record<string, unknown>)
 			.__diffpackDiffBoot as
 			| { worker: Worker; id: number; replies: Reply[] }

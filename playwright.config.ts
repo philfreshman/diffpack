@@ -4,8 +4,6 @@ import { defineConfig } from "@playwright/test";
 const port = Number(process.env.PORT ?? 4321);
 const baseURL = process.env.BASE_URL ?? `http://localhost:${port}`;
 
-const ALWAYS_MISSING_CACHE = "http://127.0.0.1:9";
-
 export default defineConfig({
 	testDir: "./tests/e2e",
 	// Real registry downloads: slow and network-dependent.
@@ -24,9 +22,8 @@ export default defineConfig({
 				// Always a fresh production build: dev-only runs have let defects through.
 				// `--strictPort`, or preview moves to another port while Playwright keeps
 				// polling this one and tests another worktree's server.
-				command: `bun run build && bunx vite preview --port ${port} --strictPort`,
+				command: `bun run build && bunx vp preview --port ${port} --strictPort`,
 				env: {
-					VITE_DIFFPACK_CACHE_ORIGIN: ALWAYS_MISSING_CACHE,
 					VITE_DIFFPACK_DESIGN_GALLERY: "true",
 				},
 				url: baseURL,

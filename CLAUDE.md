@@ -18,11 +18,13 @@ Bun only. No Rust toolchain: the engine arrives prebuilt as `@philfreshman/diffp
 
 ```bash
 bun install
-bun run dev              # Vite on :4321
+bun run dev              # vp dev (Vite) on :4321
 bun run typecheck        # tsc --noEmit
-bun run lint             # oxlint, unused disable comments fail too
-bun run format           # oxfmt --check (tabs, double quotes); bunx oxfmt writes
-bun run test             # unit: bun test tests/unit, no network, ~1s
+bun run lint             # vp lint (oxlint), unused disable comments fail too
+bun run lint:fix         # vp lint --fix, applies safe fixes
+bun run format           # vp fmt (oxfmt), rewrites files in place (tabs, double quotes)
+bun run format:check     # vp fmt --check, what the hook and CI run
+bun run test             # unit: vp test run (Vitest), no network, ~1s
 bun run test:e2e         # Playwright: production build + real registries, slow and online
 bun run generate-routes  # tsr generate, after adding or renaming a file in src/routes/
 bun run generate-emphasis # rewrite themeEmphasis.gen.ts, after a highlight.js upgrade or a theme change
@@ -32,14 +34,17 @@ bun run check:coverage-gaps # fail if a file or export in src/lib has no unit te
 bun run ci-failure 258   # why a PR's CI failed: error excerpts, plus Playwright's errors for e2e (--run <id> for a run)
 ```
 
-- One unit test: `bun test tests/unit/session/diffSession.test.ts` (add `-t "<name>"` to narrow).
+- One unit test: `vp test run tests/unit/session/diffSession.test.ts` (add `-t "<name>"` to narrow).
+- The unit tests run on Vitest through Vite+, configured by the `test` block in `vite.config.ts`.
+  Under Vitest that file loads none of the app's plugins: the tests only import `src/lib`, and
+  Nitro would otherwise replace the test environment with its own and add a setup file to every run.
 - One e2e spec: `bunx playwright test tests/e2e/file-tree.spec.ts`. It builds and serves the app
   itself with `--strictPort`; use `PORT=4399` to stay out of another worktree's way, or
   `BASE_URL=http://localhost:4321` to point at a server already running and skip the rebuild.
 - `VITE_DIFFPACK_PROXY_ORIGIN` points the Composer and Go adapters and the engine at another proxy, such as
   `http://localhost:8787` for `bun run dev` in `../diffpack-proxy`. Unset, both use the deployed
   `https://diffpack-proxy.philipswiezak.workers.dev`, and so does every e2e run.
-- The pre-commit hook runs typecheck, lint, format, test, then `fallow audit` against the branch's
+- The pre-commit hook runs typecheck, lint, format:check, test, then `fallow audit` against the branch's
   upstream. Run those before committing rather than finding out from the hook.
 - `src/routeTree.gen.ts` and `src/lib/diff/themeEmphasis.gen.ts` are generated and committed. Do
   not edit them by hand; `themeEmphasis.test.ts` fails when the second is out of date.
@@ -47,12 +52,11 @@ bun run ci-failure 258   # why a PR's CI failed: error excerpts, plus Playwright
 ## Layout and boundaries
 
 ```
-fixtures/        diffpack-server's cache-key vectors, byte for byte (see "The server's cache")
 src/routes/      TanStack Start file routes: parse the URL, hand it to a component
 src/components/  React. One folder per component that has a stylesheet: Foo/{Foo.tsx,Foo.module.css}
 src/lib/         Pure TypeScript: no React, no DOM rendering, unit-tested
 src/styles/      globals.css: the token layer, the reset, view transitions
-tests/unit/      bun:test, mirrors src/lib/
+tests/unit/      Vitest (`vite-plus/test`), mirrors src/lib/
 tests/e2e/       Playwright, the only place the wasm, the worker and the DOM run
 ```
 
@@ -176,44 +180,16 @@ Rules in `diffWorkerClient.ts` that look optional and are not:
 - **A read is refused unless its comparison is the active one** (`active`, cleared when a build
   fails). The engine would otherwise answer from whatever diff it holds.
 - **The boot script gets there first.** `buildDiffBootScript` runs inline in `<head>` and parses
-  the URL before hydration. It first asks the server's cache (below) and leaves the answer on
-  `window.__diffpackEntryBoot`; on a miss, a failure or a timeout it spawns the worker, posts
-  `build-tree` and leaves that on `window.__diffpackDiffBoot`, unless the client has marked the
-  lookup `abandoned` by asking for another comparison. The clients adopt either only when the
-  `comparisonKey` matches, and nothing reaches the worker client before the boot lookup settles. Since the script cannot import
-  anything, it restates the registry path rules, the `Comparison` fields and the cache key inline.
-  `tests/unit/worker/bootScript.test.ts` runs its output against the real client and against the
-  cache-key vectors, so update it together with any change to any of them.
+  the URL before hydration. It spawns the worker, posts `build-tree` and leaves that on
+  `window.__diffpackDiffBoot`. The client adopts it only when the `comparisonKey` matches. Since
+  the script cannot import anything, it restates the registry path rules and the `Comparison`
+  fields inline. `tests/unit/worker/bootScript.test.ts` runs its output against the real client,
+  so update it together with any change to either.
 
 `src/lib/session/diffSession.ts` is the store above the client (TanStack Store). It is told two
 things, in either order: what the URL says (`follow`) and the whitespace answer
 (`answerWhitespace`). It builds nothing until it has both, drops replies whose `comparisonKey` is no
 longer current, and opens the URL's file once the tree is ready.
-
-## The server's cache
-
-`src/lib/cache/`. diffpack-server caches the diffs it computes for AI agents under a `diff_id`,
-and the app reuses them. `diffKey.ts` is the key from the server's `docs/cache-key.md`;
-`entryLookup.ts` asks `GET https://mcp.diffpack.io/diffs/v1/{diff_id}` (the store is private, so
-the server reads it); `cachedDiffClient.ts` sits in front of the worker client with the same
-interface and is what the session talks to.
-
-- **A miss must be invisible.** Every way a lookup can go wrong (404, network error, a body that is
-  not an entry, an entry for another comparison, 1.5 s without response headers) is a miss, and a miss is
-  the worker, which stays the source of truth. A file a cached entry has no patch for is worked out
-  by the worker too.
-- **Only the `diff_id` leaves the page.** No cookies, no referrer: the page URL names the package.
-- **The key only matches when the engines do.** The engine version is part of the key, read from the
-  installed `@philfreshman/diffpack-engine`. The app and the server pin it independently, so while
-  their pins differ every lookup misses, harmlessly, and an engine bump here moves every key.
-- **`fixtures/cache-key-vectors.json` is the server's file, not a copy to edit.** It is byte-identical
-  to diffpack-server's at the commit pinned in `scripts/check-cache-key-vectors.ts`, which
-  `bun run check:vectors` enforces in CI. To take new vectors, move the pin and re-download.
-  `check:vectors:development` compares with the server's development tip as a non-blocking CI step,
-  so new vectors there show up as a warning.
-  `bun run test:networked` compares keys with the live server's directly.
-- The e2e build points the cache at a closed port, so specs other than `cached-diff.spec.ts` always
-  miss and keep testing the worker.
 
 ## Vulnerabilities (OSV.dev)
 
@@ -351,7 +327,7 @@ what, the primitives to build from, and the screenshot check to run before you a
 
 ## Deployment
 
-Vercel, through the Nitro Vite plugin: `vite build` writes `.vercel/output/` (static assets plus one
+Vercel, through the Nitro Vite plugin: `vp build` writes `.vercel/output/` (static assets plus one
 server function).
 
 - **Headers, redirects and routing go in `nitro({ routeRules })` in `vite.config.ts`, not

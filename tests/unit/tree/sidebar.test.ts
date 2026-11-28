@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { readFile } from "node:fs/promises";
+import { describe, expect, test } from "vite-plus/test";
 import {
 	TREE_COLLAPSED,
 	TREE_POSITION,
@@ -44,13 +45,13 @@ function fakeClock() {
 
 	return {
 		waiting,
-		after(ms: number, fire: () => void) {
+		after: (ms: number, fire: () => void) => {
 			waiting.push({ ms, fire });
 		},
-		elapse() {
+		elapse: () => {
 			for (const { fire } of waiting.splice(0)) fire();
 		},
-		elapseFirst() {
+		elapseFirst: () => {
 			waiting.shift()?.fire();
 		},
 	};
@@ -75,6 +76,8 @@ function page(store: SettingStore = memoryStore()) {
 		// What the pre-paint script does for a visitor who left it shut.
 		loadShut: () => html.toggleAttribute("data-tree-collapsed", true),
 		runPrePaintScript: () =>
+			// fallow-ignore-next-line added-suppression -- evaluating the generated script source is what this test checks
+			// oxlint-disable-next-line typescript/no-implied-eval -- runs the pre-paint script source, as the browser does
 			new Function("document", "localStorage", TREE_WIDTH_SCRIPT)(
 				document,
 				store,
@@ -299,7 +302,7 @@ describe("snapping shut", () => {
 
 	test("waits exactly as long as the stylesheet takes to animate it", async () => {
 		// The wait is `--duration-fast` written again in TypeScript.
-		const css = await Bun.file("src/styles/globals.css").text();
+		const css = await readFile("src/styles/globals.css", "utf8");
 		const duration = css.match(/--duration-fast:\s*(\d+)ms;/)?.[1];
 		const { clock } = letGoPastTheMinimum();
 

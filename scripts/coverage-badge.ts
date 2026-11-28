@@ -1,7 +1,7 @@
-import { $ } from "bun";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { $ } from "bun";
 
 const BADGE_PATH = ".github/badges/coverage.svg";
 const MEASURED_SOURCE = "src/";
@@ -49,7 +49,7 @@ async function unitTestLcov(): Promise<string> {
 	const coverageDir = await mkdtemp(join(tmpdir(), "diffpack-coverage-"));
 	try {
 		const run =
-			await $`bun test tests/unit --coverage --coverage-reporter=lcov --coverage-dir=${coverageDir}`
+			await $`vp test run --coverage --coverage.reporter=lcovonly --coverage.reportsDirectory=${coverageDir}`
 				.quiet()
 				.nothrow();
 		if (run.exitCode !== 0) {
@@ -94,7 +94,7 @@ function colourFor(percent: number): string {
 }
 
 function textWidth(text: string): number {
-	const width = [...text].reduce(
+	const width = Array.from(text).reduce(
 		(sum, character) =>
 			sum + (VERDANA_11PX_WIDTHS[character] ?? AVERAGE_CHARACTER_WIDTH),
 		0,

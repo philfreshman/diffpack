@@ -1,4 +1,3 @@
-import rowStyles from "#/components/diff/DiffRow/DiffRow.module.css";
 import type { VirtualRowProps } from "#/components/diff/virtualRow.ts";
 import { IconButton } from "#/components/ui/IconButton/IconButton.tsx";
 import {
@@ -7,6 +6,7 @@ import {
 	UnfoldIcon,
 } from "#/components/ui/icons.tsx";
 import type { DiffRow, Expander } from "#/lib/diff/computeVisibility.ts";
+import rowStyles from "#/components/diff/DiffRow/DiffRow.module.css";
 import styles from "./CollapsedRow.module.css";
 
 type Fold = Extract<DiffRow, { kind: "collapsed" }>;
@@ -19,7 +19,7 @@ export function CollapsedRow({
 	index,
 	style,
 	ref,
-}: VirtualRowProps & { fold: Fold; onReveal(expander: Expander): void }) {
+}: VirtualRowProps & { fold: Fold; onReveal: (expander: Expander) => void }) {
 	const stepped = STEPPED_ORDER.flatMap((direction) =>
 		fold.expanders.filter((it) => it.direction === direction),
 	);
@@ -73,7 +73,7 @@ function ExpandButton({
 }: {
 	expander: Expander;
 	icon?: Expander["direction"];
-	onReveal(expander: Expander): void;
+	onReveal: (expander: Expander) => void;
 }) {
 	const count = expander.end - expander.start + 1;
 	const Arrow =

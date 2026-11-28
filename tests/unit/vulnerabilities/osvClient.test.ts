@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vite-plus/test";
 import { createOsvClient, osvClient } from "#/lib/vulnerabilities/osvClient.ts";
 import { json, stubFetch } from "../registries/fetchStub.ts";
 import jinjaGithub from "./fixtures/GHSA-462w-v97r-4m45.json" with { type: "json" };
@@ -8,7 +8,9 @@ import jinjaPysec from "./fixtures/PYSEC-2019-217.json" with { type: "json" };
 const QUERY_URL = "https://api.osv.dev/v1/query";
 
 function bodyOf(init: RequestInit | undefined): unknown {
-	return JSON.parse(String(init?.body));
+	const body = init?.body;
+	if (typeof body !== "string") throw new TypeError("Expected a JSON body");
+	return JSON.parse(body);
 }
 
 describe("the OSV.dev client's request", () => {
