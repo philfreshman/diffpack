@@ -18,7 +18,6 @@ export default defineConfig({
 			".claude/",
 			".github/",
 			"docs/",
-			"fixtures/",
 			"public/",
 			"rule-packs/",
 			".fallowrc.jsonc",
