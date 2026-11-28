@@ -11,11 +11,10 @@ import type {
 } from "#/components/diff/virtualRow.ts";
 import { gutterChars } from "#/lib/diff/gutter.ts";
 import { highlightAppearance } from "#/lib/diff/highlightThemes.ts";
-import { isAnchoredRow, type LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { TextRange } from "#/lib/diff/inlineChange.ts";
+import { isAnchoredRow, type LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { SplitSide } from "#/lib/diff/pairSplitRows.ts";
 import { emphasisStyle } from "#/lib/diff/themeEmphasis.ts";
-import styles from "./DiffView.module.css";
 import { useAnchorSeek } from "./useAnchorSeek.ts";
 import { useOneSidedSelection } from "./useOneSidedSelection.ts";
 import {
@@ -23,6 +22,7 @@ import {
 	useRowVirtualizer,
 } from "./useRowVirtualizer.ts";
 import { useScrollMemory } from "./useScrollMemory.ts";
+import styles from "./DiffView.module.css";
 
 export interface DiffViewProps {
 	file: FileModelControls;
@@ -32,7 +32,7 @@ export interface DiffViewProps {
 	showSigns: boolean;
 	autohideScrollbar: boolean;
 	anchor: LineAnchor | null;
-	onSelectLine(anchor: LineAnchor): void;
+	onSelectLine: (anchor: LineAnchor) => void;
 	/** `null` until the stored theme has been read. */
 	highlightTheme: string | null;
 }
@@ -125,7 +125,7 @@ interface VirtualRowsProps {
 	file: FileModelControls;
 	virtualizer: RowVirtualizer;
 	anchor: LineAnchor | null;
-	onSelectLine(anchor: LineAnchor): void;
+	onSelectLine: (anchor: LineAnchor) => void;
 }
 
 interface DiffScrollerProps extends VirtualRowsProps {

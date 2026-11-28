@@ -1,6 +1,6 @@
+import type { HighlightThemeControls } from "#/components/diff/useHighlightTheme.ts";
 import { ThemeSwitch } from "#/components/theme/ThemeSwitch/ThemeSwitch.tsx";
 import { useThemeSelection } from "#/components/theme/useThemeSelection.ts";
-import type { HighlightThemeControls } from "#/components/diff/useHighlightTheme.ts";
 import { SettingsIcon } from "#/components/ui/icons.tsx";
 import {
 	ChoiceOption,
@@ -13,11 +13,11 @@ import styles from "./SettingsMenu.module.css";
 
 export interface SettingsMenuProps {
 	ignoreWhitespace: boolean;
-	onIgnoreWhitespaceChange(ignore: boolean): void;
+	onIgnoreWhitespaceChange: (ignore: boolean) => void;
 	showSigns: boolean;
-	onShowSignsChange(show: boolean): void;
+	onShowSignsChange: (show: boolean) => void;
 	autohideScrollbar: boolean;
-	onAutohideScrollbarChange(autohide: boolean): void;
+	onAutohideScrollbarChange: (autohide: boolean) => void;
 	/** Passed in, not called here: the viewer must read the same hook instance. */
 	highlight: HighlightThemeControls;
 }

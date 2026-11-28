@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { SkyView } from "./skyView.ts";
 import {
 	advanceStarSky,
 	createStarSky,
@@ -6,19 +7,18 @@ import {
 	fitStarSky,
 	type StarSky,
 } from "./starSky.ts";
-import type { SkyView } from "./skyView.ts";
 
 const SHOOTING_MIN_MS = 14000;
 const SHOOTING_MAX_MS = 30000;
 
 interface CameraSway {
-	aim(event: PointerEvent): void;
-	follow(seconds: number): void;
+	aim: (event: PointerEvent) => void;
+	follow: (seconds: number) => void;
 }
 
 interface Frames {
-	draw(now: number): void;
-	launch(now: number): void;
+	draw: (now: number) => void;
+	launch: (now: number) => void;
 }
 
 export function startStarField(

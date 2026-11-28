@@ -1,8 +1,7 @@
 import { Store } from "@tanstack/react-store";
-import { cachedDiffClient } from "#/lib/cache/cachedDiffClient.ts";
 import { type FailureCode, failureOf } from "#/lib/failure/failure.ts";
 import type { DiffSlug } from "#/lib/url/slug.ts";
-import type { DiffClient } from "#/lib/worker/diffWorkerClient.ts";
+import { type DiffClient, diffClient } from "#/lib/worker/diffWorkerClient.ts";
 import {
 	type ArchiveFetched,
 	type Comparison,
@@ -274,4 +273,4 @@ export function createDiffSession(client: DiffClient) {
 }
 
 // Only effects write to it, so on the server it cannot leak between SSR renders.
-export const diffSession = createDiffSession(cachedDiffClient);
+export const diffSession = createDiffSession(diffClient);

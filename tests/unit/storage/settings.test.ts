@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vite-plus/test";
 import { GA_SCRIPT } from "#/lib/analytics.ts";
 import * as settings from "#/lib/storage/settings.ts";
 import {
@@ -223,6 +223,8 @@ function storesWithNothingFor(key: string): Array<[string, unknown]> {
 }
 
 function readInHeadFrom(setting: HeadSetting<unknown>, store: unknown) {
+	// fallow-ignore-next-line added-suppression -- evaluating the generated script source is what this test checks
+	// oxlint-disable-next-line typescript/no-implied-eval -- runs the generated head script, as the browser does
 	return new Function("localStorage", `return ${readInHead(setting)};`)(store);
 }
 

@@ -7,12 +7,12 @@ import {
 	useRef,
 	useState,
 } from "react";
-import iconButtonStyles from "#/components/ui/IconButton/IconButton.module.css";
 import {
 	CheckIcon,
 	ChevronLeftIcon,
 	ChevronRightIcon,
 } from "#/components/ui/icons.tsx";
+import iconButtonStyles from "#/components/ui/IconButton/IconButton.module.css";
 import popoverStyles from "#/components/ui/Popover/Popover.module.css";
 import styles from "./OptionsMenu.module.css";
 
@@ -113,7 +113,7 @@ export function ToggleOption({
 }: {
 	label: string;
 	on: boolean;
-	onChange(on: boolean): void;
+	onChange: (on: boolean) => void;
 }) {
 	return (
 		<ChoiceOption label={label} chosen={on} onChoose={() => onChange(!on)} />
@@ -129,7 +129,7 @@ export function ChoiceOption({
 }: {
 	label: string;
 	chosen: boolean;
-	onChoose(): void;
+	onChoose: () => void;
 	closesMenu?: boolean;
 } & Omit<ComponentProps<"button">, "className" | "onClick" | "type">) {
 	const closeMenuThen = use(CloseMenuThenContext);

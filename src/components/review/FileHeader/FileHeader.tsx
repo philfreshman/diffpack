@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { IconButton } from "#/components/ui/IconButton/IconButton.tsx";
-import { Kbd } from "#/components/ui/Kbd/Kbd.tsx";
 import {
 	ChevronDownIcon,
 	CloseIcon,
@@ -8,6 +7,7 @@ import {
 	FoldIcon,
 	UnfoldIcon,
 } from "#/components/ui/icons.tsx";
+import { Kbd } from "#/components/ui/Kbd/Kbd.tsx";
 import { diffStat, type StatBlock } from "#/lib/review/fileStream.ts";
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
 import styles from "./FileHeader.module.css";
@@ -21,14 +21,14 @@ const STAT_KINDS: readonly StatBlock[] = ["added", "removed", "neutral"];
 interface FileHeaderProps {
 	entry: DiffFileEntry;
 	open: boolean;
-	onOpenChange(open: boolean): void;
+	onOpenChange: (open: boolean) => void;
 	viewed: boolean;
-	onViewedChange(viewed: boolean): void;
-	onOpenFile?(): void;
-	onSelect?(): void;
-	onClose?(): void;
+	onViewedChange: (viewed: boolean) => void;
+	onOpenFile?: () => void;
+	onSelect?: () => void;
+	onClose?: () => void;
 	expandAll: boolean | null;
-	onExpandAllChange(expandAll: boolean): void;
+	onExpandAllChange: (expandAll: boolean) => void;
 }
 
 export function FileHeader({

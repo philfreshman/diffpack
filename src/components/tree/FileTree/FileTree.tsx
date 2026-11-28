@@ -12,16 +12,16 @@ import {
 } from "#/components/ui/icons.tsx";
 import { rowKey, type TreeRow } from "#/lib/tree/visibility.ts";
 import type { DiffFileEntry, DiffStatus } from "#/lib/worker/protocol.ts";
-import styles from "./FileTree.module.css";
 import { useTreeNavigation } from "./useTreeNavigation.ts";
+import styles from "./FileTree.module.css";
 
 export interface FileTreeProps {
 	rows: readonly TreeRow[];
 	selectedPath: string;
 	viewedPaths?: ReadonlySet<string>;
 	lineCounts?: boolean;
-	onOpenFile(path: string): void;
-	onToggleFolder(path: string, expanded: boolean): void;
+	onOpenFile: (path: string) => void;
+	onToggleFolder: (path: string, expanded: boolean) => void;
 }
 
 const NONE_VIEWED: ReadonlySet<string> = new Set();
@@ -81,8 +81,8 @@ interface FileTreeRowProps {
 	selected: boolean;
 	viewed: boolean;
 	lineCounts: boolean;
-	onActivate(row: TreeRow): void;
-	onFocus(key: string): void;
+	onActivate: (row: TreeRow) => void;
+	onFocus: (key: string) => void;
 	register: RefObject<Map<string, HTMLElement>>;
 }
 function FileTreeRow({
