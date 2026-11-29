@@ -1,4 +1,7 @@
-import type { UploadDiffClient } from "#/lib/worker/diffWorkerClient.ts";
+import {
+	diffClient,
+	type UploadDiffClient,
+} from "#/lib/worker/diffWorkerClient.ts";
 import type { ArchivePair, UploadComparison } from "#/lib/worker/protocol.ts";
 import { createComparisonSession } from "./diffSession.ts";
 
@@ -71,3 +74,5 @@ export function createUploadSession(client: UploadDiffClient) {
 		readFile: comparisons.readFile,
 	};
 }
+
+export const uploadSession = createUploadSession(diffClient);
