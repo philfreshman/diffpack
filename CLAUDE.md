@@ -195,10 +195,16 @@ things, in either order: what the URL says (`follow`) and the whitespace answer
 longer current, and opens the URL's file once the tree is ready. A ready comparison the engine no
 longer holds (`client.holds`, false once an upload replaced it) is built again.
 
-`/upload` is the one page outside "a diff is a URL". `src/lib/session/uploadSession.ts` is the same
-comparison session (`createComparisonSession`), told the two files (`compare`), the whitespace
-answer and the open file directly instead of through the URL. The files live only in memory: the
-page clears the session when it unmounts, and a reload starts from empty pickers. Files over
+`/custom` is the one page outside "a diff is a URL". The files are picked in `CustomDialog`, which
+`__root.tsx` mounts once and which the landing page's Custom tile and the registry switcher's
+Custom item open without navigating. `customPicker` (`src/lib/upload/customPicker.ts`) holds the
+dialog's state: open or shut, the two picks, and the pair last compared, which the `/custom`
+header shows in its version fields. Its `compare` hands that pair to
+`src/lib/session/uploadSession.ts`, the same comparison session (`createComparisonSession`), told
+the two files, the whitespace answer and the open file directly instead of through the URL. The
+files live only in memory, so a reload lands on an empty `/custom` and opens the dialog. The page
+does not clear the session when it unmounts: React's StrictMode mounts it twice in development,
+and a cleanup would drop the comparison the dialog has just started. Files over
 `MAX_ARCHIVE_MEGABYTES` (`src/lib/upload/archiveSize.ts`) are refused before they are read. There
 is no OSV lookup for an upload, since it names no package or version.
 
