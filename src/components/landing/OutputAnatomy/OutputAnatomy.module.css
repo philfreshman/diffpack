@@ -4,7 +4,15 @@
 	initial-value: 1;
 }
 
+@property --settle {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
+
 .anatomy {
+	--lift: calc(var(--spread) * (1 - var(--settle)));
+
 	display: grid;
 	gap: var(--gap-section);
 	margin: 0;
@@ -18,10 +26,8 @@
 }
 
 .anatomy:is(:hover, :focus-within) {
-	--spread: 0;
+	--settle: 1;
 }
-
-/* Scene: an orthographic stage, so no perspective anywhere above the world */
 
 .scene {
 	position: relative;
@@ -136,11 +142,9 @@
 	width: 0.8cqi;
 }
 
-/* Layers: each floats at its own depth and settles onto the plate as --spread reaches 0 */
-
 .layer {
 	transform: translateZ(
-		calc((var(--spread) * var(--layer-depth) + 0.05) * 12cqi)
+		calc((var(--lift) * var(--layer-depth) + 0.05) * 12cqi)
 	);
 }
 
@@ -192,7 +196,7 @@
 	width: 0;
 	height: calc(var(--layer-depth) * 12cqi);
 	border-inline-start: var(--border-width) dashed var(--color-muted);
-	transform: rotateX(-90deg) scaleY(var(--spread));
+	transform: rotateX(-90deg) scaleY(var(--lift));
 	transform-origin: top;
 }
 
@@ -210,8 +214,6 @@
 	top: 100%;
 	left: 100%;
 }
-
-/* Labels: billboards that face the viewer and sit in front of every layer */
 
 .tag {
 	position: absolute;
@@ -231,7 +233,7 @@
 	text-transform: uppercase;
 	white-space: nowrap;
 	transform-origin: 0 0;
-	opacity: var(--spread);
+	opacity: var(--lift);
 	transform: rotateZ(38deg) rotateX(-54deg) translateZ(80cqi)
 		translate(calc(-100% - var(--leader) * 1cqi), -50%);
 }
@@ -265,8 +267,6 @@
 	background-color: var(--color-brand);
 	color: var(--color-brand-foreground);
 }
-
-/* Toolbar layer */
 
 .toolbar {
 	display: flex;
@@ -314,8 +314,6 @@
 	color: var(--color-added);
 	font-weight: var(--weight-strong);
 }
-
-/* File tree layer */
 
 .tree {
 	display: flex;
@@ -384,8 +382,6 @@
 .removed {
 	color: var(--color-removed);
 }
-
-/* Split diff layer */
 
 .split {
 	display: grid;
@@ -511,8 +507,6 @@
 	}
 }
 
-/* Legend: the text alternative for the scene, and its key */
-
 .legend {
 	display: grid;
 }
@@ -564,17 +558,15 @@
 	white-space: nowrap;
 }
 
-/* Motion: a slow settle and spread. Hover or focus holds the card settled. */
-
 @media (prefers-reduced-motion: no-preference) {
 	.anatomy {
 		animation: settle-and-spread calc(var(--duration-loop) * 1.5)
 			var(--ease-snap) infinite;
-		transition: --spread var(--duration-slow) var(--ease-snap);
+		transition: --settle var(--duration-slow) var(--ease-snap);
 	}
 
 	.anatomy:is(:hover, :focus-within) {
-		animation-name: none;
+		animation-play-state: paused;
 	}
 }
 
