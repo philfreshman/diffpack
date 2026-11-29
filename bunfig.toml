@@ -6,7 +6,9 @@
 minimumReleaseAge = 1209600
 # Vite+ and the tools it pins exactly (Vitest, oxlint, oxfmt, tsrs and their
 # per-platform binaries) are exempt, so the toolchain can follow a Vite+
-# release before it is 14 days old. Bun takes no wildcards here, and a
+# release before it is 14 days old. So is @philfreshman/diffpack-engine,
+# which this project releases itself, so the app can move to an engine
+# release on the day it is published. Bun takes no wildcards here, and a
 # platform binary missing from this list is skipped without an error.
 minimumReleaseAgeExcludes = [
 	"@oxc-project/runtime",
@@ -50,6 +52,7 @@ minimumReleaseAgeExcludes = [
 	"@oxlint/binding-win32-ia32-msvc",
 	"@oxlint/binding-win32-x64-msvc",
 	"@oxlint/plugins",
+	"@philfreshman/diffpack-engine",
 	"@tsrs/darwin-arm64",
 	"@tsrs/darwin-x64",
 	"@tsrs/linux-arm64-gnu",
