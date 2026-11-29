@@ -115,3 +115,43 @@ test("compares a sample straight from the landing page, with no transition", asy
 		await page.evaluate(() => document.activeViewTransition ?? null),
 	).toBeNull();
 });
+
+test("shows each sample's registry in the rolling picker, even after it was scrolled", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const roller = page.getByTestId("registry-roller");
+	await expect(
+		page.getByTestId("compare-bar").locator("[data-ready]").first(),
+	).toBeAttached();
+
+	const samples = [
+		["serde", "crates.io"],
+		["requests", "PyPI"],
+		["golang.org/x/net", "Go"],
+		["laravel/framework", "Packagist"],
+		["react", "npm"],
+	] as const;
+
+	for (const [name, registry] of samples) {
+		await roller.evaluate((window) => {
+			window.scrollTop = window.scrollHeight;
+		});
+		await page.getByRole("button", { name: new RegExp(`^${name} `) }).click();
+
+		await expect
+			.poll(() =>
+				roller.evaluate((window) => {
+					const middle = window.getBoundingClientRect();
+					const centre = middle.top + middle.height / 2;
+					return [...(window.firstElementChild?.children ?? [])]
+						.find((face) => {
+							const box = face.getBoundingClientRect();
+							return box.top <= centre && box.bottom > centre;
+						})
+						?.textContent?.trim();
+				}),
+			)
+			.toBe(registry);
+	}
+});

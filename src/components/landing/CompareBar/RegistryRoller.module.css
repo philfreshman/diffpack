@@ -27,7 +27,7 @@
 	display: block;
 	width: 7.5rem;
 	height: var(--control-height);
-	overflow: hidden;
+	overflow: clip;
 	mask-image: linear-gradient(
 		to bottom,
 		transparent,
