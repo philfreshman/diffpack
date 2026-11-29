@@ -375,6 +375,11 @@ export type DiffClient = Pick<
 	"buildTree" | "getFile" | "prefetch"
 >;
 
+export type UploadDiffClient = Pick<
+	ReturnType<typeof createDiffClient>,
+	"buildTreeFromArchives" | "getFile"
+>;
+
 export const diffClient = createDiffClient(
 	() =>
 		new Worker(new URL("./diff.worker.ts", import.meta.url), {
