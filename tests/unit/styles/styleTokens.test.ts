@@ -18,14 +18,6 @@ type AllowedException = {
 
 const ALLOWED: AllowedException[] = [
 	{
-		file: "src/components/landing/RegistryTile/RegistryTile.module.css",
-		property: "box-shadow",
-		value:
-			"0 0 20px rgb(var(--tile-accent) / 0.4), 0 0 40px rgb(var(--tile-accent) / 0.3)",
-		reason:
-			"The landing tile's coloured glow. Nothing else glows, so a role token would have one user.",
-	},
-	{
 		file: "src/components/review/FileCard/FileCard.module.css",
 		property: "animation",
 		value: "shimmer 1.4s ease-in-out infinite",

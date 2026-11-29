@@ -40,21 +40,6 @@ test("opens a registry from its tile", async ({ page }) => {
 	);
 });
 
-test("gives the Packagist tile PHP's purple, not the default accent", async ({
-	page,
-}) => {
-	await page.goto("/");
-
-	const accent = await page
-		.getByTestId("registry-tile")
-		.filter({ hasText: "Packagist" })
-		.evaluate((node) =>
-			getComputedStyle(node).getPropertyValue("--tile-accent").trim(),
-		);
-
-	expect(accent).toBe("119 123 180");
-});
-
 test("names every registry in the keywords search engines read", async ({
 	request,
 }) => {
@@ -65,23 +50,6 @@ test("names every registry in the keywords search engines read", async ({
 			new RegExp(`name="keywords" content="[^"]*\\b${keyword}\\b`),
 		);
 	}
-});
-
-test("glows on hover without a single inline handler", async ({ page }) => {
-	await page.goto("/");
-
-	const tile = page.getByTestId("registry-tile").first();
-	const shadow = () =>
-		tile.evaluate((node) => getComputedStyle(node).boxShadow);
-
-	expect(await shadow()).toBe("none");
-
-	await tile.hover();
-
-	await expect.poll(shadow).toContain("rgb");
-	expect(
-		await page.locator("[onmouseover], [onmouseout], [onclick]").count(),
-	).toBe(0);
 });
 
 test("points at the repository from the footer", async ({ page }) => {
@@ -119,4 +87,31 @@ test("shares the site-wide description, naming every registry", async ({
 
 	expect(html).toContain(`property="og:description" content="${shared}"`);
 	expect(html).toContain(`property="twitter:description" content="${shared}"`);
+});
+
+test("compares a sample straight from the landing page, with no transition", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await expect(
+		page.getByTestId("compare-bar").locator("[data-ready]").first(),
+	).toBeAttached();
+
+	await page.getByRole("button", { name: /react 18\.3\.1 → 19\.0\.0/ }).click();
+	await expect(page.getByRole("combobox", { name: "From" })).toHaveValue(
+		"18.3.1",
+	);
+	await expect(page.getByRole("combobox", { name: "To" })).toHaveValue(
+		"19.0.0",
+	);
+
+	await page.getByTestId("compare-button").click();
+
+	await expect(page).toHaveURL(/\/npm\/react\/18\.3\.1\/19\.0\.0$/);
+	await expect(
+		page.getByRole("combobox", { name: "From Version" }),
+	).toHaveValue("18.3.1");
+	expect(
+		await page.evaluate(() => document.activeViewTransition ?? null),
+	).toBeNull();
 });

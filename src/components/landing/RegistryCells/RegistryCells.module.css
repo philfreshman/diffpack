@@ -1,0 +1,102 @@
+.cell {
+	--cell-accent: var(--color-foreground);
+
+	position: relative;
+	display: flex;
+	width: 100%;
+	min-height: 12rem;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--gap-group);
+	padding: var(--space-8) var(--space-6);
+	border: 0;
+	background: none;
+	color: var(--color-foreground);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color var(--duration-fast) ease;
+}
+
+.cell[data-registry="npm"] {
+	--cell-accent: var(--registry-npm);
+}
+
+.cell[data-registry="crates"] {
+	--cell-accent: var(--registry-crates);
+}
+
+.cell[data-registry="go"] {
+	--cell-accent: var(--registry-go);
+}
+
+.cell[data-registry="pypi"] {
+	--cell-accent: var(--registry-pypi);
+}
+
+.cell[data-registry="composer"] {
+	--cell-accent: var(--registry-composer);
+}
+
+.cell[data-registry="custom"] {
+	--cell-accent: var(--color-brand-text);
+}
+
+.cell:hover {
+	background-color: var(--color-surface-hover);
+}
+
+.cell:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.glyph {
+	display: inline-flex;
+	padding: var(--space-2);
+	border: var(--border-width) solid
+		color-mix(in srgb, var(--cell-accent) 40%, var(--color-border));
+	border-radius: var(--radius-control);
+	background-color: color-mix(in srgb, var(--cell-accent) 10%, transparent);
+	color: var(--cell-accent);
+}
+
+.text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-tight);
+}
+
+.tagline {
+	color: var(--color-muted);
+}
+
+.example {
+	margin-top: auto;
+	color: var(--color-muted);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+}
+
+.arrow {
+	position: absolute;
+	top: var(--space-8);
+	right: var(--space-6);
+	color: var(--color-muted);
+	transition:
+		translate var(--duration-fast) var(--ease-snap),
+		color var(--duration-fast) ease;
+}
+
+.cell:hover .arrow {
+	color: var(--cell-accent);
+	translate: var(--space-1) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cell,
+	.arrow {
+		transition: none;
+	}
+}

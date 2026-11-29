@@ -1,0 +1,97 @@
+.hero {
+	background-color: var(--color-canvas);
+}
+
+.column {
+	display: flex;
+	width: min(100% - 2rem, var(--frame-width));
+	flex-direction: column;
+	align-items: center;
+	gap: var(--gap-group);
+	margin-inline: auto;
+	padding: var(--space-16) var(--space-4);
+	border-top: var(--border-width) solid var(--color-border);
+	border-inline: var(--border-width) solid var(--color-border);
+	background-image: radial-gradient(
+		var(--color-border) var(--border-width),
+		transparent var(--border-width)
+	);
+	background-size: 1.5rem 1.5rem;
+	background-position: center top;
+	text-align: center;
+}
+
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--gap-inline);
+	margin: 0;
+	padding: var(--space-1) var(--space-3);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-pill);
+	background-color: var(--color-background);
+	color: var(--color-muted);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+.pulse {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-brand);
+	box-shadow: 0 0 0 var(--focus-ring-width)
+		color-mix(in srgb, var(--color-brand) 35%, transparent);
+}
+
+.title {
+	max-width: 17ch;
+	margin: var(--space-4) 0 0;
+	font-family: var(--font-display);
+	font-size: var(--text-display-hero);
+	font-weight: var(--weight-display);
+	line-height: var(--leading-display);
+	letter-spacing: var(--tracking-tight-display);
+	text-wrap: balance;
+}
+
+.marker {
+	padding-inline: var(--space-1);
+	background-image: linear-gradient(var(--color-brand), var(--color-brand));
+	background-position: 0 88%;
+	background-repeat: no-repeat;
+	background-size: 100% 0.32em;
+	animation: marker-sweep var(--duration-loop) var(--ease-snap) both;
+	animation-duration: calc(var(--duration-loop) / 6);
+	box-decoration-break: clone;
+}
+
+@keyframes marker-sweep {
+	from {
+		background-size: 0% 0.32em;
+	}
+}
+
+.lead {
+	max-width: 36rem;
+	margin: 0 0 var(--space-6);
+	color: var(--color-muted);
+	font-size: var(--text-lead);
+	line-height: var(--leading-normal);
+	text-wrap: pretty;
+}
+
+/* --breakpoint-sm */
+@media (min-width: 53rem) {
+	.column {
+		padding: calc(var(--space-16) * 1.5) var(--space-12) var(--space-16);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.marker {
+		animation: none;
+	}
+}
