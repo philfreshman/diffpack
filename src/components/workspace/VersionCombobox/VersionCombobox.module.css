@@ -25,6 +25,24 @@
 	white-space: nowrap;
 }
 
+.field[data-appearance="bare"] {
+	justify-content: center;
+	gap: 0;
+}
+
+.field[data-appearance="bare"] .labelRow {
+	padding-inline: var(--padding-control-x);
+}
+
+.field[data-appearance="bare"] .label {
+	color: var(--color-muted);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	font-weight: var(--weight-regular);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
 .download {
 	display: inline-flex;
 	flex-shrink: 0;
