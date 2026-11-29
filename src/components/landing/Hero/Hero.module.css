@@ -65,7 +65,7 @@
 	background-size: 100% 0.32em;
 	animation: marker-sweep var(--duration-loop) var(--ease-snap) both;
 	animation-duration: calc(var(--duration-loop) / 6);
-	box-decoration-break: clone;
+	white-space: nowrap;
 }
 
 @keyframes marker-sweep {
