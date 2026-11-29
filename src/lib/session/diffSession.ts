@@ -3,12 +3,14 @@ import { type FailureCode, failureOf } from "#/lib/failure/failure.ts";
 import type { DiffSlug } from "#/lib/url/slug.ts";
 import { type DiffClient, diffClient } from "#/lib/worker/diffWorkerClient.ts";
 import {
+	type AnyComparison,
 	type ArchiveFetched,
 	type Comparison,
 	comparisonKey,
 	type DiffFileEntry,
 	type DiffRequest,
 	type FileDiff,
+	type OnArchiveFetched,
 } from "#/lib/worker/protocol.ts";
 import {
 	archiveFetched,
@@ -76,9 +78,22 @@ function shownFailure(error: unknown): ShownFailure {
 
 type SessionStore = Store<DiffSessionState>;
 
-interface Session {
+interface ComparisonSource<C extends AnyComparison> {
+	buildTree(
+		comparison: C,
+		onProgress: OnArchiveFetched,
+	): Promise<DiffFileEntry>;
+	getFile(
+		comparison: C,
+		path: string,
+		oldPath: string | undefined,
+	): Promise<FileDiff>;
+}
+
+interface Session<C extends AnyComparison> {
 	store: SessionStore;
-	client: DiffClient;
+	source: ComparisonSource<C>;
+	startingProgress: BuildProgress | null;
 	namedPath: () => string;
 }
 
@@ -122,14 +137,17 @@ function reset(store: SessionStore): void {
 	store.setState(() => IDLE);
 }
 
-async function build(session: Session, comparison: Comparison): Promise<void> {
-	const { store, client } = session;
+async function build<C extends AnyComparison>(
+	session: Session<C>,
+	comparison: C,
+): Promise<void> {
+	const { store, source, startingProgress } = session;
 	const key = comparisonKey(comparison);
 	store.setState(() => ({
 		...IDLE,
 		key,
 		status: "loading",
-		progress: FETCHING,
+		progress: startingProgress,
 	}));
 
 	const report = (fetched: ArchiveFetched) => {
@@ -138,7 +156,7 @@ async function build(session: Session, comparison: Comparison): Promise<void> {
 	};
 
 	try {
-		const tree = await client.buildTree(comparison, report);
+		const tree = await source.buildTree(comparison, report);
 		if (!isCurrent(store, key)) return;
 		store.setState((state) => ({ ...state, status: "ready", tree }));
 	} catch (error) {
@@ -159,9 +177,9 @@ async function build(session: Session, comparison: Comparison): Promise<void> {
 }
 
 // Needs the active diff `build` leaves behind, so `build` calls it when done.
-async function openNamedFile(
-	{ store, client, namedPath }: Session,
-	comparison: Comparison,
+async function openNamedFile<C extends AnyComparison>(
+	{ store, source, namedPath }: Session<C>,
+	comparison: C,
 ): Promise<void> {
 	const path = namedPath();
 	const { key, status, tree, file } = store.state;
@@ -189,7 +207,7 @@ async function openNamedFile(
 		isCurrent(store, key) && store.state.file?.path === path;
 
 	try {
-		const diff = await client.getFile(comparison, entry.path, entry.oldPath);
+		const diff = await source.getFile(comparison, entry.path, entry.oldPath);
 		if (!stillOpen()) return;
 		showFile(store, { path, status: "ready", diff, ...NO_FAILURE });
 	} catch (error) {
@@ -218,45 +236,65 @@ function createPrefetcher(client: DiffClient) {
 }
 
 // A store, not component state: replies must outlive any one route match.
-export function createDiffSession(client: DiffClient) {
+function createComparisonSession<C extends AnyComparison>(
+	source: ComparisonSource<C>,
+	startingProgress: BuildProgress | null,
+) {
 	const store = new Store<DiffSessionState>(IDLE);
-	const prefetch = createPrefetcher(client);
-	let address: DiffSlug | null = null;
-	/** `null` until the stored answer has been read. */
-	let ignoreWhitespace: boolean | null = null;
-	const session: Session = {
+	let wanted: C | null = null;
+	let namedPath = "";
+	const session: Session<C> = {
 		store,
-		client,
-		namedPath: () => address?.file ?? "",
+		source,
+		startingProgress,
+		namedPath: () => namedPath,
 	};
 
-	function wanted(): Comparison | null {
-		return comparisonOf(address, ignoreWhitespace);
-	}
-
 	function settle(): void {
-		const comparison = wanted();
-		if (!comparison) {
+		if (!wanted) {
 			reset(store);
 			return;
 		}
 
 		// Told again on every input change, so the comparison on screen must cost
 		// nothing.
-		if (isCurrent(store, comparisonKey(comparison)))
-			void openNamedFile(session, comparison);
-		else void build(session, comparison);
+		if (isCurrent(store, comparisonKey(wanted)))
+			void openNamedFile(session, wanted);
+		else void build(session, wanted);
+	}
+
+	function want(comparison: C | null, path: string): void {
+		wanted = comparison;
+		namedPath = path;
+		settle();
 	}
 
 	async function readFile(entry: DiffFileEntry): Promise<FileDiff> {
-		const comparison = wanted();
+		const comparison = wanted;
 		const ready =
 			comparison !== null &&
 			isCurrent(store, comparisonKey(comparison)) &&
 			store.state.status === "ready";
 		if (!ready) throw new Error(`${entry.path} is not in this comparison`);
 
-		return client.getFile(comparison, entry.path, entry.oldPath);
+		return source.getFile(comparison, entry.path, entry.oldPath);
+	}
+
+	return { store, want, readFile };
+}
+
+export function createDiffSession(client: DiffClient) {
+	const comparisons = createComparisonSession<Comparison>(client, FETCHING);
+	const prefetch = createPrefetcher(client);
+	let address: DiffSlug | null = null;
+	/** `null` until the stored answer has been read. */
+	let ignoreWhitespace: boolean | null = null;
+
+	function settle(): void {
+		comparisons.want(
+			comparisonOf(address, ignoreWhitespace),
+			address?.file ?? "",
+		);
 	}
 
 	function follow(slug: DiffSlug): void {
@@ -269,7 +307,13 @@ export function createDiffSession(client: DiffClient) {
 		settle();
 	}
 
-	return { store, follow, answerWhitespace, prefetch, readFile };
+	return {
+		store: comparisons.store,
+		follow,
+		answerWhitespace,
+		prefetch,
+		readFile: comparisons.readFile,
+	};
 }
 
 // Only effects write to it, so on the server it cannot leak between SSR renders.
