@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 import { IconButton } from "#/components/ui/IconButton/IconButton.tsx";
 import { SidebarIcon } from "#/components/ui/icons.tsx";
 import { requireAdapter } from "#/lib/registries/index.ts";
@@ -10,6 +10,16 @@ import styles from "./WorkspaceHeader.module.css";
 
 export function WorkspaceHeader({ slug }: { slug: DiffSlug }) {
 	const adapter = requireAdapter(slug.registry);
+
+	return (
+		<WorkspaceHeaderBar>
+			<PackageCombobox adapter={adapter} selected={slug.package} />
+			<VersionControls adapter={adapter} slug={slug} />
+		</WorkspaceHeaderBar>
+	);
+}
+
+export function WorkspaceHeaderBar({ children }: { children: ReactNode }) {
 	const collapsed = useSyncExternalStore(
 		sidebar.subscribe,
 		sidebar.collapsed,
@@ -27,10 +37,7 @@ export function WorkspaceHeader({ slug }: { slug: DiffSlug }) {
 			>
 				<SidebarIcon className={styles.sidebarIcon} width="16" height="16" />
 			</IconButton>
-			<div className={styles.controls}>
-				<PackageCombobox adapter={adapter} selected={slug.package} />
-				<VersionControls adapter={adapter} slug={slug} />
-			</div>
+			<div className={styles.controls}>{children}</div>
 		</header>
 	);
 }

@@ -9,7 +9,7 @@ const LINE_COUNT = new Intl.NumberFormat("en-US");
 
 interface DiffSummaryProps {
 	summary: TreeSummary;
-	children: ReactNode;
+	children?: ReactNode;
 }
 
 export function DiffSummary({ summary, children }: DiffSummaryProps) {

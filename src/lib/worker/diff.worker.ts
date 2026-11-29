@@ -1,4 +1,5 @@
 import init, {
+	build_diff_tree_for_archives,
 	build_diff_tree_for_package,
 	get_diff_for_path,
 	prefetch_package,
@@ -56,6 +57,13 @@ async function handle(request: WorkerRequest): Promise<unknown> {
 				request.pkg,
 				request.from,
 				request.to,
+				SIMILARITY_THRESHOLD,
+				request.ignoreWhitespace,
+			);
+		case "build-tree-from-archives":
+			return build_diff_tree_for_archives(
+				new Uint8Array(request.from),
+				new Uint8Array(request.to),
 				SIMILARITY_THRESHOLD,
 				request.ignoreWhitespace,
 			);

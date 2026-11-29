@@ -1,5 +1,5 @@
 import { registryAdapters } from "#/lib/registries/index.ts";
-import { RegistryTile } from "../RegistryTile/RegistryTile.tsx";
+import { RegistryTile, UploadTile } from "../RegistryTile/RegistryTile.tsx";
 import styles from "./RegistryGrid.module.css";
 
 export function RegistryGrid() {
@@ -10,6 +10,9 @@ export function RegistryGrid() {
 					<RegistryTile adapter={adapter} />
 				</li>
 			))}
+			<li>
+				<UploadTile />
+			</li>
 		</ul>
 	);
 }

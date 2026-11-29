@@ -7,6 +7,7 @@ import {
 	type Comparison,
 	type DiffFileEntry,
 	failedReply,
+	type UploadComparison,
 	type WorkerRequest,
 } from "#/lib/worker/protocol.ts";
 
@@ -27,12 +28,21 @@ const TREE: DiffFileEntry = {
 	children: [{ path: "Cargo.toml", type: "file", status: "modified" }],
 };
 
+const UPLOAD: UploadComparison = {
+	upload: 1,
+	from: new File(["from bytes"], "left-pad-1.0.0.tgz"),
+	to: new File(["to bytes"], "left-pad-1.1.0.tgz"),
+	ignoreWhitespace: false,
+};
+
 class FakeWorker {
 	onmessage: ((event: { data: unknown }) => void) | null = null;
 	readonly posted: unknown[] = [];
+	readonly transferred: Transferable[][] = [];
 
-	postMessage(request: unknown) {
+	postMessage(request: unknown, transfer: Transferable[] = []) {
 		this.posted.push(request);
+		this.transferred.push(transfer);
 	}
 
 	reply(response: unknown) {
@@ -58,6 +68,11 @@ class FakeEngine {
 			else setTimeout(finish, 0);
 			return;
 		}
+		if (request.type === "build-tree-from-archives") {
+			this.active = `${textOf(request.from)}..${textOf(request.to)}`;
+			setTimeout(() => this.reply({ id: request.id, ok: true, data: TREE }), 0);
+			return;
+		}
 		if (request.type === "get-file") {
 			const data = { data: `${this.active} ${request.path}`, isDiff: true };
 			setTimeout(() => this.reply({ id: request.id, ok: true, data }), 0);
@@ -74,6 +89,10 @@ class FakeEngine {
 }
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function textOf(bytes: ArrayBuffer): string {
+	return new TextDecoder().decode(bytes);
+}
 
 function bootOf(worker: FakeWorker, replies: unknown[] = []): DiffBoot {
 	return {
@@ -364,6 +383,139 @@ describe("a failure's code", () => {
 
 		expect(failureOf(await failed.catch((error) => error))).toEqual({
 			message: "404 Not Found",
+		});
+	});
+});
+
+async function postedTo(worker: FakeWorker | undefined, count: number) {
+	for (let tick = 0; tick < 20 && (worker?.posted.length ?? 0) < count; tick++)
+		await settled();
+	return worker?.posted ?? [];
+}
+
+describe("a build from two uploaded archives", () => {
+	test("sends both files' bytes, transferred to the worker rather than copied", async () => {
+		const { client, spawned } = clientWith(null);
+
+		void client.buildTreeFromArchives(UPLOAD);
+		const [request] = await postedTo(spawned[0], 1);
+
+		const { from, to, ...rest } = request as {
+			from: ArrayBuffer;
+			to: ArrayBuffer;
+		};
+		expect(rest).toEqual({
+			id: 0,
+			type: "build-tree-from-archives",
+			ignoreWhitespace: false,
+		});
+		expect([textOf(from), textOf(to)]).toEqual(["from bytes", "to bytes"]);
+		expect(spawned[0]?.transferred[0]?.[0]).toBe(from);
+		expect(spawned[0]?.transferred[0]?.[1]).toBe(to);
+	});
+
+	test("waits in the lane behind a build already in flight", async () => {
+		const { client, spawned } = clientWith(null);
+		void client.buildTree(COMPARISON);
+		await settled();
+
+		const upload = client.buildTreeFromArchives(UPLOAD);
+		await postedTo(spawned[0], 2);
+		expect(spawned[0]?.posted).toHaveLength(1);
+
+		spawned[0]?.reply({ id: 0, ok: true, data: TREE });
+		await postedTo(spawned[0], 2);
+		spawned[0]?.reply({ id: 1, ok: true, data: TREE });
+
+		expect(await upload).toEqual(TREE);
+	});
+
+	test("makes the upload the active diff: its files are read, the previous comparison's refused", async () => {
+		const client = clientOver(new FakeEngine());
+		await client.buildTree(COMPARISON);
+		await client.buildTreeFromArchives(UPLOAD);
+
+		const file = await client.getFile(UPLOAD, "index.js", undefined);
+
+		expect(file.data).toBe("from bytes..to bytes index.js");
+		expect([client.holds(UPLOAD), client.holds(COMPARISON)]).toEqual([
+			true,
+			false,
+		]);
+		await expect(
+			client.getFile(COMPARISON, "Cargo.toml", undefined),
+		).rejects.toThrow("no longer loaded");
+	});
+
+	test("refuses a read of an earlier upload of the same files", async () => {
+		const client = clientOver(new FakeEngine());
+		await client.buildTreeFromArchives(UPLOAD);
+		await client.buildTreeFromArchives({ ...UPLOAD, upload: 2 });
+
+		await expect(client.getFile(UPLOAD, "index.js", undefined)).rejects.toThrow(
+			"no longer loaded",
+		);
+	});
+
+	test("that fails carries the engine's code and leaves no comparison to read from", async () => {
+		const { client, spawned } = clientWith(null);
+		const built = client.buildTree(COMPARISON);
+		await settled();
+		spawned[0]?.reply({ id: 0, ok: true, data: TREE });
+		await built;
+		const failed = client.buildTreeFromArchives(UPLOAD);
+		await postedTo(spawned[0], 2);
+		const message = `Couldn't read the "from" archive: not an archive`;
+
+		spawned[0]?.reply(
+			failedReply(
+				1,
+				Object.assign(new Error(message), { code: "unreadable_archive" }),
+			),
+		);
+
+		expect(failureOf(await failed.catch((error) => error))).toEqual({
+			message,
+			code: "unreadable_archive",
+		});
+		const read = client.getFile(COMPARISON, "Cargo.toml", undefined);
+		await settled();
+		expect(spawned[0]?.posted).toHaveLength(2);
+		await expect(read).rejects.toThrow("no longer loaded");
+	});
+
+	test("overtaken by a newer build before it began is never sent", async () => {
+		const { client, spawned } = clientWith(null);
+		void client.buildTree(ANOTHER);
+		await settled();
+		const overtaken = client.buildTreeFromArchives(UPLOAD);
+		void client.buildTree(COMPARISON);
+
+		spawned[0]?.reply({ id: 0, ok: true, data: TREE });
+		await postedTo(spawned[0], 2);
+
+		expect(spawned[0]?.posted).toEqual([
+			{ id: 0, type: "build-tree", ...ANOTHER },
+			{ id: 1, type: "build-tree", ...COMPARISON },
+		]);
+		await expect(overtaken).rejects.toThrow("overtaken");
+	});
+
+	test("stops the boot script's build from being handed back afterwards", async () => {
+		const booted = new FakeWorker();
+		const { client } = clientWith(bootOf(booted));
+
+		void client.buildTreeFromArchives(UPLOAD);
+		booted.reply({ id: 0, ok: true, data: TREE });
+		await postedTo(booted, 1);
+		booted.reply({ id: 1, ok: true, data: TREE });
+		void client.buildTree(COMPARISON);
+		await postedTo(booted, 2);
+
+		expect(booted.posted[1]).toEqual({
+			id: 2,
+			type: "build-tree",
+			...COMPARISON,
 		});
 	});
 });

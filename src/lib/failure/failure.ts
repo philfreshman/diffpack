@@ -10,6 +10,7 @@ const FAILURE_CODES = [
 	"no_archive",
 	"unsupported_archive_host",
 	"archive_not_listed",
+	"unreadable_archive",
 ] as const;
 
 export type FailureCode = (typeof FAILURE_CODES)[number];

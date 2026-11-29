@@ -162,12 +162,15 @@ tries an unreleased build.
 | Request | Engine call | Notes |
 | :--- | :--- | :--- |
 | `build-tree` | `prefetch_package` ×2, then `build_diff_tree_for_package` | Downloads both versions, sending `{ id, fetched: { side, failure } }` as each one lands (the viewer's progress box), then returns the `DiffFileEntry` tree and makes this the engine's *active diff*. |
+| `build-tree-from-archives` | `build_diff_tree_for_archives` | Two uploaded files' bytes, *transferred* to the worker, not copied. Synchronous, no progress messages. Same lane and active diff as `build-tree`; a file it cannot unpack fails with `unreadable_archive`. |
 | `get-file` | `get_diff_for_path` | Reads one file out of the active diff. Takes `oldPath` for a rename. |
 | `prefetch` | `prefetch_package` ×2 | Warms the download cache. Never touches the active diff. |
 
 A **`Comparison`** is registry, package, from, to *and* `ignoreWhitespace`: whitespace changes which
-lines differ, so it is part of the question. `comparisonKey()` is the single definition of "the
-same comparison". The session, the client and the boot script all compare through it.
+lines differ, so it is part of the question. An **`UploadComparison`** is the two `File`s, an upload
+number (one per Compare click) and `ignoreWhitespace`. `comparisonKey()` takes either and is the
+single definition of "the same comparison"; its first field is the kind, so an upload never equals
+a registry comparison. The session, the client and the boot script all compare through it.
 
 Rules in `diffWorkerClient.ts` that look optional and are not:
 
@@ -189,7 +192,15 @@ Rules in `diffWorkerClient.ts` that look optional and are not:
 `src/lib/session/diffSession.ts` is the store above the client (TanStack Store). It is told two
 things, in either order: what the URL says (`follow`) and the whitespace answer
 (`answerWhitespace`). It builds nothing until it has both, drops replies whose `comparisonKey` is no
-longer current, and opens the URL's file once the tree is ready.
+longer current, and opens the URL's file once the tree is ready. A ready comparison the engine no
+longer holds (`client.holds`, false once an upload replaced it) is built again.
+
+`/upload` is the one page outside "a diff is a URL". `src/lib/session/uploadSession.ts` is the same
+comparison session (`createComparisonSession`), told the two files (`compare`), the whitespace
+answer and the open file directly instead of through the URL. The files live only in memory: the
+page clears the session when it unmounts, and a reload starts from empty pickers. Files over
+`MAX_ARCHIVE_MEGABYTES` (`src/lib/upload/archiveSize.ts`) are refused before they are read. There
+is no OSV lookup for an upload, since it names no package or version.
 
 ## Vulnerabilities (OSV.dev)
 
