@@ -1,7 +1,7 @@
 .field {
 	display: flex;
-	min-width: 0;
-	flex: 1 1 0;
+	min-width: 7rem;
+	flex: 1 1 12rem;
 	flex-direction: column;
 	gap: var(--gap-tight);
 }
@@ -26,6 +26,8 @@
 }
 
 .field[data-appearance="bare"] {
+	min-width: 0;
+	flex: none;
 	justify-content: center;
 	gap: 0;
 }
