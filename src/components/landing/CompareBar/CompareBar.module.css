@@ -78,7 +78,7 @@
 
 .compare {
 	grid-area: compare;
-	min-height: calc(var(--control-height) * 1.25);
+	height: var(--control-height);
 	margin-top: var(--space-2);
 	font-weight: var(--weight-strong);
 }

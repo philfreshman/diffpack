@@ -1,6 +1,6 @@
 .trigger {
 	display: flex;
-	height: 100%;
+	height: var(--control-height);
 	align-items: center;
 	gap: var(--gap-inline);
 	padding: 0 var(--padding-control-x);
