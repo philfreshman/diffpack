@@ -11,7 +11,7 @@
 
 .toggle {
 	position: absolute;
-	bottom: calc(var(--space-2) + 2px);
+	bottom: calc(var(--space-4) + var(--space-1) / 2);
 	left: var(--space-2);
 	color: var(--color-muted);
 }
@@ -45,8 +45,10 @@
 
 .home {
 	display: inline-flex;
+	height: var(--control-height);
 	flex-shrink: 0;
-	align-self: center;
+	align-items: center;
+	align-self: flex-end;
 	border-radius: var(--radius-control);
 }
 
