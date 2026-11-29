@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { IconButton } from "#/components/ui/IconButton/IconButton.tsx";
 import { SidebarIcon } from "#/components/ui/icons.tsx";
+import { LogoMark } from "#/components/ui/Logo/Logo.tsx";
 import { requireAdapter } from "#/lib/registries/index.ts";
 import { sidebar } from "#/lib/tree/sidebar.ts";
 import type { DiffSlug } from "#/lib/url/slug.ts";
@@ -28,6 +30,9 @@ export function WorkspaceHeaderBar({ children }: { children: ReactNode }) {
 
 	return (
 		<header className={styles.header}>
+			<Link to="/" className={styles.home} aria-label="diffpack home">
+				<LogoMark size={24} />
+			</Link>
 			<IconButton
 				className={styles.toggle}
 				aria-label="Toggle sidebar"
