@@ -3,7 +3,6 @@ import { Band } from "#/components/landing/Band/Band.tsx";
 import { DiffStack } from "#/components/landing/DiffStack/DiffStack.tsx";
 import { FactStrip } from "#/components/landing/FactStrip/FactStrip.tsx";
 import { Hero } from "#/components/landing/Hero/Hero.tsx";
-import { OutputAnatomy } from "#/components/landing/OutputAnatomy/OutputAnatomy.tsx";
 import { RegistryCells } from "#/components/landing/RegistryCells/RegistryCells.tsx";
 import { SiteFooter } from "#/components/landing/SiteFooter/SiteFooter.tsx";
 import { SiteHeader } from "#/components/landing/SiteHeader/SiteHeader.tsx";
@@ -30,21 +29,13 @@ function Home() {
 					<DiffStack />
 				</Band>
 				<Band
-					id="what-you-get"
-					label="02 / What you get"
-					title="Read the change, not the noise."
-					lead="A file tree with every addition, removal and rename, a split or unified view with the changed words marked, and the advisories the upgrade fixes."
-				>
-					<OutputAnatomy />
-				</Band>
-				<Band
 					id="sources"
-					label="03 / Sources"
+					label="02 / Sources"
 					title="Five registries. Or your own files."
 				>
 					<RegistryCells />
 				</Band>
-				<Band id="facts" label="04 / Under the hood">
+				<Band id="facts" label="03 / Under the hood">
 					<FactStrip />
 				</Band>
 			</main>
