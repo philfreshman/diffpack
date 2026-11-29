@@ -74,7 +74,7 @@ More registries are on the way.
 
 ### Or bring your own archives
 
-Pick **Custom** on the landing page, or in the registry switcher above any comparison, to compare
+Pick **Your own** on the landing page, or in the registry switcher above any comparison, to compare
 two archive files from your disk: a `.tgz`, `.tar.gz`, `.tar` or `.zip` on each side, up to 100 MB
 each. You drop them into a dialog, and the comparison opens at
 [diffpack.io/custom](https://diffpack.io/custom). A single top folder, such as

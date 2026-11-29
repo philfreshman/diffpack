@@ -1,1 +1,1 @@
-export const CUSTOM_SOURCE = { id: "custom", label: "Custom" } as const;
+export const CUSTOM_SOURCE = { id: "custom", label: "Your own" } as const;

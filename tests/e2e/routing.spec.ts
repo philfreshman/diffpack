@@ -121,7 +121,7 @@ test("the registry switcher moves between registries", async ({ page }) => {
 	await expect(switcher).toHaveAccessibleName(/npm/);
 	await switcher.click();
 	await expect(page.getByRole("menuitem")).toHaveCount(6);
-	await expect(page.getByRole("menuitem", { name: "Custom" })).toBeVisible();
+	await expect(page.getByRole("menuitem", { name: "Your own" })).toBeVisible();
 	await expect(
 		page.getByRole("menuitem", { name: "All registries" }),
 	).toHaveCount(0);

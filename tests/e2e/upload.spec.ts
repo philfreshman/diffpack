@@ -58,7 +58,7 @@ async function compareBoth(page: Page): Promise<void> {
 	await expect(dialog(page)).toHaveCount(0);
 }
 
-test("opens from the landing page's Custom tile, staying on the page", async ({
+test("opens from the landing page's Your own tile, staying on the page", async ({
 	page,
 }) => {
 	await page.goto("/");
@@ -75,7 +75,7 @@ test("opens from the registry switcher, staying on the page", async ({
 	await page.goto("/npm");
 
 	await page.getByRole("button", { name: /Switch registry/ }).click();
-	await page.getByRole("menuitem", { name: "Custom" }).click();
+	await page.getByRole("menuitem", { name: "Your own" }).click();
 
 	await expect(dialog(page)).toBeVisible();
 	await expect(page).toHaveURL(/\/npm$/);
@@ -88,7 +88,7 @@ test("compares two archives at /custom, under a registry-style header", async ({
 
 	await expect(page).toHaveURL(/\/custom$/);
 	await expect(
-		page.getByRole("button", { name: "Registry: Custom. Switch registry" }),
+		page.getByRole("button", { name: "Registry: Your own. Switch registry" }),
 	).toBeVisible();
 	await expect(
 		page.getByRole("combobox", { name: "Package Name" }),
@@ -98,6 +98,8 @@ test("compares two archives at /custom, under a registry-style header", async ({
 	).toHaveValue("");
 	await expect(page.getByTestId("custom-archive-from")).toHaveText(FROM.name);
 	await expect(page.getByTestId("custom-archive-to")).toHaveText(TO.name);
+	await expect(page.getByText("From Package", { exact: true })).toBeVisible();
+	await expect(page.getByText("To Package", { exact: true })).toBeVisible();
 	await expect(page.getByTestId("diff-summary")).toBeVisible();
 	await expect(row(page, "index.js")).toBeVisible();
 	await expect(row(page, "added.js")).toBeVisible();

@@ -196,8 +196,8 @@ longer current, and opens the URL's file once the tree is ready. A ready compari
 longer holds (`client.holds`, false once an upload replaced it) is built again.
 
 `/custom` is the one page outside "a diff is a URL". The files are picked in `CustomDialog`, which
-`__root.tsx` mounts once and which the landing page's Custom tile and the registry switcher's
-Custom item open without navigating. `customPicker` (`src/lib/upload/customPicker.ts`) holds the
+`__root.tsx` mounts once and which the landing page's Your own tile and the registry switcher's
+Your own item open without navigating. `customPicker` (`src/lib/upload/customPicker.ts`) holds the
 dialog's state: open or shut, the two picks, and the pair last compared, which the `/custom`
 header shows in its version fields. Its `compare` hands that pair to
 `src/lib/session/uploadSession.ts`, the same comparison session (`createComparisonSession`), told
