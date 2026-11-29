@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vite-plus/test";
 import { CodedError } from "#/lib/failure/failure.ts";
-import { createUploadSession } from "#/lib/session/uploadSession.ts";
+import {
+	createUploadSession,
+	uploadSession,
+} from "#/lib/session/uploadSession.ts";
 import type {
 	AnyComparison,
 	ArchivePair,
@@ -217,5 +220,16 @@ describe("a file in an upload comparison", () => {
 				status: "modified",
 			}),
 		).toBe(DIFF);
+	});
+});
+
+describe("the app's upload session", () => {
+	test("starts idle, holding no files until the page is given some", () => {
+		expect(uploadSession.store.state).toMatchObject({
+			key: null,
+			status: "idle",
+			tree: null,
+			file: null,
+		});
 	});
 });
