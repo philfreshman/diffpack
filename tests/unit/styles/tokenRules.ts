@@ -56,9 +56,9 @@ const TYPE_ROLES: { property: string; allowed: RegExp; message: string }[] = [
 	{
 		property: "font-size",
 		allowed:
-			/^(var\(--text-(caption|body|title|display|display-hero)\)|inherit)$/,
+			/^(var\(--text-(caption|body|lead|title|display|display-hero)\)|inherit)$/,
 		message:
-			"font-size takes a type role: var(--text-caption|body|title|display|display-hero) or inherit",
+			"font-size takes a type role: var(--text-caption|body|lead|title|display|display-hero) or inherit",
 	},
 	{
 		property: "font-weight",

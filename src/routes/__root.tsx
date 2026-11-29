@@ -29,6 +29,11 @@ const SHARE_IMAGE = siteUrl("/web-app-manifest-512x512.png");
 
 const DIFF_BOOT_SCRIPT = buildDiffBootScript(diffWorkerUrl);
 
+const PRELOADED_FONTS = [
+	"/fonts/BricolageGrotesque-Variable.woff2",
+	"/fonts/InstrumentSans-Variable.woff2",
+];
+
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
@@ -49,6 +54,13 @@ export const Route = createRootRoute({
 		],
 		links: [
 			{ rel: "stylesheet", href: globalsCss },
+			...PRELOADED_FONTS.map((href) => ({
+				rel: "preload",
+				as: "font",
+				type: "font/woff2",
+				href,
+				crossOrigin: "anonymous" as const,
+			})),
 			{
 				rel: "icon",
 				type: "image/png",
