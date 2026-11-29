@@ -9,7 +9,7 @@ describe("uploadHead", () => {
 			title: "Compare two archives | diffpack",
 		});
 		expect(head.links).toEqual([
-			{ rel: "canonical", href: "https://diffpack.io/upload" },
+			{ rel: "canonical", href: "https://diffpack.io/custom" },
 		]);
 	});
 

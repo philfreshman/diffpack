@@ -62,6 +62,7 @@
 	--color-surface-hover: rgb(0 0 0 / 0.05);
 	--color-input: #ffffff;
 	--color-surface-veil: rgb(255 255 255 / 0.65);
+	--color-backdrop: rgb(0 0 0 / 0.3);
 	--color-focus-ring: var(--gray-light-1000);
 	--color-accent: var(--gray-light-1000);
 	--color-accent-hover: #383838;
@@ -217,6 +218,7 @@
 	--color-surface-hover: rgb(255 255 255 / 0.06);
 	--color-input: #141414;
 	--color-surface-veil: rgb(10 10 10 / 0.4);
+	--color-backdrop: rgb(0 0 0 / 0.6);
 	--color-focus-ring: var(--gray-dark-1000);
 	--color-accent: var(--gray-dark-1000);
 	--color-accent-hover: #cccccc;

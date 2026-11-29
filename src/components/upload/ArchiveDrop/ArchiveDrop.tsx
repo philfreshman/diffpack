@@ -1,10 +1,4 @@
-import {
-	type ChangeEvent,
-	useEffect,
-	useEffectEvent,
-	useRef,
-	useState,
-} from "react";
+import { type ChangeEvent, useState } from "react";
 import { FileIcon } from "#/components/ui/icons.tsx";
 import { formatFileSize, oversizeMessage } from "#/lib/upload/archiveSize.ts";
 import type { ArchiveSide } from "#/lib/worker/protocol.ts";
@@ -19,7 +13,6 @@ interface ArchiveDropProps {
 
 export function ArchiveDrop({ side, label, file, onPick }: ArchiveDropProps) {
 	const [dragging, setDragging] = useState(false);
-	const inputRef = useRef<HTMLInputElement>(null);
 	const tooLarge = file && oversizeMessage(file);
 	const inputId = `archive-${side}`;
 
@@ -27,12 +20,6 @@ export function ArchiveDrop({ side, label, file, onPick }: ArchiveDropProps) {
 		const picked = event.currentTarget.files?.[0];
 		if (picked) onPick(picked);
 	}
-
-	const adoptPickBeforeHydration = useEffectEvent(() => {
-		const picked = inputRef.current?.files?.[0];
-		if (picked && !file) onPick(picked);
-	});
-	useEffect(() => adoptPickBeforeHydration(), []);
 
 	return (
 		<div className={styles.field}>
@@ -46,7 +33,6 @@ export function ArchiveDrop({ side, label, file, onPick }: ArchiveDropProps) {
 				data-testid={`archive-drop-${side}`}
 			>
 				<input
-					ref={inputRef}
 					id={inputId}
 					className={styles.input}
 					type="file"
