@@ -59,12 +59,6 @@
 	white-space: nowrap;
 }
 
-.face svg,
-.choice svg:first-child {
-	flex-shrink: 0;
-	color: var(--face-accent);
-}
-
 .faceLabel {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -84,30 +78,6 @@
 
 .choiceLabel {
 	flex: 1;
-}
-
-:is(.face, .choice)[data-registry="npm"] {
-	--face-accent: var(--registry-npm);
-}
-
-:is(.face, .choice)[data-registry="crates"] {
-	--face-accent: var(--registry-crates);
-}
-
-:is(.face, .choice)[data-registry="go"] {
-	--face-accent: var(--registry-go);
-}
-
-:is(.face, .choice)[data-registry="pypi"] {
-	--face-accent: var(--registry-pypi);
-}
-
-:is(.face, .choice)[data-registry="composer"] {
-	--face-accent: var(--registry-composer);
-}
-
-:is(.face, .choice)[data-registry="custom"] {
-	--face-accent: var(--color-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

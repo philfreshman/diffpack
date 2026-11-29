@@ -8,8 +8,15 @@ const UPLOAD = "M8 10.25v-8M4.75 5.5 8 2.25l3.25 3.25M2.25 10v3.75h11.5V10";
 
 export function RegistryGlyph({
 	id,
-	...svgProps
+	className,
+	...props
 }: { id: RegistryId | "custom" } & SVGProps<SVGSVGElement>) {
+	const svgProps = {
+		...props,
+		className: className ? `${styles.glyph} ${className}` : styles.glyph,
+		"data-registry": id,
+	};
+
 	if (id === "custom") {
 		return (
 			<LineIcon {...svgProps}>
