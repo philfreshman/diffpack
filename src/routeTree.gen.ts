@@ -11,9 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegistryRouteRouteImport } from './routes/$registry/route'
+import { Route as CustomRouteImport } from './routes/custom'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as UploadRouteImport } from './routes/upload'
 import { Route as RegistryIndexRouteImport } from './routes/$registry/index'
 import { Route as RegistrySplatRouteImport } from './routes/$registry/$'
 
@@ -27,6 +27,11 @@ const RegistryRouteRoute = RegistryRouteRouteImport.update({
   path: '/$registry',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CustomRoute = CustomRouteImport.update({
+  id: '/custom',
+  path: '/custom',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesignRoute = DesignRouteImport.update({
   id: '/design',
   path: '/design',
@@ -35,11 +40,6 @@ const DesignRoute = DesignRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UploadRoute = UploadRouteImport.update({
-  id: '/upload',
-  path: '/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegistryIndexRoute = RegistryIndexRouteImport.update({
@@ -56,17 +56,17 @@ const RegistrySplatRoute = RegistrySplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$registry': typeof RegistryRouteRouteWithChildren
+  '/custom': typeof CustomRoute
   '/design': typeof DesignRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/upload': typeof UploadRoute
   '/$registry/$': typeof RegistrySplatRoute
   '/$registry/': typeof RegistryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/custom': typeof CustomRoute
   '/design': typeof DesignRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/upload': typeof UploadRoute
   '/$registry/$': typeof RegistrySplatRoute
   '/$registry': typeof RegistryIndexRoute
 }
@@ -74,9 +74,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$registry': typeof RegistryRouteRouteWithChildren
+  '/custom': typeof CustomRoute
   '/design': typeof DesignRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/upload': typeof UploadRoute
   '/$registry/$': typeof RegistrySplatRoute
   '/$registry/': typeof RegistryIndexRoute
 }
@@ -85,21 +85,21 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$registry'
+    | '/custom'
     | '/design'
     | '/sitemap.xml'
-    | '/upload'
     | '/$registry/$'
     | '/$registry/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/design' | '/sitemap.xml' | '/upload' | '/$registry/$' | '/$registry'
+    '/' | '/custom' | '/design' | '/sitemap.xml' | '/$registry/$' | '/$registry'
   id:
     | '__root__'
     | '/'
     | '/$registry'
+    | '/custom'
     | '/design'
     | '/sitemap.xml'
-    | '/upload'
     | '/$registry/$'
     | '/$registry/'
   fileRoutesById: FileRoutesById
@@ -107,9 +107,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   RegistryRouteRoute: typeof RegistryRouteRouteWithChildren
+  CustomRoute: typeof CustomRoute
   DesignRoute: typeof DesignRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  UploadRoute: typeof UploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,6 +128,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegistryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/custom': {
+      id: '/custom'
+      path: '/custom'
+      fullPath: '/custom'
+      preLoaderRoute: typeof CustomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/design': {
       id: '/design'
       path: '/design'
@@ -140,13 +147,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/upload': {
-      id: '/upload'
-      path: '/upload'
-      fullPath: '/upload'
-      preLoaderRoute: typeof UploadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$registry/': {
@@ -183,9 +183,9 @@ const RegistryRouteRouteWithChildren = RegistryRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   RegistryRouteRoute: RegistryRouteRouteWithChildren,
+  CustomRoute: CustomRoute,
   DesignRoute: DesignRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  UploadRoute: UploadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
