@@ -73,17 +73,21 @@ export function PackageCombobox({ adapter, selected }: PackageComboboxProps) {
 	);
 }
 
+interface PackageFieldProps {
+	registry: SwitcherChoice;
+	disabled?: boolean;
+	children: ReactNode;
+}
+
 export function PackageField({
 	registry,
+	disabled,
 	children,
-}: {
-	registry: SwitcherChoice;
-	children: ReactNode;
-}) {
+}: PackageFieldProps) {
 	return (
 		<div className={styles.field}>
 			<RegistrySwitcher selected={registry} />
-			<div className={styles.search}>
+			<div className={styles.search} data-disabled={disabled || undefined}>
 				<span className={styles.label}>{PACKAGE_LABEL}</span>
 				{children}
 			</div>

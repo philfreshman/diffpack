@@ -16,8 +16,8 @@ import styles from "./CustomHeader.module.css";
 const NO_PACKAGES: readonly string[] = [];
 
 const ARCHIVE_LABELS: Record<ArchiveSide, string> = {
-	from: "From Version",
-	to: "To Version",
+	from: "From Package",
+	to: "To Package",
 };
 
 function ignore(): void {}
@@ -29,7 +29,7 @@ export function CustomHeader({
 }) {
 	return (
 		<WorkspaceHeaderBar>
-			<PackageField registry={CUSTOM_SOURCE}>
+			<PackageField registry={CUSTOM_SOURCE} disabled>
 				<Combobox
 					label={PACKAGE_LABEL}
 					items={NO_PACKAGES}
