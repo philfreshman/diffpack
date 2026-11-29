@@ -30,6 +30,14 @@ describe("failureOf an Error", () => {
 		});
 	});
 
+	test("reads the code of an uploaded file the engine could not unpack", () => {
+		const message = `Couldn't read the "to" archive: not a tar or zip file`;
+
+		expect(
+			failureOf(engineError(message, { code: "unreadable_archive" })),
+		).toEqual({ message, code: "unreadable_archive" });
+	});
+
 	test("drops a code it does not know, and fields of the wrong type", () => {
 		const thrown = engineError("Refused", {
 			code: "origin_not_allowed",
