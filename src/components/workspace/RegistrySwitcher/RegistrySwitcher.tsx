@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "#/components/ui/icons.tsx";
-import { Menu, MenuLinkItem } from "#/components/ui/Menu/Menu.tsx";
+import { Menu, MenuItem, MenuLinkItem } from "#/components/ui/Menu/Menu.tsx";
 import { registryAdapters } from "#/lib/registries/index.ts";
+import { customPicker } from "#/lib/upload/customPicker.ts";
+import { CUSTOM_SOURCE } from "#/lib/upload/customSource.ts";
 import comboboxStyles from "#/components/ui/Combobox/Combobox.module.css";
 import styles from "./RegistrySwitcher.module.css";
 
@@ -11,7 +13,7 @@ export interface SwitcherChoice {
 	label: string;
 }
 
-const CHOICES: readonly SwitcherChoice[] = registryAdapters;
+const CHOICES: readonly SwitcherChoice[] = [...registryAdapters, CUSTOM_SOURCE];
 
 export function RegistrySwitcher({ selected }: { selected: SwitcherChoice }) {
 	return (
@@ -30,6 +32,9 @@ export function RegistrySwitcher({ selected }: { selected: SwitcherChoice }) {
 						<ChoiceLabel choice={adapter} selected={selected} />
 					</MenuLinkItem>
 				))}
+				<MenuItem onClick={customPicker.open}>
+					<ChoiceLabel choice={CUSTOM_SOURCE} selected={selected} />
+				</MenuItem>
 			</Menu>
 		</div>
 	);
