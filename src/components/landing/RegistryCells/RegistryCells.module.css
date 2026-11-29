@@ -40,7 +40,7 @@
 }
 
 .cell[data-registry="custom"] {
-	--cell-accent: var(--color-brand-text);
+	--cell-accent: var(--color-foreground);
 }
 
 .cell:hover {
