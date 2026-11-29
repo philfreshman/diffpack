@@ -107,7 +107,7 @@
 }
 
 :is(.face, .choice)[data-registry="custom"] {
-	--face-accent: var(--color-brand-text);
+	--face-accent: var(--color-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
