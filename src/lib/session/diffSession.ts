@@ -236,7 +236,7 @@ function createPrefetcher(client: DiffClient) {
 }
 
 // A store, not component state: replies must outlive any one route match.
-function createComparisonSession<C extends AnyComparison>(
+export function createComparisonSession<C extends AnyComparison>(
 	source: ComparisonSource<C>,
 	startingProgress: BuildProgress | null,
 ) {
