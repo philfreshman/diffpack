@@ -15,11 +15,18 @@
 	cursor: pointer;
 }
 
-.trigger {
+.chosen,
+.spacerRow {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+}
+
+.chosen {
 	justify-self: end;
 }
 
-.spacer {
+.spacerRow {
 	visibility: hidden;
 }
 
