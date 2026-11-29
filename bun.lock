@@ -6,7 +6,7 @@
       "name": "diffpack",
       "dependencies": {
         "@base-ui/react": "1.9.0",
-        "@philfreshman/diffpack-engine": "0.5.0",
+        "@philfreshman/diffpack-engine": "0.5.2",
         "@tanstack/react-query": "5.107.1",
         "@tanstack/react-router": "1.170.46",
         "@tanstack/react-start": "1.169.5",
@@ -248,7 +248,7 @@
 
     "@oxlint/plugins": ["@oxlint/plugins@1.94.0", "", {}, "sha512-YT6htikBOBQ00XDxZpRZLZ0anEDo7h9s4+YvjRU0/Ng/cLd0D6SZQ3tsms4g/GDer/z8UKlegC5iptEfyRXJcw=="],
 
-    "@philfreshman/diffpack-engine": ["@philfreshman/diffpack-engine@0.5.0", "", {}, "sha512-0jRzy+E2/4c+a909g9rVFMPbjLl88GMBDFIlQwQtHRLWyLQ1MMMCh9Ha8s0vwv5b7wWIISfxK51IkmgKdcripA=="],
+    "@philfreshman/diffpack-engine": ["@philfreshman/diffpack-engine@0.5.2", "", {}, "sha512-3Iy+KOebYBD4lDwQeUe1HPTPFxShA7qprsN6r79ls1cUy4NUTLSboWTkVZgmYdOh6pjWDdDfpghwF//z39xKIw=="],
 
     "@playwright/test": ["@playwright/test@1.65.0", "", { "dependencies": { "playwright": "1.65.0" }, "bin": { "playwright": "cli.js" } }, "sha512-iGURLGuKDLakSEl7Pgfv8h7f+XLT+V861Wfhz0zlEl5nyFuKUopdkFBPKqTllTUp06aOwPuH8iuUEb3yp3MpbQ=="],
 
