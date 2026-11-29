@@ -39,12 +39,6 @@ const ALLOWED: AllowedException[] = [
 		reason: "The spinner's rotation period, a looping animation.",
 	},
 	{
-		file: "src/routes/index.module.css",
-		property: "animation",
-		value: "cosmicShift 20s ease-in-out infinite alternate",
-		reason: "The landing backdrop's slow hue drift, a looping animation.",
-	},
-	{
 		file: "src/components/workspace/DiffProgress/DiffProgress.module.css",
 		property: "--step-height",
 		value: "1.75rem",

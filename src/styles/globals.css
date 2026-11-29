@@ -78,8 +78,6 @@
 	--color-severity-low: #1d4ed8;
 	--color-severity-unknown: var(--gray-light-900);
 
-	/* Ported to GLSL in `src/lib/starfield/cosmos.ts`; keep the two identical. */
-	--cosmic-backdrop: none;
 
 	/* Raw channels too, so the tile glow can compose rgb(… / alpha). */
 	--registry-default-rgb: 143 143 143;
@@ -234,18 +232,6 @@
 	--color-severity-low: #60a5fa;
 	--color-severity-unknown: var(--gray-dark-900);
 
-	--cosmic-backdrop:
-		radial-gradient(
-			ellipse at 20% 30%,
-			rgb(88 28 135 / 0.3) 0%,
-			transparent 50%
-		),
-		radial-gradient(
-			ellipse at 80% 70%,
-			rgb(30 58 138 / 0.3) 0%,
-			transparent 50%
-		),
-		radial-gradient(ellipse at 50% 50%, rgb(5 5 5) 0%, rgb(0 0 0) 100%);
 }
 
 /* Diff surfaces follow the syntax theme (`data-syntax` on the viewer), not the
