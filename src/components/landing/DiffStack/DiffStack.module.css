@@ -18,8 +18,6 @@
 	}
 }
 
-/* Scene: an orthographic stage, so no perspective anywhere above the world */
-
 .scene {
 	position: relative;
 	width: 100%;
@@ -63,8 +61,6 @@
 	);
 	opacity: 0.6;
 }
-
-/* Sheets: a face, two visible edges for thickness, and a label that faces the viewer */
 
 .sheet {
 	--sheet-face: color-mix(
@@ -404,8 +400,6 @@
 	}
 }
 
-/* Callouts */
-
 .steps {
 	display: flex;
 	flex-direction: column;
@@ -479,8 +473,6 @@
 	font-size: var(--text-body);
 	line-height: var(--leading-normal);
 }
-
-/* The story: fetch, extract, diff, render. Without motion the stack rests exploded. */
 
 @media (prefers-reduced-motion: no-preference) {
 	.sheet,
