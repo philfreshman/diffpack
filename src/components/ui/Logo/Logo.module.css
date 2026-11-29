@@ -1,0 +1,22 @@
+.mark {
+	flex-shrink: 0;
+	fill: var(--color-brand);
+}
+
+.wordmark {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--gap-inline);
+	color: inherit;
+	font-family: var(--font-display);
+	font-size: var(--text-title);
+	font-weight: var(--weight-display);
+	letter-spacing: var(--tracking-tight-display);
+	line-height: var(--leading-tight);
+	white-space: nowrap;
+}
+
+.wordmarkMark {
+	width: 1.2em;
+	height: 1.2em;
+}
