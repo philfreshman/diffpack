@@ -19,7 +19,7 @@ export function WorkspaceHeader({ slug }: { slug: DiffSlug }) {
 	);
 }
 
-function WorkspaceHeaderBar({ children }: { children: ReactNode }) {
+export function WorkspaceHeaderBar({ children }: { children: ReactNode }) {
 	const collapsed = useSyncExternalStore(
 		sidebar.subscribe,
 		sidebar.collapsed,
