@@ -1,0 +1,34 @@
+.archive {
+	display: flex;
+	width: 100%;
+	min-width: 0;
+	align-items: center;
+	text-align: start;
+	cursor: pointer;
+	transition: background-color var(--duration-fast) ease;
+}
+
+.archive:hover {
+	background-color: var(--color-surface-hover);
+}
+
+.archive:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: var(--focus-ring-offset);
+}
+
+.archive[data-empty] {
+	color: var(--color-muted);
+}
+
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.archive {
+		transition: none;
+	}
+}

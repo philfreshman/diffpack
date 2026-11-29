@@ -14,6 +14,13 @@
 		box-shadow var(--duration-slow) ease;
 }
 
+.button {
+	width: 100%;
+	font: inherit;
+	text-align: inherit;
+	cursor: pointer;
+}
+
 .tile[data-registry="npm"] {
 	--tile-accent: var(--registry-npm-rgb);
 }
@@ -48,12 +55,14 @@
 }
 
 .name {
+	display: block;
 	margin: 0;
 	font-size: var(--text-title);
 	font-weight: var(--weight-strong);
 }
 
 .tagline {
+	display: block;
 	margin: var(--space-2) 0 0;
 	color: var(--color-muted);
 	font-size: var(--text-body);
