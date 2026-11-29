@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RegistryGrid } from "#/components/landing/RegistryGrid/RegistryGrid.tsx";
-import { SiteAbout } from "#/components/landing/SiteAbout/SiteAbout.tsx";
-import { ThemeToggle } from "#/components/theme/ThemeToggle/ThemeToggle.tsx";
-import { GithubIcon } from "#/components/ui/icons.tsx";
-import { PageTitle } from "#/components/ui/PageTitle/PageTitle.tsx";
+import { Band } from "#/components/landing/Band/Band.tsx";
+import { DiffStack } from "#/components/landing/DiffStack/DiffStack.tsx";
+import { FactStrip } from "#/components/landing/FactStrip/FactStrip.tsx";
+import { Hero } from "#/components/landing/Hero/Hero.tsx";
+import { OutputAnatomy } from "#/components/landing/OutputAnatomy/OutputAnatomy.tsx";
+import { RegistryCells } from "#/components/landing/RegistryCells/RegistryCells.tsx";
+import { SiteFooter } from "#/components/landing/SiteFooter/SiteFooter.tsx";
+import { SiteHeader } from "#/components/landing/SiteHeader/SiteHeader.tsx";
 import { homeHead } from "#/lib/url/homeHead.ts";
-import styles from "./index.module.css";
 
 export const Route = createFileRoute("/")({
 	head: homeHead,
@@ -15,35 +17,38 @@ export const Route = createFileRoute("/")({
 function Home() {
 	return (
 		<>
-			<ThemeToggle />
-			<main className={styles.page}>
-				<header className={styles.intro}>
-					<PageTitle size="hero">diffpack</PageTitle>
-					<p className={styles.tagline}>
-						Compare package versions across ecosystems.
-						<br />
-						Clean. Fast. Source-aware.
-					</p>
-				</header>
-
-				<RegistryGrid />
-
-				<SiteAbout />
-
-				<footer className={styles.footer}>
-					<p className={styles.footerText}>
-						<a
-							className={styles.repoLink}
-							href="https://github.com/philfreshman/diffpack"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							<GithubIcon width="14" height="14" />
-							<span className={styles.linkLabel}>diffpack on GitHub</span>
-						</a>
-					</p>
-				</footer>
+			<SiteHeader />
+			<main>
+				<Hero />
+				<Band
+					tone="stage"
+					id="how-it-works"
+					label="01 / How it works"
+					title="Two tarballs in. One diff out."
+					lead="Both versions are fetched, unpacked and compared by a Rust engine compiled to WebAssembly, right here in your tab."
+				>
+					<DiffStack />
+				</Band>
+				<Band
+					id="what-you-get"
+					label="02 / What you get"
+					title="Read the change, not the noise."
+					lead="A file tree with every addition, removal and rename, a split or unified view with the changed words marked, and the advisories the upgrade fixes."
+				>
+					<OutputAnatomy />
+				</Band>
+				<Band
+					id="sources"
+					label="03 / Sources"
+					title="Five registries. Or your own files."
+				>
+					<RegistryCells />
+				</Band>
+				<Band id="facts" label="04 / Under the hood">
+					<FactStrip />
+				</Band>
 			</main>
+			<SiteFooter />
 		</>
 	);
 }
