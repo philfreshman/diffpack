@@ -88,6 +88,7 @@ interface ComparisonSource<C extends AnyComparison> {
 		path: string,
 		oldPath: string | undefined,
 	): Promise<FileDiff>;
+	holds(comparison: C): boolean;
 }
 
 interface Session<C extends AnyComparison> {
@@ -250,6 +251,11 @@ export function createComparisonSession<C extends AnyComparison>(
 		namedPath: () => namedPath,
 	};
 
+	function isLoaded(comparison: C): boolean {
+		if (!isCurrent(store, comparisonKey(comparison))) return false;
+		return store.state.status !== "ready" || source.holds(comparison);
+	}
+
 	function settle(): void {
 		if (!wanted) {
 			reset(store);
@@ -258,8 +264,7 @@ export function createComparisonSession<C extends AnyComparison>(
 
 		// Told again on every input change, so the comparison on screen must cost
 		// nothing.
-		if (isCurrent(store, comparisonKey(wanted)))
-			void openNamedFile(session, wanted);
+		if (isLoaded(wanted)) void openNamedFile(session, wanted);
 		else void build(session, wanted);
 	}
 

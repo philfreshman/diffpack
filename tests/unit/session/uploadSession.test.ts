@@ -50,6 +50,7 @@ function stubClient() {
 				trees.push(next);
 				return next.promise;
 			},
+			holds: () => true,
 			getFile(comparison: AnyComparison, path: string) {
 				filesAsked.push([comparison, path]);
 				return Promise.resolve(DIFF);

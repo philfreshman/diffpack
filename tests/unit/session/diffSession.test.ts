@@ -61,6 +61,7 @@ function stubClient() {
 	const fileReplies: Array<ReturnType<typeof deferred<FileDiff>>> = [];
 	const prefetched: DiffRequest[] = [];
 	let prefetchFails = false;
+	let engineHoldsIt = true;
 
 	return {
 		built,
@@ -72,7 +73,11 @@ function stubClient() {
 		failPrefetch() {
 			prefetchFails = true;
 		},
+		replaceActiveDiff() {
+			engineHoldsIt = false;
+		},
 		client: {
+			holds: () => engineHoldsIt,
 			buildTree(comparison: Comparison, onProgress: OnArchiveFetched) {
 				built.push(comparison);
 				progress.push(onProgress);
@@ -478,6 +483,28 @@ describe("the file the URL names, told again", () => {
 		session.follow(SLUG);
 
 		expect(session.store.state.file).toBeNull();
+	});
+});
+
+describe("a ready comparison the engine no longer holds", () => {
+	test("is built again when the URL names it again, as after an upload replaced it", async () => {
+		const { stub, session } = await readySession();
+
+		stub.replaceActiveDiff();
+		session.follow({ ...SLUG, file: "index.js" });
+
+		expect(stub.built).toEqual([COMPARISON, COMPARISON]);
+		expect(session.store.state.status).toBe("loading");
+		expect(stub.filesAsked).toEqual([]);
+	});
+
+	test("is not built again while its build is still in flight", () => {
+		const { stub, session } = toldOf(SLUG);
+
+		stub.replaceActiveDiff();
+		session.follow({ ...SLUG, file: "index.js" });
+
+		expect(stub.built).toEqual([COMPARISON]);
 	});
 });
 

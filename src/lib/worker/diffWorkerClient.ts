@@ -363,6 +363,10 @@ export function createDiffClient(
 			return readFile(serialWorker, comparison, path, oldPath);
 		},
 
+		holds(comparison: AnyComparison): boolean {
+			return active.holds(comparisonKey(comparison));
+		},
+
 		// Not in the lane: it never touches the active diff.
 		prefetch(request: DiffRequest): Promise<void> {
 			return transport.send<void>({ type: "prefetch", ...request });
@@ -372,12 +376,12 @@ export function createDiffClient(
 
 export type DiffClient = Pick<
 	ReturnType<typeof createDiffClient>,
-	"buildTree" | "getFile" | "prefetch"
+	"buildTree" | "getFile" | "holds" | "prefetch"
 >;
 
 export type UploadDiffClient = Pick<
 	ReturnType<typeof createDiffClient>,
-	"buildTreeFromArchives" | "getFile"
+	"buildTreeFromArchives" | "getFile" | "holds"
 >;
 
 export const diffClient = createDiffClient(
