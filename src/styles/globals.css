@@ -68,12 +68,12 @@
 	--color-input: #ffffff;
 	--color-surface-veil: rgb(246 245 240 / 0.65);
 	--color-backdrop: rgb(17 18 20 / 0.35);
-	--color-brand: #ffd60a;
+	--color-brand: #e8622c;
 	--color-brand-foreground: #111214;
-	--color-brand-text: #7a6200;
-	--color-focus-ring: #b38f00;
+	--color-brand-text: #a83c10;
+	--color-focus-ring: #c2491a;
 	--color-accent: var(--color-brand);
-	--color-accent-hover: #f5c800;
+	--color-accent-hover: #d4541f;
 	--color-accent-foreground: var(--color-brand-foreground);
 	--color-danger: #c62a2f;
 	--color-added: #10a564;
@@ -99,11 +99,11 @@
 	/* Raw channels too, so the tile glow can compose rgb(… / alpha). */
 	--registry-default-rgb: 140 142 149;
 	--registry-npm-rgb: 229 72 77;
-	--registry-crates-rgb: 247 107 21;
+	--registry-crates-rgb: 183 121 31;
 	--registry-go-rgb: 0 173 216;
 	--registry-pypi-rgb: 61 127 217;
 	--registry-composer-rgb: 139 124 246;
-	--registry-custom-rgb: 255 214 10;
+	--registry-custom-rgb: 232 98 44;
 	--registry-npm: rgb(var(--registry-npm-rgb));
 	--registry-crates: rgb(var(--registry-crates-rgb));
 	--registry-go: rgb(var(--registry-go-rgb));
@@ -249,9 +249,9 @@
 	--color-input: #14161b;
 	--color-surface-veil: rgb(11 12 15 / 0.4);
 	--color-backdrop: rgb(0 0 0 / 0.6);
-	--color-brand-text: var(--color-brand);
+	--color-brand-text: #ff8a57;
 	--color-focus-ring: var(--color-brand);
-	--color-accent-hover: #ffe14a;
+	--color-accent-hover: #ff7a40;
 	--color-danger: #ff7b7b;
 	--color-added: #34d399;
 	--color-removed: #ff6b6b;
