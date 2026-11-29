@@ -438,6 +438,10 @@ describe("a build from two uploaded archives", () => {
 		const file = await client.getFile(UPLOAD, "index.js", undefined);
 
 		expect(file.data).toBe("from bytes..to bytes index.js");
+		expect([client.holds(UPLOAD), client.holds(COMPARISON)]).toEqual([
+			true,
+			false,
+		]);
 		await expect(
 			client.getFile(COMPARISON, "Cargo.toml", undefined),
 		).rejects.toThrow("no longer loaded");

@@ -22,6 +22,7 @@ export function createUploadSession(client: UploadDiffClient) {
 			buildTree: (comparison) => client.buildTreeFromArchives(comparison),
 			getFile: (comparison, path, oldPath) =>
 				client.getFile(comparison, path, oldPath),
+			holds: (comparison) => client.holds(comparison),
 		},
 		null,
 	);
