@@ -108,6 +108,7 @@
 	--registry-crates: rgb(var(--registry-crates-rgb));
 	--registry-go: rgb(var(--registry-go-rgb));
 	--registry-pypi: rgb(var(--registry-pypi-rgb));
+	--registry-pypi-secondary: #ffd43b;
 	--registry-composer: rgb(var(--registry-composer-rgb));
 	--registry-custom: rgb(var(--registry-custom-rgb));
 

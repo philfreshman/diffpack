@@ -2,9 +2,9 @@ import type { SVGProps } from "react";
 import { LineIcon } from "#/components/ui/icons.tsx";
 import type { RegistryId } from "#/lib/registries/types.ts";
 import { BRAND_MARKS } from "./registryMarks.ts";
+import styles from "./registryIcons.module.css";
 
-const CUSTOM_STAR =
-	"M8 1.25 9.3 5.75l4.55-1.12L10.6 8l3.25 3.38-4.55-1.13L8 14.75l-1.3-4.5-4.55 1.13L5.4 8 2.15 4.62 6.7 5.75Z";
+const UPLOAD = "M8 10.25v-8M4.75 5.5 8 2.25l3.25 3.25M2.25 10v3.75h11.5V10";
 
 export function RegistryGlyph({
 	id,
@@ -13,7 +13,7 @@ export function RegistryGlyph({
 	if (id === "custom") {
 		return (
 			<LineIcon {...svgProps}>
-				<path d={CUSTOM_STAR} />
+				<path d={UPLOAD} />
 			</LineIcon>
 		);
 	}
@@ -27,7 +27,13 @@ export function RegistryGlyph({
 			aria-hidden="true"
 			{...svgProps}
 		>
-			<path d={BRAND_MARKS[id]} />
+			{BRAND_MARKS[id].map((layer) => (
+				<path
+					key={layer.d}
+					d={layer.d}
+					className={layer.tone ? styles[layer.tone] : undefined}
+				/>
+			))}
 		</svg>
 	);
 }
