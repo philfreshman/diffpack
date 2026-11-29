@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
 import { useSetting } from "#/components/storage/useSetting.ts";
 import { Combobox } from "#/components/ui/Combobox/Combobox.tsx";
@@ -11,11 +11,16 @@ import type { RegistryAdapter } from "#/lib/registries/types.ts";
 import { addToHistory } from "#/lib/storage/searchHistory.ts";
 import { searchHistory } from "#/lib/storage/settings.ts";
 import { buildPath } from "#/lib/url/slug.ts";
-import { RegistrySwitcher } from "../RegistrySwitcher/RegistrySwitcher.tsx";
+import {
+	RegistrySwitcher,
+	type SwitcherChoice,
+} from "../RegistrySwitcher/RegistrySwitcher.tsx";
 import { usePackageSearch } from "../usePackageSearch.ts";
 import styles from "./PackageCombobox.module.css";
 
 const SHORTCUT = "/";
+
+export const PACKAGE_LABEL = "Package Name";
 
 export interface PackageComboboxProps {
 	adapter: RegistryAdapter;
@@ -35,38 +40,56 @@ export function PackageCombobox({ adapter, selected }: PackageComboboxProps) {
 	const state = selected ? "selected" : loading ? "searching" : "idle";
 
 	return (
+		<PackageField registry={adapter}>
+			<Combobox
+				label={PACKAGE_LABEL}
+				items={items}
+				inputValue={inputValue}
+				onInputValueChange={setInputValue}
+				onSelect={(item) => choose(item.name)}
+				// Reaches a Go module that pkg.go.dev's search does not list, by its exact path.
+				onSubmitText={choose}
+				itemToText={(item) => item.name}
+				renderItem={(item) => (
+					<>
+						<strong className={styles.name}>{item.name}</strong>
+						{item.description ? (
+							<span className={styles.description}>{item.description}</span>
+						) : null}
+					</>
+				)}
+				// Local filtering would hide results whose name lacks the typed text.
+				filter={null}
+				loading={loading}
+				loadingMessage="Searching…"
+				emptyMessage={searching ? "No packages found" : "Type to search"}
+				placeholder={adapter.capabilities.searchPlaceholder}
+				leading={<SearchIcon width="16" height="16" />}
+				trailing={<SearchState state={state} />}
+				inputRef={input}
+				keyShortcut={SHORTCUT}
+			/>
+		</PackageField>
+	);
+}
+
+interface PackageFieldProps {
+	registry: SwitcherChoice;
+	disabled?: boolean;
+	children: ReactNode;
+}
+
+export function PackageField({
+	registry,
+	disabled,
+	children,
+}: PackageFieldProps) {
+	return (
 		<div className={styles.field}>
-			<RegistrySwitcher adapter={adapter} />
-			<div className={styles.search}>
-				<span className={styles.label}>Package Name</span>
-				<Combobox
-					label="Package Name"
-					items={items}
-					inputValue={inputValue}
-					onInputValueChange={setInputValue}
-					onSelect={(item) => choose(item.name)}
-					// Reaches a Go module that pkg.go.dev's search does not list, by its exact path.
-					onSubmitText={choose}
-					itemToText={(item) => item.name}
-					renderItem={(item) => (
-						<>
-							<strong className={styles.name}>{item.name}</strong>
-							{item.description ? (
-								<span className={styles.description}>{item.description}</span>
-							) : null}
-						</>
-					)}
-					// Local filtering would hide results whose name lacks the typed text.
-					filter={null}
-					loading={loading}
-					loadingMessage="Searching…"
-					emptyMessage={searching ? "No packages found" : "Type to search"}
-					placeholder={adapter.capabilities.searchPlaceholder}
-					leading={<SearchIcon width="16" height="16" />}
-					trailing={<SearchState state={state} />}
-					inputRef={input}
-					keyShortcut={SHORTCUT}
-				/>
+			<RegistrySwitcher selected={registry} />
+			<div className={styles.search} data-disabled={disabled || undefined}>
+				<span className={styles.label}>{PACKAGE_LABEL}</span>
+				{children}
 			</div>
 		</div>
 	);

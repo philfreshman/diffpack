@@ -1,13 +1,11 @@
 import { FileStream } from "#/components/review/FileStream/FileStream.tsx";
 import { TreePanel } from "#/components/tree/TreePanel/TreePanel.tsx";
-import { Button } from "#/components/ui/Button/Button.tsx";
-import { ArrowRightIcon } from "#/components/ui/icons.tsx";
 import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
 import { DiffSummary } from "#/components/workspace/DiffSummary/DiffSummary.tsx";
+import { FailureNotice } from "#/components/workspace/FailureNotice/FailureNotice.tsx";
 import { FilePane } from "#/components/workspace/FilePane/FilePane.tsx";
 import type { ViewerSettings } from "#/components/workspace/useViewerSettings.ts";
 import { ViewportCenter } from "#/components/workspace/ViewportCenter/ViewportCenter.tsx";
-import { WorkspaceHeaderBar } from "#/components/workspace/WorkspaceHeader/WorkspaceHeader.tsx";
 import {
 	WorkspaceLayout,
 	WorkspaceSection,
@@ -16,6 +14,7 @@ import { WorkspaceToolbar } from "#/components/workspace/WorkspaceToolbar/Worksp
 import type { DiffSessionState } from "#/lib/session/diffSession.ts";
 import { uploadSession } from "#/lib/session/uploadSession.ts";
 import type { ArchivePair } from "#/lib/worker/protocol.ts";
+import { CustomHeader } from "../CustomHeader/CustomHeader.tsx";
 import {
 	type UploadWorkspaceState,
 	useUploadWorkspace,
@@ -27,7 +26,7 @@ const UPLOAD_COMPARISON = "upload";
 interface UploadWorkspaceProps {
 	session: DiffSessionState;
 	viewer: ViewerSettings;
-	archives: ArchivePair<File>;
+	archives: ArchivePair<File> | null;
 }
 
 export function UploadWorkspace({
@@ -42,7 +41,7 @@ export function UploadWorkspace({
 		<WorkspaceLayout
 			data-state={session.status}
 			data-file={session.file?.path ?? ""}
-			header={<UploadHeader archives={archives} />}
+			header={<CustomHeader archives={archives} />}
 			tree={
 				<TreePanel
 					tree={session.tree}
@@ -55,40 +54,38 @@ export function UploadWorkspace({
 		>
 			<WorkspaceSection>
 				<WorkspaceToolbar {...workspace} />
-				<UploadPane workspace={workspace} />
+				<UploadPane workspace={workspace} chosen={archives !== null} />
 			</WorkspaceSection>
 		</WorkspaceLayout>
 	);
 }
 
-function UploadHeader({ archives }: { archives: ArchivePair<File> }) {
-	return (
-		<WorkspaceHeaderBar>
-			<p className={styles.names} data-testid="upload-names">
-				<span className={styles.name} title={archives.from.name}>
-					{archives.from.name}
-				</span>
-				<ArrowRightIcon
-					className={styles.arrow}
-					width="16"
-					height="16"
-					role="img"
-					aria-hidden={false}
-					aria-label="to"
-				/>
-				<span className={styles.name} title={archives.to.name}>
-					{archives.to.name}
-				</span>
-			</p>
-			<Button onClick={() => uploadSession.clear()}>Change files</Button>
-		</WorkspaceHeaderBar>
-	);
+interface UploadPaneProps {
+	workspace: UploadWorkspaceState;
+	chosen: boolean;
 }
 
-function UploadPane({ workspace }: { workspace: UploadWorkspaceState }) {
+function UploadPane({ workspace, chosen }: UploadPaneProps) {
 	const { session, viewer, highlight, summary, files, review } = workspace;
 
-	if (session.status === "loading")
+	if (!chosen)
+		return (
+			<ViewportCenter>
+				<p className={styles.prompt} data-testid="custom-prompt">
+					Choose two archives to compare.
+				</p>
+			</ViewportCenter>
+		);
+	if (session.status === "error")
+		return (
+			<FailureNotice
+				message={session.error}
+				code={session.errorCode}
+				testId="upload-error"
+				centered
+			/>
+		);
+	if (session.status !== "ready")
 		return (
 			<ViewportCenter>
 				<Spinner label="Comparing the archives…" />

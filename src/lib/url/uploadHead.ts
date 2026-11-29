@@ -1,6 +1,6 @@
 import { SITE_NAME, siteUrl } from "./site.ts";
 
-const UPLOAD_PATH = "/upload";
+const UPLOAD_PATH = "/custom";
 
 const UPLOAD_TITLE = `Compare two archives | ${SITE_NAME}`;
 

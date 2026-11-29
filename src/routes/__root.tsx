@@ -9,6 +9,7 @@ import { useState } from "react";
 import { Analytics } from "#/components/Analytics.tsx";
 import { NotFound } from "#/components/NotFound/NotFound.tsx";
 import { useEscapeReleasesFocus } from "#/components/ui/useEscapeReleasesFocus.ts";
+import { CustomDialog } from "#/components/upload/CustomDialog/CustomDialog.tsx";
 import { GA_SCRIPT, GA_SRC } from "#/lib/analytics.ts";
 import { createQueryClient } from "#/lib/query/queryClient.ts";
 import { THEME_SCRIPT } from "#/lib/themeScript.ts";
@@ -95,6 +96,7 @@ function RootDocument() {
 			<body>
 				<QueryClientProvider client={queryClient}>
 					<Outlet />
+					<CustomDialog />
 					<Analytics />
 				</QueryClientProvider>
 				<Scripts />

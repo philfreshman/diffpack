@@ -35,6 +35,23 @@ export function Menu({
 	);
 }
 
+export function MenuItem({
+	onClick,
+	children,
+}: {
+	onClick: () => void;
+	children: ReactNode;
+}) {
+	return (
+		<Base.Item
+			className={`${popoverStyles.item} ${styles.item}`}
+			onClick={onClick}
+		>
+			{children}
+		</Base.Item>
+	);
+}
+
 /** Pass the router's `<Link/>` as `render` to keep preloading and client navigation. */
 export function MenuLinkItem({
 	render,
