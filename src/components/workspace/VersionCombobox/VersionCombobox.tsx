@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
 import { Combobox } from "#/components/ui/Combobox/Combobox.tsx";
 import { DownloadIcon, ExternalLinkIcon } from "#/components/ui/icons.tsx";
@@ -45,10 +46,10 @@ export function VersionCombobox({
 	const LinkIcon = LINK_ICONS[linkCopy.opens];
 
 	return (
-		<div className={styles.field}>
-			<span className={styles.labelRow}>
-				<span className={styles.label}>{label}</span>
-				{downloadUrl ? (
+		<VersionField
+			label={label}
+			beside={
+				downloadUrl ? (
 					<a
 						className={styles.download}
 						href={downloadUrl}
@@ -59,8 +60,9 @@ export function VersionCombobox({
 					>
 						<LinkIcon width="14" height="14" />
 					</a>
-				) : null}
-			</span>
+				) : null
+			}
+		>
 			<Combobox
 				label={label}
 				items={versions}
@@ -82,6 +84,24 @@ export function VersionCombobox({
 				placeholder={placeholderFor(loading, unavailable)}
 				disabled={!loading && versions.length === 0}
 			/>
+		</VersionField>
+	);
+}
+
+interface VersionFieldProps {
+	label: string;
+	beside?: ReactNode;
+	children: ReactNode;
+}
+
+export function VersionField({ label, beside, children }: VersionFieldProps) {
+	return (
+		<div className={styles.field}>
+			<span className={styles.labelRow}>
+				<span className={styles.label}>{label}</span>
+				{beside}
+			</span>
+			{children}
 		</div>
 	);
 }

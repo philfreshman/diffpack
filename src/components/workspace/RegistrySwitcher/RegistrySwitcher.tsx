@@ -1,27 +1,33 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { CheckIcon, ChevronsUpDownIcon } from "#/components/ui/icons.tsx";
 import { Menu, MenuLinkItem } from "#/components/ui/Menu/Menu.tsx";
 import { registryAdapters } from "#/lib/registries/index.ts";
-import type { RegistryAdapter } from "#/lib/registries/types.ts";
 import comboboxStyles from "#/components/ui/Combobox/Combobox.module.css";
 import styles from "./RegistrySwitcher.module.css";
 
-export function RegistrySwitcher({ adapter }: { adapter: RegistryAdapter }) {
+export interface SwitcherChoice {
+	id: string;
+	label: string;
+}
+
+const CHOICES: readonly SwitcherChoice[] = registryAdapters;
+
+export function RegistrySwitcher({ selected }: { selected: SwitcherChoice }) {
 	return (
 		<div className={styles.slot}>
 			<WidestTriggerSpace />
 			<Menu
-				label={`Registry: ${adapter.label}. Switch registry`}
+				label={`Registry: ${selected.label}. Switch registry`}
 				triggerClassName={`${comboboxStyles.surface} ${styles.trigger}`}
-				trigger={<TriggerFace adapter={adapter} />}
+				trigger={<TriggerFace choice={selected} />}
 			>
-				{registryAdapters.map((other) => (
+				{registryAdapters.map((adapter) => (
 					<MenuLinkItem
-						key={other.id}
-						render={<Link to="/$registry" params={{ registry: other.id }} />}
+						key={adapter.id}
+						render={<Link to="/$registry" params={{ registry: adapter.id }} />}
 					>
-						<span className={styles.option}>{other.label}</span>
-						{other.id === adapter.id && <CheckIcon width="16" height="16" />}
+						<ChoiceLabel choice={adapter} selected={selected} />
 					</MenuLinkItem>
 				))}
 			</Menu>
@@ -29,22 +35,37 @@ export function RegistrySwitcher({ adapter }: { adapter: RegistryAdapter }) {
 	);
 }
 
+function ChoiceLabel({
+	choice,
+	selected,
+}: {
+	choice: SwitcherChoice;
+	selected: SwitcherChoice;
+}): ReactNode {
+	return (
+		<>
+			<span className={styles.option}>{choice.label}</span>
+			{choice.id === selected.id && <CheckIcon width="16" height="16" />}
+		</>
+	);
+}
+
 function WidestTriggerSpace() {
-	return registryAdapters.map((other) => (
+	return CHOICES.map((choice) => (
 		<span
-			key={other.id}
+			key={choice.id}
 			className={`${comboboxStyles.surface} ${styles.spacer}`}
 			aria-hidden="true"
 		>
-			<TriggerFace adapter={other} />
+			<TriggerFace choice={choice} />
 		</span>
 	));
 }
 
-function TriggerFace({ adapter }: { adapter: RegistryAdapter }) {
+function TriggerFace({ choice }: { choice: SwitcherChoice }) {
 	return (
 		<>
-			<span className={styles.label}>{adapter.label}</span>
+			<span className={styles.label}>{choice.label}</span>
 			<ChevronsUpDownIcon className={styles.chevrons} width="16" height="16" />
 		</>
 	);
