@@ -15,6 +15,8 @@ interface FileNavigationOptions {
 	closeFile: () => void;
 }
 
+export type FileNavigation = ReturnType<typeof useFileNavigation>;
+
 export function useFileNavigation({
 	changed,
 	session,
