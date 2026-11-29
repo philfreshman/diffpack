@@ -12,8 +12,7 @@ export function Hero() {
 					{PROMISES.join(" · ")}
 				</p>
 				<h1 className={styles.title} id="hero-title">
-					Every change between{" "}
-					<span className={styles.marker}>two releases.</span>
+					Every change between two releases.
 				</h1>
 				<p className={styles.lead}>
 					Pick a package and two versions. diffpack downloads both, unpacks them
