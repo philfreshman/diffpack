@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RegistryGrid } from "#/components/landing/RegistryGrid/RegistryGrid.tsx";
 import { SiteAbout } from "#/components/landing/SiteAbout/SiteAbout.tsx";
-import { StarField } from "#/components/landing/StarField/StarField.tsx";
 import { ThemeToggle } from "#/components/theme/ThemeToggle/ThemeToggle.tsx";
 import { GithubIcon } from "#/components/ui/icons.tsx";
 import { PageTitle } from "#/components/ui/PageTitle/PageTitle.tsx";
@@ -16,8 +15,6 @@ export const Route = createFileRoute("/")({
 function Home() {
 	return (
 		<>
-			<div className={styles.cosmos} aria-hidden="true" data-testid="cosmos" />
-			<StarField />
 			<ThemeToggle />
 			<main className={styles.page}>
 				<header className={styles.intro}>

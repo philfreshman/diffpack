@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { THEME_SELECTION } from "#/lib/storage/settings.ts";
 
 test("offers every registry diffpack supports", async ({ page }) => {
 	await page.goto("/");
@@ -120,39 +119,4 @@ test("shares the site-wide description, naming every registry", async ({
 
 	expect(html).toContain(`property="og:description" content="${shared}"`);
 	expect(html).toContain(`property="twitter:description" content="${shared}"`);
-});
-
-test("hangs the nebula behind the stars, in the dark theme only", async ({
-	page,
-}) => {
-	await page.goto("/");
-
-	const backdrop = () =>
-		page
-			.getByTestId("cosmos")
-			.evaluate((node) => getComputedStyle(node).backgroundImage);
-
-	expect(await backdrop()).toContain("radial-gradient");
-
-	await page.evaluate(
-		(key) => localStorage.setItem(key, "light"),
-		THEME_SELECTION.key,
-	);
-	await page.reload();
-
-	expect(await backdrop()).toBe("none");
-});
-
-test("holds the nebula still when the visitor asks for reduced motion", async ({
-	browser,
-}) => {
-	const page = await browser.newPage({ reducedMotion: "reduce" });
-	await page.goto("/");
-
-	const animation = await page
-		.getByTestId("cosmos")
-		.evaluate((node) => getComputedStyle(node).animationName);
-
-	expect(animation).toBe("none");
-	await page.close();
 });
