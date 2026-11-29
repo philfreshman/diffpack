@@ -72,6 +72,18 @@ More registries are on the way.
 
 <br>
 
+### Or bring your own archives
+
+[diffpack.io/upload](https://diffpack.io/upload) compares two archive files from your disk: a
+`.tgz`, `.tar.gz`, `.tar` or `.zip` on each side, up to 100 MB each. A single top folder, such as
+npm's `package/`, is stripped, so the two line up. The files are read and diffed in your browser
+and never leave it: nothing is uploaded to a server, not even to diffpack-proxy.
+
+Because the files exist only in that tab, an upload comparison has no link to share, and a reload
+starts again from empty pickers.
+
+<br>
+
 ### Quick start
 
 Needs [Bun](https://bun.sh). Nothing else — no Rust toolchain, no build step in front of `dev`.
