@@ -15,27 +15,37 @@ export interface SwitcherChoice {
 
 const CHOICES: readonly SwitcherChoice[] = [...registryAdapters, CUSTOM_SOURCE];
 
-export function RegistrySwitcher({ selected }: { selected: SwitcherChoice }) {
+export interface RegistrySwitcherProps {
+	selected: SwitcherChoice;
+	leading?: ReactNode;
+}
+
+export function RegistrySwitcher({ selected, leading }: RegistrySwitcherProps) {
 	return (
 		<div className={styles.slot}>
-			<WidestTriggerSpace />
-			<Menu
-				label={`Registry: ${selected.label}. Switch registry`}
-				triggerClassName={`${comboboxStyles.surface} ${styles.trigger}`}
-				trigger={<TriggerFace choice={selected} />}
-			>
-				{registryAdapters.map((adapter) => (
-					<MenuLinkItem
-						key={adapter.id}
-						render={<Link to="/$registry" params={{ registry: adapter.id }} />}
-					>
-						<ChoiceLabel choice={adapter} selected={selected} />
-					</MenuLinkItem>
-				))}
-				<MenuItem onClick={customPicker.open}>
-					<ChoiceLabel choice={CUSTOM_SOURCE} selected={selected} />
-				</MenuItem>
-			</Menu>
+			<WidestTriggerSpace leading={leading} />
+			<div className={styles.chosen}>
+				{leading}
+				<Menu
+					label={`Registry: ${selected.label}. Switch registry`}
+					triggerClassName={`${comboboxStyles.surface} ${styles.trigger}`}
+					trigger={<TriggerFace choice={selected} />}
+				>
+					{registryAdapters.map((adapter) => (
+						<MenuLinkItem
+							key={adapter.id}
+							render={
+								<Link to="/$registry" params={{ registry: adapter.id }} />
+							}
+						>
+							<ChoiceLabel choice={adapter} selected={selected} />
+						</MenuLinkItem>
+					))}
+					<MenuItem onClick={customPicker.open}>
+						<ChoiceLabel choice={CUSTOM_SOURCE} selected={selected} />
+					</MenuItem>
+				</Menu>
+			</div>
 		</div>
 	);
 }
@@ -55,14 +65,13 @@ function ChoiceLabel({
 	);
 }
 
-function WidestTriggerSpace() {
+function WidestTriggerSpace({ leading }: { leading: ReactNode }) {
 	return CHOICES.map((choice) => (
-		<span
-			key={choice.id}
-			className={`${comboboxStyles.surface} ${styles.spacer}`}
-			aria-hidden="true"
-		>
-			<TriggerFace choice={choice} />
+		<span key={choice.id} className={styles.spacerRow} aria-hidden="true">
+			{leading}
+			<span className={`${comboboxStyles.surface} ${styles.spacer}`}>
+				<TriggerFace choice={choice} />
+			</span>
 		</span>
 	));
 }
