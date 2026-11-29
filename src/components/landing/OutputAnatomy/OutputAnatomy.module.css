@@ -1,0 +1,596 @@
+@property --spread {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 1;
+}
+
+.anatomy {
+	display: grid;
+	gap: var(--gap-section);
+	margin: 0;
+	border-radius: var(--radius-surface);
+	color: var(--color-foreground);
+}
+
+.anatomy:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: var(--focus-ring-offset);
+}
+
+.anatomy:is(:hover, :focus-within) {
+	--spread: 0;
+}
+
+/* Scene: an orthographic stage, so no perspective anywhere above the world */
+
+.scene {
+	position: relative;
+	width: 100%;
+	max-width: 52rem;
+	aspect-ratio: 100 / 78;
+	margin-inline: auto;
+	container-type: inline-size;
+	overflow: clip;
+}
+
+.world {
+	position: absolute;
+	top: 31cqi;
+	left: 28cqi;
+	width: 60cqi;
+	height: 42cqi;
+	transform: rotateX(54deg) rotateZ(-38deg);
+	transform-style: preserve-3d;
+}
+
+.shadow {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-surface);
+	background-color: color-mix(in srgb, var(--color-stage) 22%, transparent);
+	filter: blur(1.5cqi);
+	transform: translateZ(-2cqi) translate(1cqi, 1.5cqi);
+}
+
+.plate,
+.layer {
+	--slab-front: color-mix(
+		in srgb,
+		var(--color-border),
+		var(--color-foreground) 10%
+	);
+	--slab-side: var(--color-border);
+
+	position: absolute;
+	transform-style: preserve-3d;
+}
+
+.plate {
+	inset: 0;
+}
+
+.plateFace {
+	position: absolute;
+	inset: 0;
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-surface);
+	background-color: var(--color-surface);
+}
+
+.plateFace::before,
+.plateFace::after {
+	position: absolute;
+	content: "";
+}
+
+.plateFace::before {
+	top: 6cqi;
+	right: 0;
+	left: 0;
+	border-block-start: var(--border-width) dashed var(--color-muted);
+}
+
+.plateFace::after {
+	top: 6cqi;
+	bottom: 0;
+	left: 21cqi;
+	border-inline-start: var(--border-width) dashed var(--color-muted);
+}
+
+.edgeFront,
+.edgeSide {
+	position: absolute;
+}
+
+.edgeFront {
+	top: 100%;
+	left: 0;
+	width: 100%;
+	transform: rotateX(-90deg);
+	transform-origin: top;
+	background-color: var(--slab-front);
+}
+
+.edgeSide {
+	top: 0;
+	right: 100%;
+	height: 100%;
+	transform: rotateY(-90deg);
+	transform-origin: right;
+	background-color: var(--slab-side);
+}
+
+.plate .edgeFront {
+	height: 1.6cqi;
+}
+
+.plate .edgeSide {
+	width: 1.6cqi;
+}
+
+.layer .edgeFront {
+	height: 0.8cqi;
+}
+
+.layer .edgeSide {
+	width: 0.8cqi;
+}
+
+/* Layers: each floats at its own depth and settles onto the plate as --spread reaches 0 */
+
+.layer {
+	transform: translateZ(
+		calc((var(--spread) * var(--layer-depth) + 0.05) * 12cqi)
+	);
+}
+
+.layer[data-layer="toolbar"] {
+	--layer-depth: 3;
+
+	top: 0;
+	left: 0;
+	width: 60cqi;
+	height: 6cqi;
+}
+
+.layer[data-layer="diff"] {
+	--layer-depth: 2;
+
+	top: 6cqi;
+	left: 21cqi;
+	width: 39cqi;
+	height: 36cqi;
+}
+
+.layer[data-layer="tree"] {
+	--layer-depth: 1;
+
+	top: 6cqi;
+	left: 0;
+	width: 21cqi;
+	height: 36cqi;
+}
+
+.panel {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-surface);
+	background-color: var(--color-background);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	line-height: var(--leading-tight);
+}
+
+.layer[data-layer="tree"] .panel {
+	background-color: var(--color-surface);
+}
+
+.guide {
+	position: absolute;
+	width: 0;
+	height: calc(var(--layer-depth) * 12cqi);
+	border-inline-start: var(--border-width) dashed var(--color-muted);
+	transform: rotateX(-90deg) scaleY(var(--spread));
+	transform-origin: top;
+}
+
+.guideStart {
+	top: 0;
+	left: 0;
+}
+
+.guideFrontLeft {
+	top: 100%;
+	left: 0;
+}
+
+.guideFrontRight {
+	top: 100%;
+	left: 100%;
+}
+
+/* Labels: billboards that face the viewer and sit in front of every layer */
+
+.tag {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	align-items: center;
+	gap: var(--gap-inline);
+	padding: var(--space-1);
+	border: var(--border-width) solid var(--color-border);
+	border-radius: var(--radius-tag);
+	background-color: var(--color-background);
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	font-weight: var(--weight-strong);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform-origin: 0 0;
+	opacity: var(--spread);
+	transform: rotateZ(38deg) rotateX(-54deg) translateZ(80cqi)
+		translate(calc(-100% - var(--leader) * 1cqi), -50%);
+}
+
+.tag::before,
+.tag::after {
+	position: absolute;
+	top: 50%;
+	content: "";
+}
+
+.tag::after {
+	left: 100%;
+	width: calc(var(--leader) * 1cqi);
+	border-block-start: var(--border-width) solid var(--color-muted);
+}
+
+.tag::before {
+	left: calc(100% + var(--leader) * 1cqi);
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: var(--radius-pill);
+	background-color: var(--color-foreground);
+	translate: -50% -50%;
+}
+
+.tagNumber,
+.legendNumber {
+	padding: 0 var(--space-1);
+	border-radius: var(--radius-tag);
+	background-color: var(--color-brand);
+	color: var(--color-brand-foreground);
+}
+
+/* Toolbar layer */
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--gap-group);
+	height: 100%;
+	padding-inline: var(--space-3);
+	color: var(--color-muted);
+	white-space: nowrap;
+}
+
+.path,
+.treeName,
+.lineText {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.path {
+	color: var(--color-foreground);
+	font-weight: var(--weight-strong);
+}
+
+.stepper {
+	display: flex;
+	align-items: center;
+	gap: var(--gap-inline);
+}
+
+.stepperArrow {
+	color: var(--color-foreground);
+	font-weight: var(--weight-strong);
+}
+
+.advisory {
+	margin-inline-start: auto;
+	padding: 0 var(--space-2);
+	border-radius: var(--radius-tag);
+	background-color: color-mix(
+		in srgb,
+		var(--color-added) 16%,
+		var(--color-background)
+	);
+	color: var(--color-added);
+	font-weight: var(--weight-strong);
+}
+
+/* File tree layer */
+
+.tree {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin: 0;
+	padding: var(--space-2) 0;
+	list-style: none;
+}
+
+.treeRow {
+	display: flex;
+	align-items: center;
+	gap: var(--gap-inline);
+	padding-block: var(--space-1);
+	padding-inline: calc(var(--depth) * var(--space-2) + var(--space-2))
+		var(--space-2);
+	color: var(--color-muted);
+}
+
+.treeRow[data-kind="folder"] {
+	color: var(--color-foreground);
+	font-weight: var(--weight-strong);
+}
+
+.treeRow[data-selected="true"] {
+	background-color: color-mix(
+		in srgb,
+		var(--color-brand) 30%,
+		var(--color-surface)
+	);
+	box-shadow: inset var(--border-width-accent) 0 0 var(--color-brand);
+	color: var(--color-foreground);
+}
+
+.treeIcon {
+	flex: none;
+	width: 0.5rem;
+	height: 0.625rem;
+	border: var(--border-width) solid currentcolor;
+	border-radius: var(--radius-tag);
+	opacity: 0.6;
+}
+
+.treeRow[data-kind="folder"] .treeIcon {
+	height: 0.5rem;
+	background-color: currentcolor;
+}
+
+.treeName {
+	white-space: nowrap;
+}
+
+.counts {
+	display: flex;
+	flex: none;
+	gap: var(--gap-tight);
+	margin-inline-start: auto;
+	font-weight: var(--weight-strong);
+}
+
+.added {
+	color: var(--color-added);
+}
+
+.removed {
+	color: var(--color-removed);
+}
+
+/* Split diff layer */
+
+.split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	height: 100%;
+}
+
+.code {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	margin: 0;
+	padding: var(--space-2) 0;
+	list-style: none;
+}
+
+.code + .code {
+	border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.line {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: var(--gap-inline);
+	min-height: 0;
+	padding-inline-end: var(--space-2);
+	white-space: pre;
+}
+
+.line[data-kind="removed"] {
+	background-color: color-mix(
+		in srgb,
+		var(--color-removed) 14%,
+		var(--color-background)
+	);
+}
+
+.line[data-kind="added"] {
+	background-color: color-mix(
+		in srgb,
+		var(--color-added) 14%,
+		var(--color-background)
+	);
+}
+
+.line[data-kind="filler"] {
+	background-image: repeating-linear-gradient(
+		135deg,
+		var(--color-border) 0 1px,
+		transparent 1px 6px
+	);
+}
+
+.lineNumber {
+	flex: none;
+	width: 3.5ch;
+	color: var(--color-muted);
+	text-align: end;
+}
+
+.lineText {
+	font-family: inherit;
+}
+
+.lineChange {
+	border-radius: var(--radius-tag);
+	color: inherit;
+}
+
+.line[data-kind="removed"] .lineChange {
+	background-color: color-mix(
+		in srgb,
+		var(--color-removed) 38%,
+		var(--color-background)
+	);
+}
+
+.line[data-kind="added"] .lineChange {
+	background-color: color-mix(
+		in srgb,
+		var(--color-added) 38%,
+		var(--color-background)
+	);
+}
+
+@container (max-width: 30rem) {
+	.stepper,
+	.tagName,
+	.tag::before,
+	.tag::after,
+	.counts {
+		display: none;
+	}
+
+	.tag {
+		padding: 0;
+		border: 0;
+		transform: rotateZ(38deg) rotateX(-54deg) translateZ(80cqi)
+			translate(-50%, -50%);
+	}
+
+	.toolbar {
+		padding-inline: var(--space-2);
+	}
+
+	.tree {
+		gap: 0;
+		padding-block: var(--space-1);
+	}
+
+	.treeRow {
+		padding-block: 0;
+	}
+
+	.treeRow:nth-child(n + 7),
+	.line:nth-child(n + 8) {
+		display: none;
+	}
+
+	.code {
+		padding-block: var(--space-1);
+	}
+}
+
+/* Legend: the text alternative for the scene, and its key */
+
+.legend {
+	display: grid;
+}
+
+.legendList {
+	display: grid;
+	gap: var(--gap-group);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* --breakpoint-sm */
+@media (min-width: 53rem) {
+	.legendList {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--gap-section);
+	}
+}
+
+.legendItem {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-tight);
+	padding-block-start: var(--space-3);
+	border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.legendName {
+	font-family: var(--font-mono);
+	font-size: var(--text-caption);
+	font-weight: var(--weight-strong);
+	letter-spacing: var(--tracking-caps);
+	text-transform: uppercase;
+}
+
+.legendDetail {
+	color: var(--color-muted);
+	font-size: var(--text-body);
+	line-height: var(--leading-normal);
+}
+
+.visuallyHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Motion: a slow settle and spread. Hover or focus holds the card settled. */
+
+@media (prefers-reduced-motion: no-preference) {
+	.anatomy {
+		animation: settle-and-spread calc(var(--duration-loop) * 1.5)
+			var(--ease-snap) infinite;
+		transition: --spread var(--duration-slow) var(--ease-snap);
+	}
+
+	.anatomy:is(:hover, :focus-within) {
+		animation-name: none;
+	}
+}
+
+@keyframes settle-and-spread {
+	0%,
+	14% {
+		--spread: 0;
+	}
+
+	32%,
+	68% {
+		--spread: 1;
+	}
+
+	86%,
+	100% {
+		--spread: 0;
+	}
+}
