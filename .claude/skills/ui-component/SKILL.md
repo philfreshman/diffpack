@@ -97,7 +97,7 @@ chrome), `--color-background` (fields, toolbar, diff, popovers), `--color-surfac
 
 - Text is `--color-foreground` or `--color-muted`. Nothing else, unless it means added, removed,
   renamed, danger or a severity.
-- Volt (`--color-brand`) is a fill: the mark, the primary button, a highlight, an active row.
+- Rust orange (`--color-brand`) is a fill: the mark, the primary button, a highlight, an active row.
   Text on it is `--color-brand-foreground`. As text on the page it is `--color-brand-text`.
 - `--color-stage*` is an always-dark band, the same in both themes.
 - Hover on anything clickable is `background-color: var(--color-surface-hover)`.
@@ -163,7 +163,7 @@ Reach for these first. A wrapper's `className` is for placement (margins, flex),
 | `RiseIn` | Staggered entrance of list items |
 | `icons.tsx` | Every icon, drawn on `LineIcon`: 16px grid, 1.5 stroke, square caps, mitred joins, `currentColor`. Add new ones here |
 | `registryIcons.tsx` | `RegistryGlyph id=…`, one glyph per registry plus `custom`, in the same style |
-| `Logo/Logo.tsx` | `LogoMark` (the thunder D, Volt) and `Wordmark` (mark plus `diffpack`) |
+| `Logo/Logo.tsx` | `LogoMark` (the thunder D, in rust orange) and `Wordmark` (mark plus `diffpack`) |
 
 ## The check
 
