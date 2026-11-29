@@ -1,0 +1,35 @@
+/* Only the panes scroll, never the page: the viewer's virtualisation needs a
+   scroller shorter than its content. */
+.workspace {
+	display: flex;
+	flex-direction: column;
+	height: 100dvh;
+	padding-top: var(--space-2);
+	overflow-x: clip;
+}
+
+.panes {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+}
+
+.body {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding: var(--workspace-inset) var(--workspace-inset) 0;
+}
+
+.section {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	flex-direction: column;
+	position: relative;
+	isolation: isolate;
+}
