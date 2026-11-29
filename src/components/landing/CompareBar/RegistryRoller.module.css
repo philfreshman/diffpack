@@ -1,0 +1,118 @@
+.trigger {
+	display: flex;
+	height: 100%;
+	align-items: center;
+	gap: var(--gap-inline);
+	padding: 0 var(--padding-control-x);
+	border: 0;
+	border-radius: var(--radius-control);
+	background: none;
+	color: var(--color-foreground);
+	font: inherit;
+	cursor: pointer;
+	transition: background-color var(--duration-fast) ease;
+}
+
+.trigger:hover {
+	background-color: var(--color-surface-hover);
+}
+
+.trigger:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+.window {
+	position: relative;
+	display: block;
+	width: 7.5rem;
+	height: var(--control-height);
+	overflow: hidden;
+	mask-image: linear-gradient(
+		to bottom,
+		transparent,
+		var(--color-foreground) 22%,
+		var(--color-foreground) 78%,
+		transparent
+	);
+}
+
+.strip {
+	display: flex;
+	flex-direction: column;
+	transform: translateY(calc(-100% * var(--roll-step) / var(--roll-faces)));
+	transition: transform var(--duration-roll) var(--ease-snap);
+}
+
+.strip[data-snapping] {
+	transition: none;
+}
+
+.face {
+	display: flex;
+	height: var(--control-height);
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--gap-inline);
+	font-size: var(--text-body);
+	font-weight: var(--weight-strong);
+	white-space: nowrap;
+}
+
+.face svg,
+.choice svg:first-child {
+	flex-shrink: 0;
+	color: var(--face-accent);
+}
+
+.faceLabel {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.chevrons {
+	flex-shrink: 0;
+	color: var(--color-muted);
+}
+
+.choice {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	gap: var(--gap-inline);
+}
+
+.choiceLabel {
+	flex: 1;
+}
+
+:is(.face, .choice)[data-registry="npm"] {
+	--face-accent: var(--registry-npm);
+}
+
+:is(.face, .choice)[data-registry="crates"] {
+	--face-accent: var(--registry-crates);
+}
+
+:is(.face, .choice)[data-registry="go"] {
+	--face-accent: var(--registry-go);
+}
+
+:is(.face, .choice)[data-registry="pypi"] {
+	--face-accent: var(--registry-pypi);
+}
+
+:is(.face, .choice)[data-registry="composer"] {
+	--face-accent: var(--registry-composer);
+}
+
+:is(.face, .choice)[data-registry="custom"] {
+	--face-accent: var(--color-brand-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.trigger,
+	.strip {
+		transition: none;
+	}
+}
