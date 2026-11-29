@@ -1,3 +1,31 @@
+.glyph {
+	flex-shrink: 0;
+}
+
+.glyph[data-registry="npm"] {
+	color: var(--registry-npm);
+}
+
+.glyph[data-registry="crates"] {
+	color: var(--registry-crates);
+}
+
+.glyph[data-registry="go"] {
+	color: var(--registry-go);
+}
+
+.glyph[data-registry="pypi"] {
+	color: var(--registry-pypi);
+}
+
+.glyph[data-registry="composer"] {
+	color: var(--registry-composer);
+}
+
+.glyph[data-registry="custom"] {
+	color: var(--color-foreground);
+}
+
 .secondary {
 	fill: var(--registry-pypi-secondary);
 }

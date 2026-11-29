@@ -88,7 +88,7 @@ export function RegistryRoller({
 
 function RollerFace({ face }: { face: RollerChoice }) {
 	return (
-		<span className={styles.face} data-registry={face.id}>
+		<span className={styles.face}>
 			<RegistryGlyph id={face.id} width="16" height="16" />
 			<span className={styles.faceLabel}>{face.label}</span>
 		</span>
@@ -103,7 +103,7 @@ function ChoiceRow({
 	checked: boolean;
 }) {
 	return (
-		<span className={styles.choice} data-registry={choice.id}>
+		<span className={styles.choice}>
 			<RegistryGlyph id={choice.id} width="16" height="16" />
 			<span className={styles.choiceLabel}>{choice.label}</span>
 			{checked && <CheckIcon width="16" height="16" />}
