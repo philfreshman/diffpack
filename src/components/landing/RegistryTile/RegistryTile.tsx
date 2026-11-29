@@ -12,12 +12,42 @@ export function RegistryTile({ adapter }: { adapter: RegistryAdapter }) {
 			data-registry={adapter.id}
 			data-testid="registry-tile"
 		>
-			<h2 className={styles.name}>{adapter.label}</h2>
-			<p className={styles.tagline}>{adapter.tagline}</p>
+			<TileText
+				name={adapter.label}
+				tagline={adapter.tagline}
+				action="Explore"
+			/>
+		</Link>
+	);
+}
+
+export function UploadTile() {
+	return (
+		<Link to="/upload" className={styles.tile} data-testid="upload-tile">
+			<TileText
+				name="Archives"
+				tagline="Two files from your disk, diffed in your browser"
+				action="Upload"
+			/>
+		</Link>
+	);
+}
+
+interface TileTextProps {
+	name: string;
+	tagline: string;
+	action: string;
+}
+
+function TileText({ name, tagline, action }: TileTextProps) {
+	return (
+		<>
+			<h2 className={styles.name}>{name}</h2>
+			<p className={styles.tagline}>{tagline}</p>
 			<span className={styles.explore}>
-				Explore
+				{action}
 				<ChevronRightIcon className={styles.arrow} width="16" height="16" />
 			</span>
-		</Link>
+		</>
 	);
 }
