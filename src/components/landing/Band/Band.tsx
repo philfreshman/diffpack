@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./Band.module.css";
 
-export type BandTone = "canvas" | "stage";
-
 export interface BandProps {
-	tone?: BandTone;
 	id?: string;
 	label?: string;
 	title?: ReactNode;
@@ -14,7 +11,6 @@ export interface BandProps {
 }
 
 export function Band({
-	tone = "canvas",
 	id,
 	label,
 	title,
@@ -27,7 +23,6 @@ export function Band({
 	return (
 		<section
 			className={styles.band}
-			data-tone={tone}
 			id={id}
 			aria-labelledby={title ? headingId : undefined}
 		>

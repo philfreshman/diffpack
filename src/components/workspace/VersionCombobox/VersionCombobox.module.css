@@ -28,12 +28,6 @@
 .field[data-appearance="bare"] {
 	min-width: 0;
 	flex: none;
-	justify-content: center;
-	gap: 0;
-}
-
-.field[data-appearance="bare"] .labelRow {
-	padding-inline: var(--padding-control-x);
 }
 
 .field[data-appearance="bare"] .label {

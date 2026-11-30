@@ -494,7 +494,7 @@ test("a new comparison is a new file, opened at the top", async ({ page }) => {
 	});
 
 	// Chosen in the page: a page load forgets everything, so only this way could the closing viewer hand its place on.
-	const from = page.getByRole("combobox", { name: "From Version" });
+	const from = page.getByRole("combobox", { name: "From", exact: true });
 	await expect(from).toBeEnabled();
 	await from.fill("4.17.19");
 	await page.getByRole("option", { name: "4.17.19", exact: true }).click();

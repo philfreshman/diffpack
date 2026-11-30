@@ -20,7 +20,6 @@ function Home() {
 			<main>
 				<Hero />
 				<Band
-					tone="stage"
 					id="how-it-works"
 					label="01 / How it works"
 					title="Two tarballs in. One diff out."

@@ -27,7 +27,7 @@
 
 .input:focus-visible {
 	outline: var(--focus-ring-width) solid var(--color-focus-ring);
-	outline-offset: var(--focus-ring-offset);
+	outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .input:disabled {

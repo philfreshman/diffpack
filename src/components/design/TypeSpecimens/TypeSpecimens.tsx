@@ -56,7 +56,7 @@ export function TypeSpecimens() {
 				</SpecimenRow>
 				<SpecimenRow label="field label + detail">
 					<span className={styles.field}>
-						<span className={styles.fieldLabel}>From version</span>
+						<span className={styles.fieldLabel}>From</span>
 						<span className={styles.detail}>Published 3 months ago</span>
 					</span>
 				</SpecimenRow>

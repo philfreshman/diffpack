@@ -34,7 +34,7 @@ export function VersionControls({
 	return (
 		<>
 			<VersionCombobox
-				label="From Version"
+				label="From"
 				versions={list}
 				value={from}
 				onChange={(version) =>
@@ -46,7 +46,7 @@ export function VersionControls({
 				linkCopy={adapter.versionLink}
 			/>
 			<VersionCombobox
-				label="To Version"
+				label="To"
 				versions={list}
 				value={to}
 				onChange={(version) =>
