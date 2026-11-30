@@ -25,7 +25,7 @@ export function nextSelection(selection: ThemeSelection): ThemeSelection {
 
 // The literal `--color-canvas` values: the pre-paint script runs before any CSS.
 export function themeColor(resolved: ResolvedTheme): string {
-	return resolved === "light" ? "#fafafa" : "#000000";
+	return resolved === "light" ? "#f6f5f0" : "#0b0c0f";
 }
 
 const SELECTION_ATTRIBUTE = "data-theme-selection";

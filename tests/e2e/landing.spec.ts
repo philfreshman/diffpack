@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { THEME_SELECTION } from "#/lib/storage/settings.ts";
 
 test("offers every registry diffpack supports", async ({ page }) => {
 	await page.goto("/");
@@ -41,21 +40,6 @@ test("opens a registry from its tile", async ({ page }) => {
 	);
 });
 
-test("gives the Packagist tile PHP's purple, not the default accent", async ({
-	page,
-}) => {
-	await page.goto("/");
-
-	const accent = await page
-		.getByTestId("registry-tile")
-		.filter({ hasText: "Packagist" })
-		.evaluate((node) =>
-			getComputedStyle(node).getPropertyValue("--tile-accent").trim(),
-		);
-
-	expect(accent).toBe("119 123 180");
-});
-
 test("names every registry in the keywords search engines read", async ({
 	request,
 }) => {
@@ -66,23 +50,6 @@ test("names every registry in the keywords search engines read", async ({
 			new RegExp(`name="keywords" content="[^"]*\\b${keyword}\\b`),
 		);
 	}
-});
-
-test("glows on hover without a single inline handler", async ({ page }) => {
-	await page.goto("/");
-
-	const tile = page.getByTestId("registry-tile").first();
-	const shadow = () =>
-		tile.evaluate((node) => getComputedStyle(node).boxShadow);
-
-	expect(await shadow()).toBe("none");
-
-	await tile.hover();
-
-	await expect.poll(shadow).toContain("rgb");
-	expect(
-		await page.locator("[onmouseover], [onmouseout], [onclick]").count(),
-	).toBe(0);
 });
 
 test("points at the repository from the footer", async ({ page }) => {
@@ -122,37 +89,100 @@ test("shares the site-wide description, naming every registry", async ({
 	expect(html).toContain(`property="twitter:description" content="${shared}"`);
 });
 
-test("hangs the nebula behind the stars, in the dark theme only", async ({
+test("compares a sample straight from the landing page, with no transition", async ({
 	page,
 }) => {
 	await page.goto("/");
+	await expect(
+		page.getByTestId("compare-bar").locator("[data-ready]").first(),
+	).toBeAttached();
 
-	const backdrop = () =>
-		page
-			.getByTestId("cosmos")
-			.evaluate((node) => getComputedStyle(node).backgroundImage);
-
-	expect(await backdrop()).toContain("radial-gradient");
-
-	await page.evaluate(
-		(key) => localStorage.setItem(key, "light"),
-		THEME_SELECTION.key,
+	await page.getByRole("button", { name: /react 18\.3\.1 → 19\.0\.0/ }).click();
+	await expect(page.getByRole("combobox", { name: "From" })).toHaveValue(
+		"18.3.1",
 	);
-	await page.reload();
+	await expect(page.getByRole("combobox", { name: "To" })).toHaveValue(
+		"19.0.0",
+	);
 
-	expect(await backdrop()).toBe("none");
+	await page.getByTestId("compare-button").click();
+
+	await expect(page).toHaveURL(/\/npm\/react\/18\.3\.1\/19\.0\.0$/);
+	await expect(
+		page.getByRole("combobox", { name: "From Version" }),
+	).toHaveValue("18.3.1");
+	expect(
+		await page.evaluate(() => document.activeViewTransition ?? null),
+	).toBeNull();
 });
 
-test("holds the nebula still when the visitor asks for reduced motion", async ({
-	browser,
+test("compares a package picked from the search list, with versions picked from theirs", async ({
+	page,
 }) => {
-	const page = await browser.newPage({ reducedMotion: "reduce" });
 	await page.goto("/");
+	await expect(
+		page.getByTestId("compare-bar").locator("[data-ready]").first(),
+	).toBeAttached();
 
-	const animation = await page
-		.getByTestId("cosmos")
-		.evaluate((node) => getComputedStyle(node).animationName);
+	await page.getByRole("combobox", { name: "Package name" }).fill("is-number");
+	await page
+		.getByRole("option")
+		.filter({ has: page.getByText("is-number", { exact: true }) })
+		.click();
 
-	expect(animation).toBe("none");
-	await page.close();
+	const from = page.getByRole("combobox", { name: "From" });
+	const to = page.getByRole("combobox", { name: "To" });
+	await expect(from).toBeEnabled();
+
+	await from.click();
+	await page.getByRole("option", { name: "6.0.0", exact: true }).click();
+	await to.click();
+	await page.getByRole("option", { name: "7.0.0", exact: true }).click();
+
+	await expect(from).toHaveValue("6.0.0");
+	await expect(to).toHaveValue("7.0.0");
+
+	await page.getByTestId("compare-button").click();
+
+	await expect(page).toHaveURL(/\/npm\/is-number\/6\.0\.0\/7\.0\.0$/);
+});
+
+test("shows each sample's registry in the rolling picker, even after it was scrolled", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const roller = page.getByTestId("registry-roller");
+	await expect(
+		page.getByTestId("compare-bar").locator("[data-ready]").first(),
+	).toBeAttached();
+
+	const samples = [
+		["serde", "crates.io"],
+		["requests", "PyPI"],
+		["golang.org/x/net", "Go"],
+		["laravel/framework", "Packagist"],
+		["react", "npm"],
+	] as const;
+
+	for (const [name, registry] of samples) {
+		await roller.evaluate((window) => {
+			window.scrollTop = window.scrollHeight;
+		});
+		await page.getByRole("button", { name: new RegExp(`^${name} `) }).click();
+
+		await expect
+			.poll(() =>
+				roller.evaluate((window) => {
+					const middle = window.getBoundingClientRect();
+					const centre = middle.top + middle.height / 2;
+					return [...(window.firstElementChild?.children ?? [])]
+						.find((face) => {
+							const box = face.getBoundingClientRect();
+							return box.top <= centre && box.bottom > centre;
+						})
+						?.textContent?.trim();
+				}),
+			)
+			.toBe(registry);
+	}
 });

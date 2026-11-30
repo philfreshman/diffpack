@@ -29,6 +29,8 @@ export interface ComboboxProps<T> {
 	onOpenChange?: (open: boolean) => void;
 }
 
+const OPEN_BELOW_ONLY = { side: "none" } as const;
+
 function substringFilter(text: string, query: string): boolean {
 	return text.toLowerCase().includes(query.toLowerCase());
 }
@@ -167,7 +169,11 @@ function ComboboxPopup<T>({
 }: ComboboxPopupProps<T>) {
 	return (
 		<Base.Portal>
-			<Base.Positioner className={styles.positioner} sideOffset={4}>
+			<Base.Positioner
+				className={styles.positioner}
+				sideOffset={4}
+				collisionAvoidance={OPEN_BELOW_ONLY}
+			>
 				<Base.Popup className={`${popoverStyles.surface} ${styles.popup}`}>
 					{loading ? (
 						<p className={styles.status} role="status">

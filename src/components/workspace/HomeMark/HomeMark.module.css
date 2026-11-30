@@ -1,0 +1,12 @@
+.home {
+	display: inline-flex;
+	height: var(--control-height);
+	flex-shrink: 0;
+	align-items: center;
+	border-radius: var(--radius-control);
+}
+
+.home:focus-visible {
+	outline: var(--focus-ring-width) solid var(--color-focus-ring);
+	outline-offset: var(--focus-ring-offset);
+}

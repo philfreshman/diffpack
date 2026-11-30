@@ -17,13 +17,23 @@ const LABELS: Record<ThemeSelection, string> = {
 	system: "Switch to light theme",
 };
 
-export function ThemeToggle() {
+export type ThemeTogglePlacement = "floating" | "inline";
+
+export function ThemeToggle({
+	placement = "floating",
+}: {
+	placement?: ThemeTogglePlacement;
+}) {
 	// Disabled until known: before then it shows a guessed icon and would swallow the click.
 	const { selection, known, choose } = useThemeSelection();
 
 	return (
 		<IconButton
-			className={`${styles.toggle} ${styles.floating}`}
+			className={
+				placement === "floating"
+					? `${styles.toggle} ${styles.floating}`
+					: styles.toggle
+			}
 			aria-label={LABELS[selection]}
 			disabled={!known}
 			onClick={() => choose(nextSelection(selection))}

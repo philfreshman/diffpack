@@ -19,13 +19,16 @@ export function TypeSpecimens() {
 				<SpecimenRow label="--text-body">
 					<span className={styles.body}>{SAMPLE}</span>
 				</SpecimenRow>
+				<SpecimenRow label="--text-lead">
+					<span className={styles.lead}>{SAMPLE}</span>
+				</SpecimenRow>
 				<SpecimenRow label="--text-title">
 					<span className={styles.title}>1,284 lines</span>
 				</SpecimenRow>
 				<SpecimenRow label="--text-display --font-display">
 					<span className={styles.display}>diffpack</span>
 				</SpecimenRow>
-				<SpecimenRow label="--text-display-hero --font-display">
+				<SpecimenRow label="--text-display-hero --tracking-tight-display">
 					<span className={styles.hero}>diffpack</span>
 				</SpecimenRow>
 				<SpecimenRow label="--weight-regular">
@@ -37,13 +40,16 @@ export function TypeSpecimens() {
 				<SpecimenRow label="--weight-strong">
 					<span className={styles.strong}>{SAMPLE}</span>
 				</SpecimenRow>
+				<SpecimenRow label="--font-sans">
+					<span className={styles.body}>Instrument Sans · {SAMPLE}</span>
+				</SpecimenRow>
 				<SpecimenRow label="--font-mono">
 					<span className={styles.mono}>
 						packages/react/index.js 18.3.1 → 19.0.0
 					</span>
 				</SpecimenRow>
 				<SpecimenRow label="--font-display --weight-display">
-					<span className={styles.displayFont}>Miriam Libre</span>
+					<span className={styles.displayFont}>Bricolage Grotesque</span>
 				</SpecimenRow>
 				<SpecimenRow label="--tracking-caps uppercase">
 					<span className={styles.overline}>Vulnerabilities</span>

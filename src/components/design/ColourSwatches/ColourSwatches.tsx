@@ -23,6 +23,19 @@ const COLOUR_GROUPS = [
 		],
 	},
 	{
+		title: "Brand",
+		tokens: ["--color-brand", "--color-brand-foreground", "--color-brand-text"],
+	},
+	{
+		title: "Stage",
+		tokens: [
+			"--color-stage",
+			"--color-stage-foreground",
+			"--color-stage-muted",
+			"--color-stage-border",
+		],
+	},
+	{
 		title: "Lines and accent",
 		tokens: [
 			"--color-border",
@@ -59,6 +72,7 @@ const COLOUR_GROUPS = [
 			"--registry-go",
 			"--registry-pypi",
 			"--registry-composer",
+			"--registry-custom",
 		],
 	},
 ];

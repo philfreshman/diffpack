@@ -8,9 +8,10 @@
 .surface {
 	height: var(--control-height);
 	padding: 0 var(--padding-control-x);
-	border: var(--border-width) solid var(--color-border);
+	border: var(--border-width) solid
+		var(--combobox-border-color, var(--color-border));
 	border-radius: var(--radius-control);
-	background-color: var(--color-input);
+	background-color: var(--combobox-fill, var(--color-input));
 	color: var(--color-foreground);
 	font: inherit;
 	font-size: var(--text-body);
@@ -55,7 +56,7 @@
 }
 
 .popup {
-	max-height: 36rem;
+	max-height: min(36rem, var(--available-height));
 	overflow-y: auto;
 }
 

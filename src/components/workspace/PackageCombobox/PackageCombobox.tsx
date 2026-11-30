@@ -7,6 +7,7 @@ import { SearchIcon } from "#/components/ui/icons.tsx";
 import { Kbd } from "#/components/ui/Kbd/Kbd.tsx";
 import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
 import { useKeyShortcut } from "#/components/ui/useKeyShortcut.ts";
+import { HomeMark } from "#/components/workspace/HomeMark/HomeMark.tsx";
 import type { RegistryAdapter } from "#/lib/registries/types.ts";
 import { addToHistory } from "#/lib/storage/searchHistory.ts";
 import { searchHistory } from "#/lib/storage/settings.ts";
@@ -86,7 +87,7 @@ export function PackageField({
 }: PackageFieldProps) {
 	return (
 		<div className={styles.field}>
-			<RegistrySwitcher selected={registry} />
+			<RegistrySwitcher selected={registry} leading={<HomeMark />} />
 			<div className={styles.search} data-disabled={disabled || undefined}>
 				<span className={styles.label}>{PACKAGE_LABEL}</span>
 				{children}

@@ -66,8 +66,8 @@ describe("nextSelection", () => {
 
 describe("themeColor", () => {
 	test("matches the page background so browser chrome blends in", () => {
-		expect(themeColor("light")).toBe("#fafafa");
-		expect(themeColor("dark")).toBe("#000000");
+		expect(themeColor("light")).toBe("#f6f5f0");
+		expect(themeColor("dark")).toBe("#0b0c0f");
 	});
 });
 

@@ -43,8 +43,8 @@ async function pickBoth(
 ): Promise<void> {
 	await page.goto("/");
 	await page.getByTestId("custom-tile").click();
-	await page.getByLabel("From", { exact: true }).setInputFiles(from);
-	await page.getByLabel("To", { exact: true }).setInputFiles(to);
+	await dialog(page).getByLabel("From", { exact: true }).setInputFiles(from);
+	await dialog(page).getByLabel("To", { exact: true }).setInputFiles(to);
 }
 
 async function compareBoth(page: Page): Promise<void> {

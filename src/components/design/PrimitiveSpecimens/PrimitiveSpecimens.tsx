@@ -17,6 +17,7 @@ import {
 	SplitViewIcon,
 } from "#/components/ui/icons.tsx";
 import { Kbd } from "#/components/ui/Kbd/Kbd.tsx";
+import { LogoMark, Wordmark } from "#/components/ui/Logo/Logo.tsx";
 import { Menu, MenuLinkItem } from "#/components/ui/Menu/Menu.tsx";
 import { Notice, NoticeText } from "#/components/ui/Notice/Notice.tsx";
 import {
@@ -26,6 +27,7 @@ import {
 	ToggleOption,
 } from "#/components/ui/OptionsMenu/OptionsMenu.tsx";
 import { Panel } from "#/components/ui/Panel/Panel.tsx";
+import { RegistryGlyph } from "#/components/ui/registryIcons.tsx";
 import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
 import { SeverityBadge } from "#/components/workspace/SeverityBadge/SeverityBadge.tsx";
 import type { Severity } from "#/lib/vulnerabilities/types.ts";
@@ -41,6 +43,17 @@ const SEVERITIES: readonly Severity[] = [
 	"unknown",
 ];
 
+const GLYPH_IDS = [
+	"npm",
+	"crates",
+	"go",
+	"pypi",
+	"composer",
+	"custom",
+] as const;
+
+const MARK_SIZES = [16, 32, 64];
+
 const PACKAGE_NAMES = ["react", "react-dom", "react-router", "redux", "rxjs"];
 
 const DENSITIES = ["Compact", "Comfortable"] as const;
@@ -51,6 +64,19 @@ export function PrimitiveSpecimens() {
 	return (
 		<GallerySection id="primitives" source="src/components/ui">
 			<SpecimenGrid cellWidth="wide">
+				<SpecimenCell label="LogoMark · 16, 32, 64">
+					{MARK_SIZES.map((size) => (
+						<LogoMark key={size} size={size} />
+					))}
+				</SpecimenCell>
+				<SpecimenCell label="Wordmark">
+					<Wordmark />
+				</SpecimenCell>
+				<SpecimenCell label="RegistryGlyph · npm crates go pypi composer custom">
+					{GLYPH_IDS.map((id) => (
+						<RegistryGlyph key={id} id={id} />
+					))}
+				</SpecimenCell>
 				<SpecimenCell label="Button · neutral, primary, disabled">
 					<Button>Compare</Button>
 					<Button variant="primary">Compare</Button>
