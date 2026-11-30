@@ -82,12 +82,9 @@ export function CompareBar() {
 						unavailable={draft.versions.error !== null}
 					/>
 				</div>
-				<ArrowRightIcon
-					className={styles.arrow}
-					width="16"
-					height="16"
-					aria-hidden="true"
-				/>
+				<span className={styles.arrow} aria-hidden="true">
+					<ArrowRightIcon width="16" height="16" />
+				</span>
 				<div className={`${styles.segment} ${styles.to}`}>
 					<VersionCombobox
 						label="To"

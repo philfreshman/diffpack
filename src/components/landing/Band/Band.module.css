@@ -8,13 +8,6 @@
 	color: var(--band-text);
 }
 
-.band[data-tone="stage"] {
-	--band-surface: var(--color-stage);
-	--band-line: var(--color-stage-border);
-	--band-text: var(--color-stage-foreground);
-	--band-muted: var(--color-stage-muted);
-}
-
 .column {
 	position: relative;
 	display: flex;
