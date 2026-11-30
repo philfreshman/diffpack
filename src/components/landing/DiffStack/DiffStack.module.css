@@ -8,7 +8,6 @@
 	display: grid;
 	gap: var(--gap-section);
 	align-items: center;
-	color: var(--color-stage-foreground);
 }
 
 /* --breakpoint-sm */
@@ -43,11 +42,15 @@
 	inset: -10cqi;
 	transform: translateZ(-6cqi);
 	background-image:
-		linear-gradient(var(--color-stage-border) 1px, transparent 1px),
-		linear-gradient(90deg, var(--color-stage-border) 1px, transparent 1px);
+		linear-gradient(var(--color-border) 1px, transparent 1px),
+		linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
 	background-size: 4cqi 4cqi;
 	background-position: center;
-	mask-image: radial-gradient(closest-side, var(--color-stage), transparent);
+	mask-image: radial-gradient(
+		closest-side,
+		var(--color-foreground),
+		transparent
+	);
 }
 
 .glow {
@@ -300,10 +303,10 @@
 	align-items: baseline;
 	gap: var(--gap-inline);
 	padding: var(--space-1) var(--space-2);
-	border: var(--border-width) solid var(--color-stage-border);
+	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-tag);
-	background-color: var(--color-stage);
-	color: var(--color-stage-foreground);
+	background-color: var(--color-background);
+	color: var(--color-foreground);
 	font-family: var(--font-mono);
 	font-size: var(--text-caption);
 	font-weight: var(--weight-strong);
@@ -319,7 +322,7 @@
 	top: 50%;
 	left: 100%;
 	width: 3cqi;
-	border-block-start: var(--border-width) solid var(--color-stage-muted);
+	border-block-start: var(--border-width) solid var(--color-muted);
 	content: "";
 }
 
@@ -334,7 +337,7 @@
 }
 
 .tagRole {
-	color: var(--color-stage-muted);
+	color: var(--color-muted);
 	font-weight: var(--weight-regular);
 	text-transform: uppercase;
 	letter-spacing: var(--tracking-caps);
@@ -427,7 +430,7 @@
 .step::before {
 	left: 0;
 	width: var(--space-6);
-	border-block-start: var(--border-width) solid var(--color-stage-border);
+	border-block-start: var(--border-width) solid var(--color-border);
 }
 
 .step::after {
@@ -435,7 +438,7 @@
 	width: 0.375rem;
 	height: 0.375rem;
 	border-radius: var(--radius-pill);
-	background-color: var(--color-stage-border);
+	background-color: var(--color-border);
 	translate: 0 -50%;
 }
 
@@ -469,7 +472,7 @@
 }
 
 .stepExplanation {
-	color: var(--color-stage-muted);
+	color: var(--color-muted);
 	font-size: var(--text-body);
 	line-height: var(--leading-normal);
 }
@@ -710,7 +713,7 @@
 
 	27%,
 	95% {
-		border-color: var(--color-stage-border);
+		border-color: var(--color-border);
 	}
 
 	100% {
@@ -727,7 +730,7 @@
 
 	27%,
 	95% {
-		background-color: var(--color-stage-border);
+		background-color: var(--color-border);
 		box-shadow: 0 0 0 transparent;
 	}
 
