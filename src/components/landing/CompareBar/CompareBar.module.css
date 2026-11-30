@@ -80,11 +80,30 @@
 }
 
 .samples {
+	--samples-gap: var(--gap-stack);
+	--samples-half-gap: calc(var(--samples-gap) / 2);
+
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: center;
-	gap: var(--gap-inline);
+	column-gap: var(--samples-gap);
+	margin-block: calc(-1 * var(--samples-half-gap));
+}
+
+.samples > .samplesLabel,
+.sampleList > li {
+	margin-block: var(--samples-half-gap);
+}
+
+.samples::after {
+	content: "";
+	flex-basis: 100%;
+	order: 1;
+}
+
+.sampleList > li:nth-child(n + 4) {
+	order: 2;
 }
 
 .segmentLabel,
