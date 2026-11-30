@@ -11,6 +11,8 @@ const EXPRESS = "/npm/express/4.18.2/5.1.0";
 
 const ENGINE = { timeout: 90_000 };
 
+const ROOM_FOR_THE_ADVISORIES = { width: 1280, height: 1080 };
+
 async function contentBoxOf(locator: Locator) {
 	return locator.evaluate((element) => {
 		const { left, top, width, height } = element.getBoundingClientRect();
@@ -486,6 +488,7 @@ test("Enter opens the focused file", async ({ page }) => {
 test("sums up the comparison in a box centred on the window, inside the diff area", async ({
 	page,
 }) => {
+	await page.setViewportSize(ROOM_FOR_THE_ADVISORIES);
 	await page.goto(EXPRESS);
 	await ready(page);
 
