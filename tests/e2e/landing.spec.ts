@@ -116,6 +116,37 @@ test("compares a sample straight from the landing page, with no transition", asy
 	).toBeNull();
 });
 
+test("compares a package picked from the search list, with versions picked from theirs", async ({
+	page,
+}) => {
+	await page.goto("/");
+	await expect(
+		page.getByTestId("compare-bar").locator("[data-ready]").first(),
+	).toBeAttached();
+
+	await page.getByRole("combobox", { name: "Package name" }).fill("is-number");
+	await page
+		.getByRole("option")
+		.filter({ has: page.getByText("is-number", { exact: true }) })
+		.click();
+
+	const from = page.getByRole("combobox", { name: "From" });
+	const to = page.getByRole("combobox", { name: "To" });
+	await expect(from).toBeEnabled();
+
+	await from.click();
+	await page.getByRole("option", { name: "6.0.0", exact: true }).click();
+	await to.click();
+	await page.getByRole("option", { name: "7.0.0", exact: true }).click();
+
+	await expect(from).toHaveValue("6.0.0");
+	await expect(to).toHaveValue("7.0.0");
+
+	await page.getByTestId("compare-button").click();
+
+	await expect(page).toHaveURL(/\/npm\/is-number\/6\.0\.0\/7\.0\.0$/);
+});
+
 test("shows each sample's registry in the rolling picker, even after it was scrolled", async ({
 	page,
 }) => {
