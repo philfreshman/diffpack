@@ -25,7 +25,7 @@ const RESULTS = [
 ];
 
 const input = (page: Page) =>
-	page.getByRole("combobox", { name: "From Version" });
+	page.getByRole("combobox", { name: "From", exact: true });
 // Scoped to the listbox: the toolbar's theme picker has options of its own on screen.
 const options = (page: Page) => page.getByRole("listbox").getByRole("option");
 

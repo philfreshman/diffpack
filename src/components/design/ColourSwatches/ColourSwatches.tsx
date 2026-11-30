@@ -32,7 +32,6 @@ const COLOUR_GROUPS = [
 			"--color-stage",
 			"--color-stage-foreground",
 			"--color-stage-muted",
-			"--color-stage-border",
 		],
 	},
 	{
