@@ -44,6 +44,7 @@
 .registry {
 	grid-area: registry;
 	flex-direction: row;
+	align-items: center;
 	justify-content: flex-start;
 	border-bottom: var(--border-width) solid var(--color-border);
 }
