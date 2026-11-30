@@ -1,14 +1,9 @@
 .trigger {
+	--face-height: calc(var(--control-height) - 2 * var(--border-width));
+
 	display: flex;
-	height: var(--control-height);
 	align-items: center;
 	gap: var(--gap-inline);
-	padding: 0 var(--padding-control-x);
-	border: 0;
-	border-radius: var(--radius-control);
-	background: none;
-	color: var(--color-foreground);
-	font: inherit;
 	cursor: pointer;
 	transition: background-color var(--duration-fast) ease;
 }
@@ -26,7 +21,7 @@
 	position: relative;
 	display: block;
 	width: 7.5rem;
-	height: var(--control-height);
+	height: var(--face-height);
 	overflow: clip;
 	mask-image: linear-gradient(
 		to bottom,
@@ -50,7 +45,7 @@
 
 .face {
 	display: flex;
-	height: var(--control-height);
+	height: var(--face-height);
 	flex-shrink: 0;
 	align-items: center;
 	gap: var(--gap-inline);

@@ -6,6 +6,8 @@
 }
 
 .bar {
+	--bar-gap: var(--space-3);
+
 	display: grid;
 	width: 100%;
 	text-align: left;
@@ -15,7 +17,9 @@
 		"from arrow to"
 		"compare compare compare";
 	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	padding: var(--space-2);
+	align-items: end;
+	gap: var(--bar-gap);
+	padding: var(--bar-gap);
 	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-surface);
 	background-color: var(--color-background);
@@ -27,27 +31,18 @@
 }
 
 .segment {
-	--combobox-border-color: transparent;
-	--combobox-fill: transparent;
-
-	display: flex;
+	display: grid;
 	min-width: 0;
-	flex-direction: column;
-	justify-content: center;
-	padding-block: var(--space-1);
+	gap: var(--gap-tight);
 }
 
 .registry {
 	grid-area: registry;
-	flex-direction: row;
-	align-items: center;
-	justify-content: flex-start;
-	border-bottom: var(--border-width) solid var(--color-border);
+	justify-items: start;
 }
 
 .package {
 	grid-area: package;
-	border-bottom: var(--border-width) solid var(--color-border);
 }
 
 .from {
@@ -58,25 +53,16 @@
 	grid-area: to;
 }
 
-.segmentLabel {
-	padding-inline: var(--padding-control-x);
-	color: var(--color-muted);
-	font-family: var(--font-mono);
-	font-size: var(--text-caption);
-	letter-spacing: var(--tracking-caps);
-	text-transform: uppercase;
-}
-
 .arrow {
+	display: flex;
 	grid-area: arrow;
-	align-self: center;
+	height: var(--control-height);
+	align-items: center;
 	color: var(--color-muted);
 }
 
 .compare {
 	grid-area: compare;
-	height: var(--control-height);
-	margin-top: var(--space-2);
 	font-weight: var(--weight-strong);
 }
 
@@ -100,6 +86,7 @@
 	gap: var(--gap-inline);
 }
 
+.segmentLabel,
 .samplesLabel {
 	color: var(--color-muted);
 	font-family: var(--font-mono);
@@ -154,33 +141,13 @@
 /* --breakpoint-md */
 @media (min-width: 63rem) {
 	.bar {
+		--bar-gap: var(--space-4);
+
 		grid-template-areas: "registry package from arrow to compare";
 		grid-template-columns: auto minmax(0, 1fr) 9rem auto 9rem auto;
-		align-items: stretch;
-	}
-
-	.registry,
-	.package {
-		border-bottom: 0;
-	}
-
-	.registry {
-		padding-right: var(--space-2);
-		border-right: var(--border-width) solid var(--color-border);
-	}
-
-	.package {
-		border-right: var(--border-width) solid var(--color-border);
-	}
-
-	.arrow {
-		margin-inline: var(--space-1);
 	}
 
 	.compare {
-		align-self: center;
-		margin-top: 0;
-		margin-left: var(--space-2);
 		padding-inline: var(--space-8);
 	}
 }
