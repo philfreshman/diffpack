@@ -19,6 +19,7 @@
 	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 	align-items: end;
 	gap: var(--bar-gap);
+	margin-bottom: var(--space-6);
 	padding: var(--bar-gap);
 	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-surface);
