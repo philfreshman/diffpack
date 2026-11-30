@@ -19,15 +19,11 @@
 	border: var(--border-width) solid var(--color-border);
 	border-radius: var(--radius-surface);
 	background-color: var(--color-background);
-	transition:
-		border-color var(--duration-fast) ease,
-		box-shadow var(--duration-fast) ease;
+	transition: border-color var(--duration-fast) ease;
 }
 
 .bar:focus-within {
 	border-color: var(--color-focus-ring);
-	box-shadow: 0 0 0 calc(var(--focus-ring-width) * 2)
-		color-mix(in srgb, var(--color-brand) 28%, transparent);
 }
 
 .segment {
