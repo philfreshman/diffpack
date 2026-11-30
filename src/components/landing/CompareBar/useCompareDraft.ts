@@ -60,7 +60,7 @@ export function useCompareDraft() {
 
 	function editPackage(text: string) {
 		setInputValue(text);
-		if (text.trim() !== packageName) setPackageName("");
+		setPackageName((chosen) => (text.trim() === chosen ? chosen : ""));
 	}
 
 	function choosePackage(name: string) {
