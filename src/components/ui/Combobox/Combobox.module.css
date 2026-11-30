@@ -56,7 +56,7 @@
 }
 
 .popup {
-	max-height: 36rem;
+	max-height: min(36rem, var(--available-height));
 	overflow-y: auto;
 }
 
