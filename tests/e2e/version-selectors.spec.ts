@@ -8,8 +8,9 @@ const VERSIONS = {
 };
 
 const from = (page: Page) =>
-	page.getByRole("combobox", { name: "From Version" });
-const to = (page: Page) => page.getByRole("combobox", { name: "To Version" });
+	page.getByRole("combobox", { name: "From", exact: true });
+const to = (page: Page) =>
+	page.getByRole("combobox", { name: "To", exact: true });
 const compare = (page: Page) => page.getByRole("button", { name: "Compare" });
 
 // Stubbed so defaults and filtering do not depend on what npm published today.

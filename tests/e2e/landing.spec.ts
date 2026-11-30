@@ -109,7 +109,7 @@ test("compares a sample straight from the landing page, with no transition", asy
 
 	await expect(page).toHaveURL(/\/npm\/react\/18\.3\.1\/19\.0\.0$/);
 	await expect(
-		page.getByRole("combobox", { name: "From Version" }),
+		page.getByRole("combobox", { name: "From", exact: true }),
 	).toHaveValue("18.3.1");
 	expect(
 		await page.evaluate(() => document.activeViewTransition ?? null),
