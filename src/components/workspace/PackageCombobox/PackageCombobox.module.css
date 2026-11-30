@@ -1,9 +1,9 @@
 .field {
 	display: flex;
 	min-width: 0;
-	flex: 2 1 0;
+	flex: 2 0.15 22rem;
 	align-items: flex-end;
-	gap: var(--space-4);
+	gap: var(--header-gap, var(--space-4));
 }
 
 .search {
@@ -12,6 +12,10 @@
 	flex: 1;
 	flex-direction: column;
 	gap: var(--gap-tight);
+}
+
+.search[data-disabled] {
+	opacity: 0.5;
 }
 
 .label {
@@ -45,4 +49,11 @@
 	font-size: var(--text-body);
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* --breakpoint-sm */
+@media (width < 53rem) {
+	.field {
+		flex-shrink: 1;
+	}
 }

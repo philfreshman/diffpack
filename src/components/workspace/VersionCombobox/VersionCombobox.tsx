@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
 import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
 import { Combobox } from "#/components/ui/Combobox/Combobox.tsx";
 import { DownloadIcon, ExternalLinkIcon } from "#/components/ui/icons.tsx";
 import type { VersionLinkCopy } from "#/lib/registries/types.ts";
 import styles from "./VersionCombobox.module.css";
+
+export type VersionFieldAppearance = "field" | "bare";
 
 export interface VersionComboboxProps {
 	label: string;
@@ -13,6 +16,7 @@ export interface VersionComboboxProps {
 	unavailable?: boolean;
 	downloadUrl?: string;
 	linkCopy?: VersionLinkCopy;
+	appearance?: VersionFieldAppearance;
 }
 
 const DOWNLOAD_LINK: VersionLinkCopy = {
@@ -39,16 +43,18 @@ export function VersionCombobox({
 	unavailable = false,
 	downloadUrl,
 	linkCopy = DOWNLOAD_LINK,
+	appearance = "field",
 }: VersionComboboxProps) {
 	const [inputValue, setInputValue] = useStateResetOn(() => value, [value]);
 
 	const LinkIcon = LINK_ICONS[linkCopy.opens];
 
 	return (
-		<div className={styles.field}>
-			<span className={styles.labelRow}>
-				<span className={styles.label}>{label}</span>
-				{downloadUrl ? (
+		<VersionField
+			label={label}
+			appearance={appearance}
+			beside={
+				downloadUrl ? (
 					<a
 						className={styles.download}
 						href={downloadUrl}
@@ -59,8 +65,9 @@ export function VersionCombobox({
 					>
 						<LinkIcon width="14" height="14" />
 					</a>
-				) : null}
-			</span>
+				) : null
+			}
+		>
 			<Combobox
 				label={label}
 				items={versions}
@@ -82,6 +89,30 @@ export function VersionCombobox({
 				placeholder={placeholderFor(loading, unavailable)}
 				disabled={!loading && versions.length === 0}
 			/>
+		</VersionField>
+	);
+}
+
+interface VersionFieldProps {
+	label: string;
+	beside?: ReactNode;
+	appearance?: VersionFieldAppearance;
+	children: ReactNode;
+}
+
+export function VersionField({
+	label,
+	beside,
+	appearance = "field",
+	children,
+}: VersionFieldProps) {
+	return (
+		<div className={styles.field} data-appearance={appearance}>
+			<span className={styles.labelRow}>
+				<span className={styles.label}>{label}</span>
+				{beside}
+			</span>
+			{children}
 		</div>
 	);
 }

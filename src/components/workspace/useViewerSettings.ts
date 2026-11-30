@@ -7,6 +7,8 @@ import {
 	SPLIT_VIEW,
 } from "#/lib/storage/settings.ts";
 
+export type ViewerSettings = ReturnType<typeof useViewerSettings>;
+
 export function useViewerSettings() {
 	const whitespace = useSetting(IGNORE_WHITESPACE);
 	const split = useSetting(SPLIT_VIEW);

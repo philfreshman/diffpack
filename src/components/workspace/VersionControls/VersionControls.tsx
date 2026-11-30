@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
-import { Button } from "#/components/ui/Button/Button.tsx";
+import { Button, type ButtonProps } from "#/components/ui/Button/Button.tsx";
 import type { RegistryAdapter } from "#/lib/registries/types.ts";
 import { diffSession } from "#/lib/session/diffSession.ts";
 import { buildPath, type DiffSlug } from "#/lib/url/slug.ts";
@@ -57,17 +57,21 @@ export function VersionControls({
 				downloadUrl={to ? adapter.downloadUrl(slug.package, to) : undefined}
 				linkCopy={adapter.versionLink}
 			/>
-			<Button
-				className={styles.compare}
-				variant="primary"
+			<CompareButton
 				disabled={!ready}
 				onClick={() => navigate({ to: target })}
 				onMouseEnter={prefetch}
 				onFocus={prefetch}
-			>
-				Compare
-			</Button>
+			/>
 		</>
+	);
+}
+
+export function CompareButton(props: Omit<ButtonProps, "children">) {
+	return (
+		<Button className={styles.compare} variant="primary" {...props}>
+			Compare
+		</Button>
 	);
 }
 

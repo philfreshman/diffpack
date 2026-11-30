@@ -15,12 +15,26 @@
 	cursor: pointer;
 }
 
-.trigger {
+.chosen,
+.spacerRow {
+	display: flex;
+	align-items: center;
+	gap: var(--header-gap, var(--space-4));
+}
+
+.chosen {
 	justify-self: end;
 }
 
-.spacer {
+.spacerRow {
 	visibility: hidden;
+}
+
+/* --breakpoint-lg */
+@media (width < 75rem) {
+	.spacerRow {
+		display: none;
+	}
 }
 
 .trigger:hover,

@@ -1,53 +1,58 @@
 @font-face {
-	font-family: "Miriam Libre";
-	src:
-		local("Miriam Libre Regular"),
-		url("/fonts/MiriamLibre-Regular.woff") format("woff");
+	font-family: "Bricolage Grotesque";
+	src: url("/fonts/BricolageGrotesque-Variable.woff2") format("woff2");
 	font-style: normal;
-	font-weight: 400;
-	font-display: block;
+	font-weight: 200 800;
+	font-display: swap;
 }
 
 @font-face {
-	font-family: "Miriam Libre";
-	src:
-		local("Miriam Libre Bold"),
-		url("/fonts/MiriamLibre-Bold.woff") format("woff");
+	font-family: "Instrument Sans";
+	src: url("/fonts/InstrumentSans-Variable.woff2") format("woff2");
 	font-style: normal;
-	font-weight: 700;
-	font-display: block;
+	font-weight: 400 700;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "JetBrains Mono";
+	src: url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 100 800;
+	font-display: swap;
 }
 
 :root {
 	color-scheme: light;
 
-	/* Geist grays. Each theme has its own ramp rather than an inverted one.
-	   100–400 grounds and borders, 500–800 strokes, 900 and 1000 text. */
+	/* Paper grays in light, cool ink grays in dark. Each theme has its own ramp
+	   rather than an inverted one. 100–400 grounds and borders, 500–800
+	   strokes, 900 and 1000 text. */
 	--gray-light-bg-100: #ffffff;
-	--gray-light-bg-200: #fafafa;
-	--gray-light-100: #f2f2f2;
-	--gray-light-200: #ebebeb;
-	--gray-light-300: #e6e6e6;
-	--gray-light-400: #eaeaea;
-	--gray-light-500: #c9c9c9;
-	--gray-light-600: #a8a8a8;
-	--gray-light-700: #8f8f8f;
-	--gray-light-800: #7d7d7d;
-	--gray-light-900: #4d4d4d;
-	--gray-light-1000: #171717;
+	--gray-light-bg-200: #f6f5f0;
+	--gray-light-100: #efeee8;
+	--gray-light-200: #dddbd2;
+	--gray-light-300: #e8e6de;
+	--gray-light-400: #d3d1c7;
+	--gray-light-500: #bdbbb1;
+	--gray-light-600: #a3a19a;
+	--gray-light-700: #8a8882;
+	--gray-light-800: #7a7974;
+	--gray-light-900: #6f6e69;
+	--gray-light-1000: #111214;
 
-	--gray-dark-bg-100: #0a0a0a;
-	--gray-dark-bg-200: #000000;
-	--gray-dark-100: #1a1a1a;
-	--gray-dark-200: #1f1f1f;
-	--gray-dark-300: #292929;
-	--gray-dark-400: #2e2e2e;
-	--gray-dark-500: #454545;
-	--gray-dark-600: #878787;
-	--gray-dark-700: #8f8f8f;
-	--gray-dark-800: #7d7d7d;
-	--gray-dark-900: #a1a1a1;
-	--gray-dark-1000: #ededed;
+	--gray-dark-bg-100: #111318;
+	--gray-dark-bg-200: #0b0c0f;
+	--gray-dark-100: #16181e;
+	--gray-dark-200: #24272e;
+	--gray-dark-300: #1d2027;
+	--gray-dark-400: #2c3038;
+	--gray-dark-500: #3a3e47;
+	--gray-dark-600: #6b6e76;
+	--gray-dark-700: #7c7f87;
+	--gray-dark-800: #858890;
+	--gray-dark-900: #8c8e95;
+	--gray-dark-1000: #f1f0ea;
 
 	/* Canvas is the page and its chrome (sidebar, top bar); background is under
 	   fields, the toolbar and the diff. In dark the canvas is the darker one. */
@@ -56,48 +61,66 @@
 	--color-foreground: var(--gray-light-1000);
 	--color-muted: var(--gray-light-900);
 	--color-border: var(--gray-light-200);
-	--color-surface: var(--gray-light-bg-200);
+	--color-surface: var(--gray-light-100);
 	--color-summary-surface: var(--color-background);
-	--color-summary-overview: rgb(0 0 0 / 0.03);
-	--color-surface-hover: rgb(0 0 0 / 0.05);
+	--color-summary-overview: rgb(17 18 20 / 0.03);
+	--color-surface-hover: var(--gray-light-300);
 	--color-input: #ffffff;
-	--color-surface-veil: rgb(255 255 255 / 0.65);
-	--color-focus-ring: var(--gray-light-1000);
-	--color-accent: var(--gray-light-1000);
-	--color-accent-hover: #383838;
-	--color-accent-foreground: var(--gray-light-bg-100);
-	--color-danger: #b91c1c;
-	--color-added: #16a34a;
-	--color-removed: #dc2626;
-	--color-renamed: #d97706;
-	--color-selected-surface: rgb(0 0 0 / 0.08);
-	--color-severity-critical: #9f1239;
+	--color-surface-veil: rgb(246 245 240 / 0.65);
+	--color-backdrop: rgb(17 18 20 / 0.35);
+	--color-brand: #e8622c;
+	--color-brand-foreground: #111214;
+	--color-brand-text: #a83c10;
+	--color-focus-ring: #c2491a;
+	--color-accent: var(--color-brand);
+	--color-accent-hover: #d4541f;
+	--color-accent-foreground: var(--color-brand-foreground);
+	--color-danger: #c62a2f;
+	--color-added: #10a564;
+	--color-removed: #e5484d;
+	--color-renamed: #6e56cf;
+	--color-selected-surface: color-mix(
+		in srgb,
+		var(--color-brand) 26%,
+		transparent
+	);
+	--color-severity-critical: #be123c;
 	--color-severity-high: #c2410c;
 	--color-severity-moderate: #a16207;
-	--color-severity-low: #1d4ed8;
+	--color-severity-low: #2f6fd0;
 	--color-severity-unknown: var(--gray-light-900);
 
-	/* Ported to GLSL in `src/lib/starfield/cosmos.ts`; keep the two identical. */
-	--cosmic-backdrop: none;
+	/* Always dark, in both themes: the bands that show the machine at work. */
+	--color-stage: #0e0f13;
+	--color-stage-foreground: #f1f0ea;
+	--color-stage-muted: #8c8e95;
+	--color-stage-border: #262932;
 
 	/* Raw channels too, so the tile glow can compose rgb(… / alpha). */
-	--registry-default-rgb: 143 143 143;
-	--registry-npm-rgb: 203 56 55;
-	--registry-crates-rgb: 222 132 44;
+	--registry-default-rgb: 140 142 149;
+	--registry-npm-rgb: 229 72 77;
+	--registry-crates-rgb: 183 121 31;
 	--registry-go-rgb: 0 173 216;
-	--registry-pypi-rgb: 55 118 171;
-	--registry-composer-rgb: 119 123 180;
+	--registry-pypi-rgb: 61 127 217;
+	--registry-composer-rgb: 139 124 246;
+	--registry-custom-rgb: 232 98 44;
 	--registry-npm: rgb(var(--registry-npm-rgb));
 	--registry-crates: rgb(var(--registry-crates-rgb));
 	--registry-go: rgb(var(--registry-go-rgb));
 	--registry-pypi: rgb(var(--registry-pypi-rgb));
+	--registry-pypi-secondary: #ffd43b;
 	--registry-composer: rgb(var(--registry-composer-rgb));
+	--registry-custom: rgb(var(--registry-custom-rgb));
 
-	--font-display: "Miriam Libre", sans-serif;
+	--font-display:
+		"Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+		sans-serif;
 	--font-sans:
-		ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+		"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+		Roboto, sans-serif;
 	--font-mono:
-		ui-monospace, SFMono-Regular, Menlo, Monaco, "Cascadia Mono", monospace;
+		"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+		"Cascadia Mono", monospace;
 
 	--text-xs: 0.75rem;
 	--text-sm: 0.875rem;
@@ -126,6 +149,10 @@
 
 	--duration-fast: 150ms;
 	--duration-slow: 400ms;
+	--duration-roll: 600ms;
+	--duration-loop: 7s;
+
+	--ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
 
 	--z-backdrop: -2;
 	--z-background: -1;
@@ -151,23 +178,28 @@
 	--breakpoint-md: 63rem;
 	--breakpoint-lg: 75rem;
 
+	--frame-width: 76rem;
+
 	--text-caption: var(--text-xs);
 	--text-body: var(--text-sm);
 	--text-title: var(--text-xl);
 	--text-display: var(--text-2xl);
-	--text-display-hero: var(--text-3xl);
+	--text-display-hero: clamp(2.75rem, 6.2vw, 5rem);
+	--text-lead: var(--text-lg);
 
 	--weight-regular: 400;
 	--weight-medium: 500;
 	--weight-strong: 600;
-	--weight-display: 700;
+	--weight-display: 650;
 
+	--leading-display: 1;
 	--leading-tight: 1.2;
 	--leading-normal: 1.5;
 	--leading-code: 23px;
 
 	--tracking-caps: 0.06em;
 	--tracking-display: -0.025em;
+	--tracking-tight-display: -0.04em;
 
 	--gap-tight: var(--space-1);
 	--gap-inline: var(--space-2);
@@ -213,37 +245,31 @@
 	--color-border: var(--gray-dark-200);
 	--color-surface: var(--gray-dark-100);
 	--color-summary-surface: var(--color-surface);
-	--color-summary-overview: rgb(255 255 255 / 0.04);
-	--color-surface-hover: rgb(255 255 255 / 0.06);
-	--color-input: #141414;
-	--color-surface-veil: rgb(10 10 10 / 0.4);
-	--color-focus-ring: var(--gray-dark-1000);
-	--color-accent: var(--gray-dark-1000);
-	--color-accent-hover: #cccccc;
-	--color-accent-foreground: var(--gray-dark-bg-100);
-	--color-danger: #f87171;
-	--color-added: #4ade80;
-	--color-removed: #f87171;
-	--color-renamed: #fbbf24;
-	--color-selected-surface: rgb(255 255 255 / 0.09);
+	--color-summary-overview: rgb(241 240 234 / 0.04);
+	--color-surface-hover: var(--gray-dark-300);
+	--color-input: #14161b;
+	--color-surface-veil: rgb(11 12 15 / 0.4);
+	--color-backdrop: rgb(0 0 0 / 0.6);
+	--color-brand-text: #ff8a57;
+	--color-focus-ring: var(--color-brand);
+	--color-accent-hover: #ff7a40;
+	--color-danger: #ff7b7b;
+	--color-added: #34d399;
+	--color-removed: #ff6b6b;
+	--color-renamed: #9e8cfc;
+	--color-selected-surface: color-mix(
+		in srgb,
+		var(--color-brand) 14%,
+		transparent
+	);
 	--color-severity-critical: #fb7185;
 	--color-severity-high: #fb923c;
-	--color-severity-moderate: #facc15;
+	--color-severity-moderate: #f59e0b;
 	--color-severity-low: #60a5fa;
 	--color-severity-unknown: var(--gray-dark-900);
 
-	--cosmic-backdrop:
-		radial-gradient(
-			ellipse at 20% 30%,
-			rgb(88 28 135 / 0.3) 0%,
-			transparent 50%
-		),
-		radial-gradient(
-			ellipse at 80% 70%,
-			rgb(30 58 138 / 0.3) 0%,
-			transparent 50%
-		),
-		radial-gradient(ellipse at 50% 50%, rgb(5 5 5) 0%, rgb(0 0 0) 100%);
+	--color-stage: #07080a;
+	--color-stage-border: #1c1f26;
 }
 
 /* Diff surfaces follow the syntax theme (`data-syntax` on the viewer), not the
@@ -289,10 +315,10 @@
 	--color-background: var(--gray-light-bg-100);
 	--color-muted: var(--gray-light-900);
 	--color-border: var(--gray-light-200);
-	--color-surface: var(--gray-light-bg-200);
-	--color-added: #16a34a;
-	--color-removed: #dc2626;
-	--color-renamed: #d97706;
+	--color-surface: var(--gray-light-100);
+	--color-added: #10a564;
+	--color-removed: #e5484d;
+	--color-renamed: #6e56cf;
 }
 
 [data-syntax="dark"] {
@@ -300,9 +326,9 @@
 	--color-muted: var(--gray-dark-900);
 	--color-border: var(--gray-dark-200);
 	--color-surface: var(--gray-dark-100);
-	--color-added: #4ade80;
-	--color-removed: #f87171;
-	--color-renamed: #fbbf24;
+	--color-added: #34d399;
+	--color-removed: #ff6b6b;
+	--color-renamed: #9e8cfc;
 }
 
 *,
