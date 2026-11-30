@@ -21,7 +21,7 @@
 	min-height: 0;
 	flex-direction: column;
 	gap: var(--space-3);
-	padding: var(--workspace-inset) var(--workspace-inset) 0;
+	padding: var(--workspace-inset) var(--space-3) 0 var(--workspace-inset);
 }
 
 .section {
