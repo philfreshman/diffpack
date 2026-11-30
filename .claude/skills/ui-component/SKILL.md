@@ -26,19 +26,22 @@ Pick by what the thing *is*, never by how big it should look.
 | Token | Value | Use for |
 | :--- | :--- | :--- |
 | `--text-body` | 0.875rem | Default for all UI text: labels, inputs, menu items, notices, the diff |
+| `--text-lead` | 1.125rem | The subtitle under a landing hero or section heading |
 | `--text-caption` | 0.75rem | Secondary metadata: counts, ids, badges, hints, `Kbd` |
 | `--text-title` | 1.5rem | A big number or name inside a card (summary stats, registry tile) |
-| `--text-display` / `--text-display-hero` | 2.25rem / 3rem | Page titles, through `PageTitle` only |
+| `--text-display` / `--text-display-hero` | 2.25rem / clamp(2.75rem, 6.2vw, 5rem) | Page titles, through `PageTitle` only |
 | `--weight-regular` | 400 | Body |
 | `--weight-medium` | 500 | Button labels, links that act like buttons |
 | `--weight-strong` | 600 | Field labels, notice titles, section headings, emphasised names, `+`/`−` counts |
-| `--weight-display` | 700 | `--font-display` (Miriam Libre) only; it has no 600 |
+| `--weight-display` | 650 | `--font-display` (Bricolage Grotesque) only: titles and the wordmark |
+| `--leading-display` | 1 | A hero title at `--text-display-hero` |
 | `--leading-tight` | 1.2 | Large numbers, ASCII art, anything stacked tightly |
 | `--leading-normal` | 1.5 | Wrapped prose |
 | `--leading-code` | 23px | A diff line |
 | `--tracking-caps` | 0.06em | Uppercase overline labels (with `--text-caption`, `--weight-strong`) |
 | `--tracking-display` | -0.025em | Display titles |
-| `--font-sans` / `--font-mono` / `--font-display` | | UI / paths, versions, code, ids / landing titles |
+| `--tracking-tight-display` | -0.04em | The hero title and the wordmark |
+| `--font-sans` / `--font-mono` / `--font-display` | | Instrument Sans, UI / JetBrains Mono, paths, versions, code, ids, mono labels / Bricolage Grotesque, landing titles |
 
 There is no heading scale inside the app: a section heading is `--text-body` + `--weight-strong`
 in `--color-foreground`; its supporting text is `--text-body` or `--text-caption` in
@@ -88,11 +91,15 @@ Nested corners: an item inside a padded popover or segmented group uses the next
 Only semantic colour tokens: `--color-foreground`, `--color-muted`, `--color-canvas` (page and
 chrome), `--color-background` (fields, toolbar, diff, popovers), `--color-surface` (panels),
 `--color-surface-hover`, `--color-selected-surface`, `--color-border`, `--color-input`,
-`--color-accent` / `-hover` / `-foreground`, `--color-focus-ring`, `--color-danger`,
+`--color-accent` / `-hover` / `-foreground`, `--color-brand` / `-foreground` / `-text`,
+`--color-stage` / `-foreground` / `-muted` / `-border`, `--color-focus-ring`, `--color-danger`,
 `--color-added` / `--color-removed` / `--color-renamed`, `--color-severity-*`, `--registry-*`.
 
 - Text is `--color-foreground` or `--color-muted`. Nothing else, unless it means added, removed,
   renamed, danger or a severity.
+- Rust orange (`--color-brand`) is a fill: the mark, the primary button, a highlight, an active row.
+  Text on it is `--color-brand-foreground`. As text on the page it is `--color-brand-text`.
+- `--color-stage*` is an always-dark band, the same in both themes.
 - Hover on anything clickable is `background-color: var(--color-surface-hover)`.
 - Selected is `--color-selected-surface`; pressed/active toggles are `--color-accent` with
   `--color-accent-foreground`.
@@ -103,7 +110,9 @@ chrome), `--color-background` (fields, toolbar, diff, popovers), `--color-surfac
 ### Motion and layers
 
 - `transition: <prop> var(--duration-fast) ease` for hover and state; `--duration-slow` for
-  entrances and the landing page; `--duration-instant` for a stagger step.
+  entrances and the landing page; `--duration-instant` for a stagger step; `--duration-roll`
+  with `--ease-snap` for one step of a rolling ticker; `--duration-loop` for a looping
+  landing animation.
 - Every transition or animation has a `@media (prefers-reduced-motion: reduce)` override.
 - `z-index` is `--z-raised` (sticky inside a card), `--z-toolbar`, `--z-overlay` (popovers), or
   `--z-background` / `--z-backdrop`.
@@ -152,7 +161,9 @@ Reach for these first. A wrapper's `className` is for placement (margins, flex),
 | `Kbd` | A keyboard shortcut hint |
 | `Spinner` | Indeterminate loading |
 | `RiseIn` | Staggered entrance of list items |
-| `icons.tsx` | Every icon. Add new ones here, 16px, `currentColor` |
+| `icons.tsx` | Every icon, drawn on `LineIcon`: 16px grid, 1.5 stroke, square caps, mitred joins, `currentColor`. Add new ones here |
+| `registryIcons.tsx` | `RegistryGlyph id=…`, one glyph per registry plus `custom`, in the same style |
+| `Logo/Logo.tsx` | `LogoMark` (the thunder D, in rust orange) and `Wordmark` (mark plus `diffpack`) |
 
 ## The check
 

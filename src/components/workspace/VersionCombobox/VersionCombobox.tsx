@@ -5,6 +5,8 @@ import { DownloadIcon, ExternalLinkIcon } from "#/components/ui/icons.tsx";
 import type { VersionLinkCopy } from "#/lib/registries/types.ts";
 import styles from "./VersionCombobox.module.css";
 
+export type VersionFieldAppearance = "field" | "bare";
+
 export interface VersionComboboxProps {
 	label: string;
 	versions: readonly string[];
@@ -14,6 +16,7 @@ export interface VersionComboboxProps {
 	unavailable?: boolean;
 	downloadUrl?: string;
 	linkCopy?: VersionLinkCopy;
+	appearance?: VersionFieldAppearance;
 }
 
 const DOWNLOAD_LINK: VersionLinkCopy = {
@@ -40,6 +43,7 @@ export function VersionCombobox({
 	unavailable = false,
 	downloadUrl,
 	linkCopy = DOWNLOAD_LINK,
+	appearance = "field",
 }: VersionComboboxProps) {
 	const [inputValue, setInputValue] = useStateResetOn(() => value, [value]);
 
@@ -48,6 +52,7 @@ export function VersionCombobox({
 	return (
 		<VersionField
 			label={label}
+			appearance={appearance}
 			beside={
 				downloadUrl ? (
 					<a
@@ -91,12 +96,18 @@ export function VersionCombobox({
 interface VersionFieldProps {
 	label: string;
 	beside?: ReactNode;
+	appearance?: VersionFieldAppearance;
 	children: ReactNode;
 }
 
-export function VersionField({ label, beside, children }: VersionFieldProps) {
+export function VersionField({
+	label,
+	beside,
+	appearance = "field",
+	children,
+}: VersionFieldProps) {
 	return (
-		<div className={styles.field}>
+		<div className={styles.field} data-appearance={appearance}>
 			<span className={styles.labelRow}>
 				<span className={styles.label}>{label}</span>
 				{beside}

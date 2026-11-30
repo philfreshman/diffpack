@@ -11,6 +11,21 @@ const EXPRESS = "/npm/express/4.18.2/5.1.0";
 
 const ENGINE = { timeout: 90_000 };
 
+async function contentBoxOf(locator: Locator) {
+	return locator.evaluate((element) => {
+		const { left, top, width, height } = element.getBoundingClientRect();
+		const style = getComputedStyle(element);
+		const paddingLeft = parseFloat(style.paddingLeft);
+		const paddingTop = parseFloat(style.paddingTop);
+		return {
+			x: left + paddingLeft,
+			y: top + paddingTop,
+			width: width - paddingLeft - parseFloat(style.paddingRight),
+			height: height - paddingTop - parseFloat(style.paddingBottom),
+		};
+	});
+}
+
 const tree = (page: Page) => page.getByRole("tree");
 const row = (page: Page, name: string | RegExp) =>
 	page.getByRole("treeitem").filter({ hasText: name });
@@ -487,12 +502,7 @@ test("sums up the comparison in a box centred on the window, inside the diff are
 		width: 0,
 		height: 0,
 	};
-	const area = (await page.getByRole("main").boundingBox()) ?? {
-		x: 0,
-		y: 0,
-		width: 0,
-		height: 0,
-	};
+	const area = await contentBoxOf(page.getByRole("main"));
 	const window = page.viewportSize() ?? { width: 0, height: 0 };
 	expect(Math.abs(box.y + box.height / 2 - window.height / 2)).toBeLessThan(2);
 	expect(

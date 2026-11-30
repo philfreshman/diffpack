@@ -1,0 +1,10 @@
+.fact {
+	flex-direction: column;
+	gap: var(--gap-stack);
+	padding: var(--space-8) var(--space-6);
+}
+
+.detail {
+	color: var(--color-muted);
+	line-height: var(--leading-normal);
+}

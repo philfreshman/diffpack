@@ -6,6 +6,11 @@
 	font-size: var(--text-body);
 }
 
+.lead {
+	font-size: var(--text-lead);
+	line-height: var(--leading-normal);
+}
+
 .title {
 	font-size: var(--text-title);
 	font-weight: var(--weight-strong);
@@ -27,6 +32,8 @@
 
 .hero {
 	font-size: var(--text-display-hero);
+	letter-spacing: var(--tracking-tight-display);
+	line-height: var(--leading-display);
 }
 
 .displayFont {

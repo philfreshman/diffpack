@@ -2,179 +2,17 @@ import type { SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-function Icon({ children, ...props }: IconProps) {
-	return (
-		<svg
-			width="18"
-			height="18"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			aria-hidden="true"
-			{...props}
-		>
-			{children}
-		</svg>
-	);
-}
-
-export function SunIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-		</Icon>
-	);
-}
-
-export function MoonIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-		</Icon>
-	);
-}
-
-export function SystemIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11ZM7 21h10M12 18v3" />
-		</Icon>
-	);
-}
-
-export function ArrowRightIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M4 12h15M13 6l6 6-6 6" />
-		</Icon>
-	);
-}
-
-export function ArrowLeftIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M20 12H5M11 6l-6 6 6 6" />
-		</Icon>
-	);
-}
-
-export function ArrowUpIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M12 20V5M6 11l6-6 6 6" />
-		</Icon>
-	);
-}
-
-export function ArrowDownIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M12 4v15M6 13l6 6 6-6" />
-		</Icon>
-	);
-}
-
-export function GithubIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-			<path d="M9 18c-4.51 2-5-2-7-2" />
-		</Icon>
-	);
-}
-
-export function SearchIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M21 21l-5.2-5.2" />
-		</Icon>
-	);
-}
-
-export function CheckIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="m5 12 5 5L20 7" />
-		</Icon>
-	);
-}
-
-export function CloseIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M18 6 6 18M6 6l12 12" />
-		</Icon>
-	);
-}
-
-export function DownloadIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M12 3v12M7 10l5 5 5-5M4 20h16" />
-		</Icon>
-	);
-}
-
-export function ExternalLinkIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-		</Icon>
-	);
-}
-
-export function DotsVerticalIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<circle cx="12" cy="5" r="1" />
-			<circle cx="12" cy="12" r="1" />
-			<circle cx="12" cy="19" r="1" />
-		</Icon>
-	);
-}
-
-export function ChevronRightIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="m9 18 6-6-6-6" />
-		</Icon>
-	);
-}
-
-export function ChevronDownIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="m6 9 6 6 6-6" />
-		</Icon>
-	);
-}
-
-export function FolderIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-		</Icon>
-	);
-}
-
-export function FolderOpenIcon(props: IconProps) {
-	return (
-		<Icon {...props}>
-			<path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2" />
-		</Icon>
-	);
-}
-
-function Octicon({ children, ...props }: IconProps) {
+export function LineIcon({ children, ...props }: IconProps) {
 	return (
 		<svg
 			width="16"
 			height="16"
 			viewBox="0 0 16 16"
-			fill="currentColor"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinecap="square"
+			strokeLinejoin="miter"
 			aria-hidden="true"
 			{...props}
 		>
@@ -183,128 +21,288 @@ function Octicon({ children, ...props }: IconProps) {
 	);
 }
 
+const FILE_OUTLINE = "M3.25 1.75h6l3.5 3.5v9H3.25Z";
+const DASH_STARTS = [2.25, 7.25, 12.25];
+
+function dashedRule(y: number): string {
+	return DASH_STARTS.map((x) => `M${x} ${y}h1.5`).join("");
+}
+
+export function SunIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<circle cx="8" cy="8" r="2.75" />
+			<path d="M8 1.25v1.25M8 13.5v1.25M1.25 8H2.5M13.5 8h1.25M3.23 3.23l.88.88M11.89 11.89l.88.88M3.23 12.77l.88-.88M11.89 4.11l.88-.88" />
+		</LineIcon>
+	);
+}
+
+export function MoonIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M13.25 9.75A5.5 5.5 0 1 1 6.25 2.75a5 5 0 0 0 7 7Z" />
+		</LineIcon>
+	);
+}
+
+export function SystemIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M1.75 2.75h12.5v8H1.75ZM5.25 13.75h5.5M8 10.75v3" />
+		</LineIcon>
+	);
+}
+
+export function ArrowRightIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M2.25 8h10M9 3.75 13.25 8 9 12.25" />
+		</LineIcon>
+	);
+}
+
+export function ArrowLeftIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M13.75 8h-10M7 3.75 2.75 8 7 12.25" />
+		</LineIcon>
+	);
+}
+
+export function ArrowUpIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M8 13.75v-10M3.75 7 8 2.75 12.25 7" />
+		</LineIcon>
+	);
+}
+
+export function ArrowDownIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M8 2.25v10M3.75 9 8 13.25 12.25 9" />
+		</LineIcon>
+	);
+}
+
+export function GithubIcon(props: IconProps) {
+	return (
+		<LineIcon strokeLinejoin="round" strokeLinecap="round" {...props}>
+			<path d="M6 14.25v-1.9c0-.75.25-1.3.7-1.7-2.2-.25-4-1.15-4-3.95 0-.85.3-1.6.85-2.2-.1-.55-.15-1.35.2-2.25 0 0 .75-.2 2.3.85a7.4 7.4 0 0 1 3.9 0c1.55-1.05 2.3-.85 2.3-.85.35.9.3 1.7.2 2.25.55.6.85 1.35.85 2.2 0 2.8-1.8 3.7-4 3.95.45.4.7 1 .7 1.7v1.9" />
+			<path d="M6 12.6c-2.1.6-2.6-.9-3.5-1.15" />
+		</LineIcon>
+	);
+}
+
+export function SearchIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<circle cx="7" cy="7" r="4.5" />
+			<path d="m10.5 10.5 3.25 3.25" />
+		</LineIcon>
+	);
+}
+
+export function CheckIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="m2.75 8.5 3.25 3.25 7.25-7.5" />
+		</LineIcon>
+	);
+}
+
+export function CloseIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="m3.75 3.75 8.5 8.5M12.25 3.75l-8.5 8.5" />
+		</LineIcon>
+	);
+}
+
+export function DownloadIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M8 2.25v7.5M4.5 6.75 8 10.25l3.5-3.5M2.75 13.25h10.5" />
+		</LineIcon>
+	);
+}
+
+export function ExternalLinkIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M9.75 2.75h3.5v3.5M12.75 3.25 7.75 8.25M11.25 9.5v3.75h-8.5v-8.5H6.5" />
+		</LineIcon>
+	);
+}
+
+export function DotsVerticalIcon(props: IconProps) {
+	return (
+		<LineIcon fill="currentColor" stroke="none" {...props}>
+			<rect x="7" y="2" width="2" height="2" />
+			<rect x="7" y="7" width="2" height="2" />
+			<rect x="7" y="12" width="2" height="2" />
+		</LineIcon>
+	);
+}
+
+export function ChevronRightIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="m6 3.75 4.25 4.25L6 12.25" />
+		</LineIcon>
+	);
+}
+
+export function ChevronDownIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M3.75 6 8 10.25 12.25 6" />
+		</LineIcon>
+	);
+}
+
+export function FolderIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M1.75 2.75h4.5l1.5 1.75h6.5v8.75H1.75Z" />
+		</LineIcon>
+	);
+}
+
+export function FolderOpenIcon(props: IconProps) {
+	return (
+		<LineIcon {...props}>
+			<path d="M12.75 6.75V4.5h-5l-1.5-1.75h-4.5v10.5h10.5l2.25-6.5H4l-2.25 6.5" />
+		</LineIcon>
+	);
+}
+
 export function FileDiffIcon(props: IconProps) {
 	return (
-		<Octicon {...props}>
-			<path d="M1 1.75C1 .784 1.784 0 2.75 0h7.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073ZM8 3.25a.75.75 0 0 1 .75.75v1.5h1.5a.75.75 0 0 1 0 1.5h-1.5v1.5a.75.75 0 0 1-1.5 0V7h-1.5a.75.75 0 0 1 0-1.5h1.5V4A.75.75 0 0 1 8 3.25Zm-3 8a.75.75 0 0 1 .75-.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1-.75-.75Z" />
-		</Octicon>
+		<LineIcon {...props}>
+			<path d={FILE_OUTLINE} />
+			<path d="M8 5.25v3.5M6.25 7h3.5M6.25 11.25h3.5" />
+		</LineIcon>
 	);
 }
 
 export function FileAddedIcon(props: IconProps) {
 	return (
-		<Octicon {...props}>
-			<path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073Zm4.48 3.758a.75.75 0 0 1 .755.745l.01 1.497h1.497a.75.75 0 0 1 0 1.5H9v1.507a.75.75 0 0 1-1.5 0V9.005l-1.502.01a.75.75 0 0 1-.01-1.5l1.507-.01-.01-1.492a.75.75 0 0 1 .745-.755Z" />
-		</Octicon>
+		<LineIcon {...props}>
+			<path d={FILE_OUTLINE} />
+			<path d="M8 7v4.5M5.75 9.25h4.5" />
+		</LineIcon>
 	);
 }
 
 export function FileRemovedIcon(props: IconProps) {
 	return (
-		<Octicon {...props}>
-			<path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177l-2.914-2.914a.25.25 0 0 0-.177-.073Zm4.5 6h2.242a.75.75 0 0 1 0 1.5h-2.24l-2.254.015a.75.75 0 0 1-.01-1.5Z" />
-		</Octicon>
+		<LineIcon {...props}>
+			<path d={FILE_OUTLINE} />
+			<path d="M5.75 9.25h4.5" />
+		</LineIcon>
 	);
 }
 
 export function FileIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-			<path d="M14 2v6h6" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d={FILE_OUTLINE} />
+			<path d="M9 2v3.5h3.5" />
+		</LineIcon>
 	);
 }
 
 export function FilesIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" />
-			<path d="M15 2v4h5M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="M5.75 1.75h4.75l3 3v7.5H5.75Z" />
+			<path d="M10.25 2v3h3M2.75 4.75v9.5h7.5" />
+		</LineIcon>
 	);
 }
 
 export function FoldDownIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M12 4v9M8 9l4 4 4-4M4 19h2M11 19h2M18 19h2" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d={`M8 2.25v6.5M5 6l3 3 3-3${dashedRule(13)}`} />
+		</LineIcon>
 	);
 }
 
 export function FoldUpIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M12 20v-9M8 15l4-4 4 4M4 5h2M11 5h2M18 5h2" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d={`M8 13.75v-6.5M5 10l3-3 3 3${dashedRule(3)}`} />
+		</LineIcon>
 	);
 }
 
 export function SplitViewIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<rect x="3" y="4" width="18" height="16" rx="2" />
-			<path d="M12 4v16" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="M1.75 2.75h12.5v10.5H1.75ZM8 2.75v10.5" />
+		</LineIcon>
 	);
 }
 
 export function UnifiedViewIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<rect x="3" y="4" width="18" height="16" rx="2" />
-			<path d="M3 12h18" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="M1.75 2.75h12.5v10.5H1.75ZM1.75 8h12.5" />
+		</LineIcon>
 	);
 }
 
 export function FoldIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M12 8V3M9 5l3 3 3-3M12 16v5M9 19l3-3 3 3M4 12h2M11 12h2M18 12h2" />
-		</Icon>
+		<LineIcon {...props}>
+			<path
+				d={`M8 1.5v3M5.75 3 8 5.25 10.25 3M8 14.5v-3M5.75 13 8 10.75 10.25 13${dashedRule(8)}`}
+			/>
+		</LineIcon>
 	);
 }
 
 export function UnfoldIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M12 3v5M9 6l3-3 3 3M12 21v-5M9 18l3 3 3-3M4 12h2M11 12h2M18 12h2" />
-		</Icon>
+		<LineIcon {...props}>
+			<path
+				d={`M8 2v3.25M5.75 4.25 8 2l2.25 2.25M8 14v-3.25M5.75 11.75 8 14l2.25-2.25${dashedRule(8)}`}
+			/>
+		</LineIcon>
 	);
 }
 
 export function SettingsIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
-			<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="M6.76 1.62h2.48l.31 1.89 1.57.91 1.79-.68 1.24 2.14-1.49 1.21v1.82l1.49 1.21-1.24 2.14-1.79-.68-1.57.91-.31 1.89H6.76l-.31-1.89-1.57-.91-1.79.68-1.24-2.14 1.49-1.21V7.09L1.85 5.88l1.24-2.14 1.79.68 1.57-.91Z" />
+			<circle cx="8" cy="8" r="1.75" />
+		</LineIcon>
 	);
 }
 
 export function ChevronLeftIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="m15 18-6-6 6-6" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="M10 3.75 5.75 8 10 12.25" />
+		</LineIcon>
 	);
 }
 
 export function ChevronsUpDownIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<path d="m7 15 5 5 5-5M7 9l5-5 5 5" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="m4.75 10 3.25 3.25L11.25 10M4.75 6 8 2.75 11.25 6" />
+		</LineIcon>
 	);
 }
 
 export function SidebarIcon(props: IconProps) {
 	return (
-		<Icon {...props}>
-			<rect x="3" y="4" width="18" height="16" rx="2" />
-			<path d="M9 4v16" />
-		</Icon>
+		<LineIcon {...props}>
+			<path d="M1.75 2.75h12.5v10.5H1.75ZM6 2.75v10.5" />
+		</LineIcon>
 	);
 }
