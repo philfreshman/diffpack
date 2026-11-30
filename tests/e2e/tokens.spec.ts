@@ -36,18 +36,18 @@ test("semantic colour tokens resolve to different values per theme", async ({
 	);
 });
 
-test("the display font is loaded and used for the wordmark", async ({
+test("the display font is loaded and used for the hero title", async ({
 	page,
 }) => {
 	await page.goto("/");
 
-	const heading = page.getByRole("heading", { name: "diffpack" });
-	await expect(heading).toHaveCSS("font-family", /Miriam Libre/);
+	const heading = page.getByRole("heading", { level: 1 });
+	await expect(heading).toHaveCSS("font-family", /Bricolage Grotesque/);
 
 	// A font-family that resolves but never loads would silently render the fallback.
 	const loaded = await page.evaluate(async () => {
 		await document.fonts.ready;
-		return document.fonts.check('700 1rem "Miriam Libre"');
+		return document.fonts.check('650 1rem "Bricolage Grotesque"');
 	});
 	expect(loaded).toBe(true);
 });

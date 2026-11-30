@@ -1,7 +1,9 @@
 import { CodedError } from "#/lib/failure/failure.ts";
 import { type DiffBoot, readDiffBoot } from "./bootScript.ts";
 import {
+	type AnyComparison,
 	type ArchiveFetched,
+	type ArchivePair,
 	type Comparison,
 	comparisonKey,
 	type DiffFileEntry,
@@ -9,6 +11,7 @@ import {
 	type FileDiff,
 	isProgress,
 	type OnArchiveFetched,
+	type UploadComparison,
 	type WorkerMessage,
 	type WorkerRequest,
 	type WorkerRequestInput,
@@ -121,11 +124,12 @@ function createTransport(
 	function send<T>(
 		request: WorkerRequestInput,
 		onProgress?: OnArchiveFetched,
+		transfer: Transferable[] = [],
 	): Promise<T> {
 		const target = connect();
 		const id = nextId++;
 		const reply = replies.awaitReply<T>(id, onProgress);
-		target.postMessage({ ...request, id } as WorkerRequest);
+		target.postMessage({ ...request, id } as WorkerRequest, transfer);
 		return reply;
 	}
 
@@ -164,7 +168,7 @@ function createActiveDiff() {
 		},
 
 		track(
-			comparison: Comparison,
+			comparison: AnyComparison,
 			tree: Promise<DiffFileEntry>,
 		): Promise<DiffFileEntry> {
 			return tree.then(
@@ -197,6 +201,10 @@ function createAdoption() {
 	return {
 		offer(build: AdoptedBuild): void {
 			adopted = build;
+		},
+
+		withdraw(): void {
+			adopted = null;
 		},
 
 		claim(
@@ -233,9 +241,39 @@ function enqueue<T>(
 	return lane.join(request);
 }
 
+async function readArchives({
+	from,
+	to,
+}: UploadComparison): Promise<ArchivePair<ArrayBuffer>> {
+	const [fromBytes, toBytes] = await Promise.all([
+		from.arrayBuffer(),
+		to.arrayBuffer(),
+	]);
+	return { from: fromBytes, to: toBytes };
+}
+
+function sendArchives(
+	{ transport, active }: SerialWorker,
+	comparison: UploadComparison,
+	archives: ArchivePair<ArrayBuffer>,
+): Promise<DiffFileEntry> {
+	return active.track(
+		comparison,
+		transport.send(
+			{
+				type: "build-tree-from-archives",
+				...archives,
+				ignoreWhitespace: comparison.ignoreWhitespace,
+			},
+			undefined,
+			[archives.from, archives.to],
+		),
+	);
+}
+
 function readFile(
 	serialWorker: SerialWorker,
-	comparison: Comparison,
+	comparison: AnyComparison,
 	path: string,
 	oldPath: string | undefined,
 ): Promise<FileDiff> {
@@ -275,6 +313,19 @@ export function createDiffClient(
 	const serialWorker: SerialWorker = { transport, lane, active };
 	let buildsAsked = 0;
 
+	function startBuild(
+		send: () => Promise<DiffFileEntry>,
+	): Promise<DiffFileEntry> {
+		const build = ++buildsAsked;
+		return enqueue(serialWorker, () => {
+			if (build !== buildsAsked)
+				return Promise.reject(
+					new Error("Build overtaken by a newer comparison before it began"),
+				);
+			return send();
+		});
+	}
+
 	return {
 		buildTree(
 			comparison: Comparison,
@@ -285,25 +336,35 @@ export function createDiffClient(
 			const claimed = adoption.claim(comparison, onProgress);
 			if (claimed) return claimed;
 
-			const build = ++buildsAsked;
-			return enqueue(serialWorker, () => {
-				if (build !== buildsAsked)
-					return Promise.reject(
-						new Error("Build overtaken by a newer comparison before it began"),
-					);
-				return active.track(
+			return startBuild(() =>
+				active.track(
 					comparison,
 					transport.send({ type: "build-tree", ...comparison }, onProgress),
-				);
-			});
+				),
+			);
+		},
+
+		buildTreeFromArchives(
+			comparison: UploadComparison,
+		): Promise<DiffFileEntry> {
+			transport.connect();
+			adoption.withdraw();
+
+			return startBuild(async () =>
+				sendArchives(serialWorker, comparison, await readArchives(comparison)),
+			);
 		},
 
 		getFile(
-			comparison: Comparison,
+			comparison: AnyComparison,
 			path: string,
 			oldPath: string | undefined,
 		): Promise<FileDiff> {
 			return readFile(serialWorker, comparison, path, oldPath);
+		},
+
+		holds(comparison: AnyComparison): boolean {
+			return active.holds(comparisonKey(comparison));
 		},
 
 		// Not in the lane: it never touches the active diff.
@@ -315,7 +376,12 @@ export function createDiffClient(
 
 export type DiffClient = Pick<
 	ReturnType<typeof createDiffClient>,
-	"buildTree" | "getFile" | "prefetch"
+	"buildTree" | "getFile" | "holds" | "prefetch"
+>;
+
+export type UploadDiffClient = Pick<
+	ReturnType<typeof createDiffClient>,
+	"buildTreeFromArchives" | "getFile" | "holds"
 >;
 
 export const diffClient = createDiffClient(

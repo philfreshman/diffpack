@@ -3,7 +3,7 @@
   "description": [
     "Self-hosted Renovate, run by .github/workflows/renovate.yml with a personal access token. Every update lands in one weekly PR into development. Renovate merges it itself on a later run, only when every check on the branch is green, including its own release-age and lockfile checks. GitHub auto-merge (platformAutomerge) is off because it only waits for required checks.",
     "Only the schedule weekday differs between philfreshman repos: diffpack Monday, diffpack-proxy Tuesday, diffpack-engine Wednesday, scheunenhaus Thursday, kasia-swiezak-portfolio Friday.",
-    "Versions must be public for 14 days before they are proposed. Security fixes skip both the weekday schedule and the delay (vulnerabilityAlerts defaults).",
+    "Versions must be public for 14 days before they are proposed, except @philfreshman/diffpack-engine, which this project releases itself. Security fixes skip both the weekday schedule and the delay (vulnerabilityAlerts defaults).",
     "Pinned tool versions that no built-in manager sees get a `# renovate: datasource=\u2026 depName=\u2026` comment above a `*_VERSION:` key (workflows) or `ENV/ARG *_VERSION=` (Dockerfiles)."
   ],
   "extends": [
@@ -49,6 +49,13 @@
         "ghcr.io/renovatebot/renovate"
       ],
       "enabled": false
+    },
+    {
+      "description": "@philfreshman/diffpack-engine is released by philfreshman/diffpack-engine's own CI, so it is proposed without the 14-day delay",
+      "matchPackageNames": [
+        "@philfreshman/diffpack-engine"
+      ],
+      "minimumReleaseAge": "0 days"
     }
   ],
   "vulnerabilityAlerts": {

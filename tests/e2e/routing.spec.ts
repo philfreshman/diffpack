@@ -115,12 +115,15 @@ test("the registry switcher moves between registries", async ({ page }) => {
 	await page.goto("/npm");
 	await expect(page.locator("[data-ready]").first()).toBeAttached();
 
-	await expect(page.getByRole("link", { name: "diffpack" })).toHaveCount(0);
+	await expect(
+		page.getByRole("link", { name: "diffpack home" }),
+	).toHaveAttribute("href", "/");
 
 	const switcher = page.getByRole("button", { name: /Switch registry/ });
 	await expect(switcher).toHaveAccessibleName(/npm/);
 	await switcher.click();
-	await expect(page.getByRole("menuitem")).toHaveCount(5);
+	await expect(page.getByRole("menuitem")).toHaveCount(6);
+	await expect(page.getByRole("menuitem", { name: "Your own" })).toBeVisible();
 	await expect(
 		page.getByRole("menuitem", { name: "All registries" }),
 	).toHaveCount(0);

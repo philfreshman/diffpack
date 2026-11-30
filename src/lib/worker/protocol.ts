@@ -34,19 +34,60 @@ export type DiffRequest = {
 
 export type Comparison = DiffRequest & { ignoreWhitespace: boolean };
 
-export function comparisonKey(comparison: Comparison): string {
+export interface ArchivePair<T> {
+	from: T;
+	to: T;
+}
+
+export interface UploadComparison extends ArchivePair<File> {
+	upload: number;
+	ignoreWhitespace: boolean;
+}
+
+export type AnyComparison = Comparison | UploadComparison;
+
+function isUploadComparison(
+	comparison: AnyComparison,
+): comparison is UploadComparison {
+	return "upload" in comparison;
+}
+
+function registryKeyFields(comparison: Comparison): string[] {
 	return [
+		"registry",
 		comparison.registry,
 		comparison.pkg,
 		comparison.from,
 		comparison.to,
-		String(comparison.ignoreWhitespace),
-	].join("\n");
+	];
+}
+
+function uploadKeyFields({ upload, from, to }: UploadComparison): string[] {
+	return [
+		"upload",
+		String(upload),
+		from.name,
+		String(from.size),
+		to.name,
+		String(to.size),
+	];
+}
+
+export function comparisonKey(comparison: AnyComparison): string {
+	const fields = isUploadComparison(comparison)
+		? uploadKeyFields(comparison)
+		: registryKeyFields(comparison);
+	return [...fields, String(comparison.ignoreWhitespace)].join("\n");
 }
 
 // No `ignoreWhitespace` on prefetch: one set of downloads serves both answers.
 export type WorkerRequest =
 	| ({ id: number; type: "build-tree" } & Comparison)
+	| ({
+			id: number;
+			type: "build-tree-from-archives";
+			ignoreWhitespace: boolean;
+	  } & ArchivePair<ArrayBuffer>)
 	| ({ id: number; type: "prefetch" } & DiffRequest)
 	| {
 			id: number;

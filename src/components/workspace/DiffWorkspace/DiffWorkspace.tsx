@@ -1,36 +1,30 @@
-import { DiffToolbar } from "#/components/diff/DiffToolbar/DiffToolbar.tsx";
-import { DiffView } from "#/components/diff/DiffView/DiffView.tsx";
-import type { FileModelControls } from "#/components/diff/useFileModel.ts";
-import type { HighlightThemeControls } from "#/components/diff/useHighlightTheme.ts";
-import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
-import { FileHeader } from "#/components/review/FileHeader/FileHeader.tsx";
 import {
 	FileStream,
 	type FileStreamProps,
 } from "#/components/review/FileStream/FileStream.tsx";
-import type { ViewedFiles } from "#/components/review/useViewedFiles.ts";
 import { TreePanel } from "#/components/tree/TreePanel/TreePanel.tsx";
-import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
-import { useKeyShortcut } from "#/components/ui/useKeyShortcut.ts";
 import type { BuildProgress } from "#/lib/session/buildProgress.ts";
 import {
 	type DiffSessionState,
 	diffSession,
-	type OpenFile,
 } from "#/lib/session/diffSession.ts";
-import { findFile, type TreeSummary } from "#/lib/session/tree.ts";
+import type { TreeSummary } from "#/lib/session/tree.ts";
 import { type DiffSlug, namesComparison } from "#/lib/url/slug.ts";
 import { workspaceIntro } from "#/lib/url/workspaceIntro.ts";
-import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
 import { AsciiTrail } from "../AsciiTrail/AsciiTrail.tsx";
 import { DiffProgress } from "../DiffProgress/DiffProgress.tsx";
 import { DiffSummary } from "../DiffSummary/DiffSummary.tsx";
 import { FailureNotice } from "../FailureNotice/FailureNotice.tsx";
-import type { LineLink } from "../useLineLink.ts";
+import { FilePane, type FilePaneProps } from "../FilePane/FilePane.tsx";
 import type { VulnerabilityFindings } from "../useVulnerabilities.ts";
 import { VulnerabilityNotice } from "../VulnerabilityNotice/VulnerabilityNotice.tsx";
 import { VulnerabilityReport } from "../VulnerabilityReport/VulnerabilityReport.tsx";
 import { WorkspaceHeader } from "../WorkspaceHeader/WorkspaceHeader.tsx";
+import {
+	WorkspaceLayout,
+	WorkspaceSection,
+} from "../WorkspaceLayout/WorkspaceLayout.tsx";
+import { WorkspaceToolbar } from "../WorkspaceToolbar/WorkspaceToolbar.tsx";
 import { useWorkspace, type Workspace } from "./useWorkspace.ts";
 import styles from "./DiffWorkspace.module.css";
 
@@ -40,17 +34,14 @@ export function DiffWorkspace({ slug }: { slug: DiffSlug }) {
 
 	return (
 		// The e2e suites read the parsed URL and the session state from these attributes.
-		<div
-			className={styles.workspace}
-			data-testid="workspace"
+		<WorkspaceLayout
 			data-state={session.status}
 			data-package={slug.package}
 			data-from={slug.from}
 			data-to={slug.to}
 			data-file={slug.file}
-		>
-			<WorkspaceHeader slug={slug} />
-			<div className={styles.panes}>
+			header={<WorkspaceHeader slug={slug} />}
+			tree={
 				<TreePanel
 					tree={session.tree}
 					comparison={links.comparisonPath}
@@ -58,21 +49,20 @@ export function DiffWorkspace({ slug }: { slug: DiffSlug }) {
 					onOpenFile={files.showFile}
 					viewedPaths={review.viewed}
 				/>
-				<main className={styles.body}>
-					{versionsFailure && pane !== "progress" && (
-						<FailureNotice
-							{...versionsFailure}
-							testId="versions-error"
-							centered={pane === "versions-failure"}
-						/>
-					)}
+			}
+		>
+			{versionsFailure && pane !== "progress" && (
+				<FailureNotice
+					{...versionsFailure}
+					testId="versions-error"
+					centered={pane === "versions-failure"}
+				/>
+			)}
 
-					{pane !== "versions-failure" && (
-						<ComparisonSection workspace={workspace} />
-					)}
-				</main>
-			</div>
-		</div>
+			{pane !== "versions-failure" && (
+				<ComparisonSection workspace={workspace} />
+			)}
+		</WorkspaceLayout>
 	);
 }
 
@@ -80,8 +70,8 @@ function ComparisonSection({ workspace }: { workspace: Workspace }) {
 	const { slug, adapter, session, links, files, progress, summary } = workspace;
 
 	return (
-		<section className={styles.file} data-testid="diff-file">
-			<WorkspaceToolbar workspace={workspace} />
+		<WorkspaceSection>
+			<WorkspaceToolbar {...workspace} />
 			{showsIntro(session.status) && (
 				<p className={styles.intro} data-testid="workspace-intro">
 					{workspaceIntro(adapter, slug)}
@@ -107,35 +97,7 @@ function ComparisonSection({ workspace }: { workspace: Workspace }) {
 				vulnerabilities={workspace.vulnerabilities}
 				fileLink={links.fileLink}
 			/>
-		</section>
-	);
-}
-
-function WorkspaceToolbar({ workspace }: { workspace: Workspace }) {
-	const { files, changed, shown, highlight } = workspace;
-	const { whitespace, split, signs, autohide } = workspace.viewer;
-
-	return (
-		<DiffToolbar
-			path={files.currentPath}
-			fileIndex={files.currentIndex}
-			fileCount={changed.length}
-			onStepFile={files.stepFile}
-			file={shown}
-			split={split.value}
-			onSplitChange={split.set}
-			layout={files.shownLayout}
-			onLayoutChange={files.changeLayout}
-			settings={{
-				ignoreWhitespace: whitespace.value,
-				onIgnoreWhitespaceChange: whitespace.set,
-				showSigns: signs.value,
-				onShowSignsChange: signs.set,
-				autohideScrollbar: autohide.value,
-				onAutohideScrollbarChange: autohide.set,
-				highlight,
-			}}
-		/>
+		</WorkspaceSection>
 	);
 }
 
@@ -180,12 +142,13 @@ type StreamProps = Omit<
 	"showSigns" | "autohideScrollbar" | "highlightTheme"
 >;
 
-interface ComparisonPaneProps extends FilePaneProps {
+interface ComparisonPaneProps extends Omit<FilePaneProps, "notice"> {
 	slug: DiffSlug;
 	progress: BuildProgress | null;
 	summary: TreeSummary | null;
 	streaming: boolean;
 	stream: StreamProps;
+	vulnerabilities: VulnerabilityFindings;
 	fileLink: (path: string) => string;
 }
 
@@ -195,10 +158,11 @@ function ComparisonPane({
 	summary,
 	streaming,
 	stream,
+	vulnerabilities,
 	fileLink,
 	...filePane
 }: ComparisonPaneProps) {
-	const { scan, affected } = filePane.vulnerabilities;
+	const { scan, affected } = vulnerabilities;
 	if (progress)
 		return (
 			<DiffProgress
@@ -230,130 +194,18 @@ function ComparisonPane({
 				/>
 			</DiffSummary>
 		);
-	return <FilePane {...filePane} />;
-}
-
-interface FilePaneProps {
-	file: OpenFile | null;
-	shown: FileModelControls | null;
-	tree: DiffFileEntry | null;
-	review: ViewedFiles;
-	onClose: () => void;
-	highlight: HighlightThemeControls;
-	showSigns: boolean;
-	autohideScrollbar: boolean;
-	lineLink: LineLink;
-	vulnerabilities: VulnerabilityFindings;
-}
-
-function FilePane({
-	file,
-	shown,
-	tree,
-	review,
-	onClose,
-	highlight,
-	showSigns,
-	autohideScrollbar,
-	lineLink,
-	vulnerabilities,
-}: FilePaneProps) {
 	return (
-		<>
-			{/* Only the first file: later ones keep the previous file blurred instead. */}
-			{file?.status === "loading" && !shown && (
-				<Spinner label={`Loading ${file.path}…`} />
-			)}
-			{file?.status === "error" && (
-				<FailureNotice
-					message={file.error}
-					code={file.errorCode}
-					resetsAt={file.resetsAt}
-					testId="file-error"
-					centered
+		<FilePane
+			{...filePane}
+			notice={(shown) => (
+				<VulnerabilityNotice
+					path={shown.path}
+					lines={shown.lines}
+					affected={affected}
+					report={scan.report}
+					onSelectLine={filePane.lineLink.select}
 				/>
 			)}
-			{shown && (
-				<>
-					{/* Keyed by path, so restoring scroll is a plain mount effect. */}
-					<SingleFile
-						shown={shown}
-						key={shown.path}
-						entry={findFile(tree, shown.path)}
-						review={review}
-						onClose={onClose}
-						pending={file?.status === "loading"}
-						showSigns={showSigns}
-						autohideScrollbar={autohideScrollbar}
-						lineLink={lineLink}
-						highlightTheme={highlight.theme}
-					/>
-					<VulnerabilityNotice
-						path={shown.path}
-						lines={shown.lines}
-						affected={vulnerabilities.affected}
-						report={vulnerabilities.scan.report}
-						onSelectLine={lineLink.select}
-					/>
-				</>
-			)}
-		</>
-	);
-}
-
-interface SingleFileProps {
-	shown: FileModelControls;
-	entry: DiffFileEntry | undefined;
-	review: ViewedFiles;
-	onClose: () => void;
-	pending: boolean;
-	showSigns: boolean;
-	autohideScrollbar: boolean;
-	lineLink: LineLink;
-	highlightTheme: string | null;
-}
-
-function SingleFile({
-	shown,
-	entry,
-	review,
-	onClose,
-	pending,
-	showSigns,
-	autohideScrollbar,
-	lineLink,
-	highlightTheme,
-}: SingleFileProps) {
-	const viewed = review.viewed.has(shown.path);
-	const [open, setOpen] = useStateResetOn(() => true, [shown.path]);
-	useKeyShortcut("v", () => review.setViewed(shown.path, !viewed));
-
-	return (
-		<DiffView
-			file={shown}
-			header={
-				entry && (
-					<FileHeader
-						entry={entry}
-						expandAll={shown.rows.length > 0 ? shown.expandAll : null}
-						onClose={onClose}
-						onExpandAllChange={shown.setExpandAll}
-						onOpenChange={setOpen}
-						onViewedChange={(isViewed) =>
-							review.setViewed(shown.path, isViewed)
-						}
-						open={open}
-						viewed={viewed}
-					/>
-				)
-			}
-			folded={!open}
-			pending={pending}
-			showSigns={showSigns}
-			autohideScrollbar={autohideScrollbar}
-			anchor={lineLink.anchorIn(shown.path)}
-			onSelectLine={lineLink.select}
-			highlightTheme={highlightTheme}
 		/>
 	);
 }

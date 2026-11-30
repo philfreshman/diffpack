@@ -1,0 +1,36 @@
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-group);
+}
+
+.pickers {
+	display: flex;
+	flex-direction: column;
+	gap: var(--gap-group);
+}
+
+.arrow {
+	flex: none;
+	align-self: center;
+	color: var(--color-muted);
+	rotate: 90deg;
+}
+
+.compare {
+	align-self: flex-end;
+}
+
+/* --breakpoint-sm */
+@media (min-width: 53rem) {
+	.pickers {
+		flex-direction: row;
+		align-items: flex-end;
+	}
+
+	.arrow {
+		align-self: flex-end;
+		margin-bottom: calc(1.5 * var(--control-height) - var(--space-2));
+		rotate: none;
+	}
+}
