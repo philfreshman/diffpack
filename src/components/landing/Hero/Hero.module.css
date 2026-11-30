@@ -69,6 +69,7 @@
 /* --breakpoint-sm */
 @media (min-width: 53rem) {
 	.column {
-		padding: calc(var(--space-16) * 1.5) var(--space-12) var(--space-16);
+		padding: calc(var(--space-16) * 1.5 + var(--space-12)) var(--space-12)
+			calc(var(--space-16) + var(--space-12));
 	}
 }
