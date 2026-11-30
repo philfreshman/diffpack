@@ -276,7 +276,7 @@ test("a new comparison starts with no folders chosen, and opens its only folder"
 	await expect(src).toHaveAttribute("aria-expanded", "false");
 
 	// Chosen in the page: a page load forgets every folder, so only this way could one carry over.
-	const to = page.getByRole("combobox", { name: "To Version" });
+	const to = page.getByRole("combobox", { name: "To", exact: true });
 	await to.fill("4.0.0");
 	await page.getByRole("option", { name: "4.0.0", exact: true }).click();
 	await page.getByRole("button", { name: "Compare" }).click();

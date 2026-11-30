@@ -90,11 +90,10 @@
 	--color-severity-low: #2f6fd0;
 	--color-severity-unknown: var(--gray-light-900);
 
-	/* Always dark, in both themes: the bands that show the machine at work. */
+	/* Always dark, in both themes: the sheets in the how-it-works animation. */
 	--color-stage: #0e0f13;
 	--color-stage-foreground: #f1f0ea;
 	--color-stage-muted: #8c8e95;
-	--color-stage-border: #262932;
 
 	/* Raw channels too, so the tile glow can compose rgb(… / alpha). */
 	--registry-default-rgb: 140 142 149;
@@ -269,7 +268,6 @@
 	--color-severity-unknown: var(--gray-dark-900);
 
 	--color-stage: #07080a;
-	--color-stage-border: #1c1f26;
 }
 
 /* Diff surfaces follow the syntax theme (`data-syntax` on the viewer), not the

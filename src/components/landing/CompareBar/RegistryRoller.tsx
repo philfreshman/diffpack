@@ -7,6 +7,7 @@ import type { RegistryAdapter, RegistryId } from "#/lib/registries/types.ts";
 import { customPicker } from "#/lib/upload/customPicker.ts";
 import { CUSTOM_SOURCE } from "#/lib/upload/customSource.ts";
 import { useRoll } from "./useRoll.ts";
+import comboboxStyles from "#/components/ui/Combobox/Combobox.module.css";
 import styles from "./RegistryRoller.module.css";
 
 interface RollerChoice {
@@ -51,7 +52,7 @@ export function RegistryRoller({
 	return (
 		<Menu
 			label={`Registry: ${selected.label}. Switch registry`}
-			triggerClassName={styles.trigger}
+			triggerClassName={`${comboboxStyles.surface} ${styles.trigger}`}
 			trigger={
 				<>
 					<span className={styles.window} data-testid="registry-roller">

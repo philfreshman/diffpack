@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 const field = (page: Page) =>
 	page.getByRole("combobox", { name: "Package Name" });
 const from = (page: Page) =>
-	page.getByRole("combobox", { name: "From Version" });
+	page.getByRole("combobox", { name: "From", exact: true });
 
 const option = (page: Page, name: string) =>
 	page
@@ -166,7 +166,7 @@ test("picks two versions of a searched package and compares them", async ({
 
 	await from(page).click();
 	await page.getByRole("option", { name: "3.11.0", exact: true }).click();
-	await page.getByRole("combobox", { name: "To Version" }).click();
+	await page.getByRole("combobox", { name: "To", exact: true }).click();
 	await page.getByRole("option", { name: "3.12.0", exact: true }).click();
 	await page.getByRole("button", { name: "Compare" }).click();
 
