@@ -285,6 +285,10 @@
 	--color-removed-gutter-border: #fdaeb7;
 	--color-added-emphasis: #acf2bd;
 	--color-removed-emphasis: #fdb8c0;
+	--color-test-added-surface: #ddf4ff;
+	--color-test-added-gutter: #b6e3ff;
+	--color-test-added-gutter-border: #80ccff;
+	--color-test-added-emphasis: #9fd4ff;
 	--color-fold-surface: var(--gray-light-bg-200);
 	--color-fold-gutter: var(--gray-light-100);
 	--color-fold-gutter-border: var(--gray-light-200);
@@ -302,6 +306,10 @@
 	--color-removed-gutter-border: #6e363b;
 	--color-added-emphasis: #336d43;
 	--color-removed-emphasis: #713239;
+	--color-test-added-surface: #1c2b3d;
+	--color-test-added-gutter: #183453;
+	--color-test-added-gutter-border: #2a4a6e;
+	--color-test-added-emphasis: #2c5788;
 	--color-fold-surface: var(--gray-dark-100);
 	--color-fold-gutter: var(--gray-dark-200);
 	--color-fold-gutter-border: var(--gray-dark-400);
@@ -331,6 +339,14 @@
 	--color-removed: #ff6b6b;
 	--color-renamed: #9e8cfc;
 	--color-test: #58a6ff;
+}
+
+[data-test-file] > * {
+	--color-added: var(--color-test);
+	--color-added-surface: var(--color-test-added-surface);
+	--color-added-gutter: var(--color-test-added-gutter);
+	--color-added-gutter-border: var(--color-test-added-gutter-border);
+	--color-added-emphasis: var(--color-test-added-emphasis);
 }
 
 *,
