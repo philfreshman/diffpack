@@ -208,6 +208,29 @@ test("only modified, in the tree's menu, brings the unchanged files back, and re
 	);
 });
 
+test("an unchanged file, brought back by only modified, opens with every line unchanged", async ({
+	page,
+}) => {
+	await page.goto(EXPRESS);
+	await ready(page);
+	await openTreeOptions(page);
+	await option(page, "Only modified").click();
+	await page.keyboard.press("Escape");
+	const unchanged = page
+		.locator("[role='treeitem'][data-type='file'][data-status='unchanged']")
+		.first();
+	const path = (await unchanged.getAttribute("data-path")) ?? "";
+
+	await unchanged.click();
+
+	await expect(page).toHaveURL(`${EXPRESS}/${path}`);
+	const view = page.getByTestId("diff-view");
+	await expect(view).toHaveAttribute("data-path", path, ENGINE);
+	await expect(view.locator("tr[data-type='unchanged']").first()).toBeVisible();
+	await expect(view.locator("tr[data-type='added']")).toHaveCount(0);
+	await expect(view.locator("tr[data-type='removed']")).toHaveCount(0);
+});
+
 test("line counts, in the tree's menu, show how much each file changed, and are remembered", async ({
 	page,
 }) => {
