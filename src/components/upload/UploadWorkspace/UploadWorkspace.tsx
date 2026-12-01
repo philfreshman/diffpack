@@ -49,6 +49,7 @@ export function UploadWorkspace({
 					selectedPath={files.selectedPath}
 					onOpenFile={files.showFile}
 					viewedPaths={review.viewed}
+					hideTests={viewer.hideTests}
 				/>
 			}
 		>

@@ -8,7 +8,7 @@ import type { ViewerSettings } from "#/components/workspace/useViewerSettings.ts
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { DiffSessionState } from "#/lib/session/diffSession.ts";
 import {
-	changedFiles,
+	filesToReview,
 	summarizeTree,
 	type TreeSummary,
 } from "#/lib/session/tree.ts";
@@ -21,7 +21,9 @@ export function useUploadWorkspace(
 	viewer: ViewerSettings,
 ) {
 	const highlight = useHighlightTheme();
-	const changed = changedFiles(session.tree);
+	const changed = filesToReview(session.tree, {
+		hideTests: viewer.hideTests.value,
+	});
 	const openPath = session.file?.path ?? "";
 	const shown = useFileModel(session.key, session.file, viewer.split.value);
 	const summary = shownSummary(session);

@@ -1,3 +1,4 @@
+import { isTestFile } from "#/lib/tree/testFiles.ts";
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
 
 export function flattenFiles(tree: DiffFileEntry | null): DiffFileEntry[] {
@@ -19,6 +20,20 @@ export function findFile(
 
 export function changedFiles(tree: DiffFileEntry | null): DiffFileEntry[] {
 	return flattenFiles(tree).filter((entry) => entry.status !== "unchanged");
+}
+
+export interface ReviewOptions {
+	hideTests: boolean;
+}
+
+export function filesToReview(
+	tree: DiffFileEntry | null,
+	{ hideTests }: ReviewOptions,
+): DiffFileEntry[] {
+	const changed = changedFiles(tree);
+	if (!hideTests) return changed;
+
+	return changed.filter((entry) => !isTestFile(entry.path));
 }
 
 export function countChangedFiles(tree: DiffFileEntry | null): number {

@@ -26,6 +26,8 @@ export interface TreeMenuProps {
 	onLineCountsChange: (lineCounts: boolean) => void;
 	hideViewed: boolean;
 	onHideViewedChange: (hideViewed: boolean) => void;
+	hideTests: boolean;
+	onHideTestsChange: (hideTests: boolean) => void;
 	position: TreePosition;
 	onPositionChange: (position: TreePosition) => void;
 }
@@ -36,6 +38,8 @@ export function TreeMenu({
 	onLineCountsChange,
 	hideViewed,
 	onHideViewedChange,
+	hideTests,
+	onHideTestsChange,
 	position,
 	onPositionChange,
 }: TreeMenuProps) {
@@ -61,6 +65,11 @@ export function TreeMenu({
 				label="Hide viewed"
 				on={hideViewed}
 				onChange={onHideViewedChange}
+			/>
+			<ToggleOption
+				label="Hide tests"
+				on={hideTests}
+				onChange={onHideTestsChange}
 			/>
 
 			<FoldOutOption

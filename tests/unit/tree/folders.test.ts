@@ -130,6 +130,7 @@ function pathsShown(tree: DiffFileEntry, folders: FolderState): string[] {
 	return visibleRows(tree, {
 		filter: "",
 		onlyModified: false,
+		hideTests: false,
 		hiddenPaths: new Set(),
 		expandedKeys: folders.expandedKeys,
 		collapsedKeys: folders.collapsedKeys,
