@@ -56,6 +56,16 @@
         "@philfreshman/diffpack-engine"
       ],
       "minimumReleaseAge": "0 days"
+    },
+    {
+      "description": "semantic-release 26 needs Node 26.13, but cycjimmy/semantic-release-action runs on its own node24 runtime, so release.yml stays on 25 until the action moves to a newer Node",
+      "matchFileNames": [
+        ".github/workflows/release.yml"
+      ],
+      "matchPackageNames": [
+        "semantic-release"
+      ],
+      "allowedVersions": "<26"
     }
   ],
   "vulnerabilityAlerts": {
