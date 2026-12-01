@@ -9,6 +9,8 @@ const WHEEL_STEP_PX = 400;
 const WHEEL_PAUSE_MS = 100;
 const MAX_WHEEL_STEPS = 400;
 const THUMB_TOLERANCE_PX = 1;
+const HEIGHT_DRIFT_TOLERANCE = 0.005;
+const NARROW_VIEWPORT = { width: 900, height: 720 };
 
 const ENGINE = { timeout: 90_000 };
 
@@ -477,6 +479,27 @@ test("an open card's header draws a rule above its rows, a folded one none", asy
 test("the stream's scrollbar only moves forward while the reader scrolls down", async ({
 	page,
 }) => {
+	await showRustixStream(page);
+
+	const samples = await scrollToTheEnd(page);
+
+	expect(backwardMoves(samples.map((it) => it.thumbTop))).toEqual([]);
+});
+
+test("the stream keeps its height while the reader scrolls past wrapped lines", async ({
+	page,
+}) => {
+	await page.setViewportSize(NARROW_VIEWPORT);
+	await showRustixStream(page);
+
+	const heights = (await scrollToTheEnd(page)).map((it) => it.height);
+	const first = heights[0] ?? 0;
+	const drift = Math.max(...heights.map((height) => Math.abs(height - first)));
+
+	expect(drift / first).toBeLessThanOrEqual(HEIGHT_DRIFT_TOLERANCE);
+});
+
+async function showRustixStream(page: Page) {
 	await page.goto(RUSTIX);
 	await ready(page);
 	await page.getByTestId("layout-all").click();
@@ -489,11 +512,12 @@ test("the stream's scrollbar only moves forward while the reader scrolls down", 
 		0,
 		ENGINE,
 	);
+}
 
-	const thumbTops = await scrollToTheEnd(page);
-
-	expect(backwardMoves(thumbTops)).toEqual([]);
-});
+interface StreamSample {
+	thumbTop: number;
+	height: number;
+}
 
 function backwardMoves(thumbTops: readonly number[]): string[] {
 	return thumbTops.flatMap((top, step) => {
@@ -502,18 +526,21 @@ function backwardMoves(thumbTops: readonly number[]): string[] {
 	});
 }
 
-async function scrollToTheEnd(page: Page): Promise<number[]> {
+async function scrollToTheEnd(page: Page): Promise<StreamSample[]> {
 	const thumb = page.getByTestId("diff-scrollbar-thumb");
-	const thumbTops: number[] = [];
+	const samples: StreamSample[] = [];
 	await stream(page).hover();
 
 	for (let step = 0; step < MAX_WHEEL_STEPS; step++) {
 		await page.mouse.wheel(0, WHEEL_STEP_PX);
 		await page.waitForTimeout(WHEEL_PAUSE_MS);
-		thumbTops.push(
-			await thumb.evaluate((element) => element.getBoundingClientRect().top),
-		);
-		if (await isAtTheEnd(page)) return thumbTops;
+		samples.push({
+			thumbTop: await thumb.evaluate(
+				(element) => element.getBoundingClientRect().top,
+			),
+			height: await stream(page).evaluate((element) => element.scrollHeight),
+		});
+		if (await isAtTheEnd(page)) return samples;
 	}
 
 	throw new Error(`the stream did not end within ${MAX_WHEEL_STEPS} steps`);
