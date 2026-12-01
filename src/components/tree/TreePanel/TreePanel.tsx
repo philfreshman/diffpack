@@ -1,5 +1,8 @@
 import { useRef } from "react";
-import { useSetting } from "#/components/storage/useSetting.ts";
+import {
+	type SettingControls,
+	useSetting,
+} from "#/components/storage/useSetting.ts";
 import { FileTree } from "#/components/tree/FileTree/FileTree.tsx";
 import { TreeFilter } from "#/components/tree/TreeFilter/TreeFilter.tsx";
 import { TreeMenu } from "#/components/tree/TreeMenu/TreeMenu.tsx";
@@ -17,6 +20,7 @@ export interface TreePanelProps {
 	comparison: string;
 	selectedPath: string;
 	viewedPaths?: ReadonlySet<string>;
+	hideTests: SettingControls<boolean>;
 	onOpenFile: (path: string) => void;
 }
 export function TreePanel({
@@ -24,6 +28,7 @@ export function TreePanel({
 	comparison,
 	selectedPath,
 	viewedPaths,
+	hideTests,
 	onOpenFile,
 }: TreePanelProps) {
 	const {
@@ -35,7 +40,7 @@ export function TreePanel({
 		hideViewed,
 		setHideViewed,
 		toggleFolder,
-	} = useTreeRows(tree, comparison, viewedPaths);
+	} = useTreeRows(tree, comparison, viewedPaths, hideTests.value);
 	const { value: lineCounts, set: setLineCounts } =
 		useSetting(TREE_LINE_COUNTS);
 
@@ -56,6 +61,8 @@ export function TreePanel({
 						onLineCountsChange={setLineCounts}
 						hideViewed={hideViewed}
 						onHideViewedChange={setHideViewed}
+						hideTests={hideTests.value}
+						onHideTestsChange={hideTests.set}
 						position={position}
 						onPositionChange={sidebar.place}
 					/>

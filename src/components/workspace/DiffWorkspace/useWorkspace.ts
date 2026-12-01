@@ -13,7 +13,7 @@ import {
 } from "#/lib/session/buildProgress.ts";
 import type { DiffSessionState } from "#/lib/session/diffSession.ts";
 import {
-	changedFiles,
+	filesToReview,
 	summarizeTree,
 	type TreeSummary,
 } from "#/lib/session/tree.ts";
@@ -46,7 +46,9 @@ export function useWorkspace(slug: DiffSlug) {
 		viewer.whitespace.known ? viewer.whitespace.value : null,
 	);
 	// The arrows skip unchanged files, which the tree hides by default.
-	const changed = changedFiles(session.tree);
+	const changed = filesToReview(session.tree, {
+		hideTests: viewer.hideTests.value,
+	});
 
 	// The header's list, shared through the query cache: no second request.
 	const versions = useVersions(adapter, slug.package);

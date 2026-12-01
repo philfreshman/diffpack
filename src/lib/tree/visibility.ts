@@ -1,4 +1,5 @@
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
+import { isTestFile } from "./testFiles.ts";
 
 export interface TreeRow {
 	entry: DiffFileEntry;
@@ -14,6 +15,7 @@ export function rowKey(entry: DiffFileEntry): string {
 export interface TreeView {
 	filter: string;
 	onlyModified: boolean;
+	hideTests: boolean;
 	hiddenPaths: ReadonlySet<string>;
 	expandedKeys: ReadonlySet<string>;
 	/** Outranks auto-expansion. */
@@ -52,10 +54,18 @@ function isVisible(entry: DiffFileEntry, view: TreeView): boolean {
 }
 
 function isHidden(entry: DiffFileEntry, view: TreeView): boolean {
-	if (view.hiddenPaths.size === 0) return false;
-	if (entry.type === "file") return view.hiddenPaths.has(entry.path);
+	if (!hidesAnything(view)) return false;
+	if (entry.type === "file") return isHiddenFile(entry.path, view);
 
 	return !hasVisibleDescendant(entry, view);
+}
+
+function hidesAnything(view: TreeView): boolean {
+	return view.hideTests || view.hiddenPaths.size > 0;
+}
+
+function isHiddenFile(path: string, view: TreeView): boolean {
+	return view.hiddenPaths.has(path) || (view.hideTests && isTestFile(path));
 }
 
 // A sole top-level folder opens by itself; only shutting it by hand overrides that.
