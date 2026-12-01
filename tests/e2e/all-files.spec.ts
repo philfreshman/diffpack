@@ -3,6 +3,12 @@ import { FILE_LAYOUT, VIEWED_FILES } from "#/lib/storage/settings.ts";
 
 const EXPRESS = "/npm/express/4.18.2/5.1.0";
 const CHANGED_FILES = 14;
+const RUSTIX = "/crates/rustix/1.1.5/1.1.6";
+
+const WHEEL_STEP_PX = 400;
+const WHEEL_PAUSE_MS = 100;
+const MAX_WHEEL_STEPS = 400;
+const THUMB_TOLERANCE_PX = 1;
 
 const ENGINE = { timeout: 90_000 };
 
@@ -467,3 +473,55 @@ test("an open card's header draws a rule above its rows, a folded one none", asy
 
 	await expect(header).toHaveCSS("border-bottom-width", "0px");
 });
+
+test("the stream's scrollbar only moves forward while the reader scrolls down", async ({
+	page,
+}) => {
+	await page.goto(RUSTIX);
+	await ready(page);
+	await page.getByTestId("layout-all").click();
+	await expect(cards(page).first()).toHaveAttribute(
+		"data-state",
+		"ready",
+		ENGINE,
+	);
+	await expect(stream(page).locator("[data-state='loading']")).toHaveCount(
+		0,
+		ENGINE,
+	);
+
+	const thumbTops = await scrollToTheEnd(page);
+
+	expect(backwardMoves(thumbTops)).toEqual([]);
+});
+
+function backwardMoves(thumbTops: readonly number[]): string[] {
+	return thumbTops.flatMap((top, step) => {
+		const before = thumbTops[step - 1] ?? top;
+		return top < before - THUMB_TOLERANCE_PX ? [`${before} → ${top}`] : [];
+	});
+}
+
+async function scrollToTheEnd(page: Page): Promise<number[]> {
+	const thumb = page.getByTestId("diff-scrollbar-thumb");
+	const thumbTops: number[] = [];
+	await stream(page).hover();
+
+	for (let step = 0; step < MAX_WHEEL_STEPS; step++) {
+		await page.mouse.wheel(0, WHEEL_STEP_PX);
+		await page.waitForTimeout(WHEEL_PAUSE_MS);
+		thumbTops.push(
+			await thumb.evaluate((element) => element.getBoundingClientRect().top),
+		);
+		if (await isAtTheEnd(page)) return thumbTops;
+	}
+
+	throw new Error(`the stream did not end within ${MAX_WHEEL_STEPS} steps`);
+}
+
+function isAtTheEnd(page: Page): Promise<boolean> {
+	return stream(page).evaluate(
+		(element) =>
+			element.scrollTop + element.clientHeight >= element.scrollHeight - 1,
+	);
+}
