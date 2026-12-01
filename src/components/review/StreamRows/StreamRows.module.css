@@ -2,3 +2,8 @@
 	position: relative;
 	cursor: text;
 }
+
+.probe {
+	visibility: hidden;
+	pointer-events: none;
+}
