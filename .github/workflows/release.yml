@@ -36,7 +36,7 @@ jobs:
       # Configuration: `.releaserc.json`.
       - uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
         with:
-          semantic_version: 26
+          semantic_version: 25
           # Preset 10 needs conventional-changelog-writer 9, and
           # semantic-release 25 still ships writer 8.
           extra_plugins: conventional-changelog-conventionalcommits@9
