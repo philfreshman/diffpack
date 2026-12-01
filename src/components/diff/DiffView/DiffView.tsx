@@ -15,6 +15,7 @@ import type { TextRange } from "#/lib/diff/inlineChange.ts";
 import { isAnchoredRow, type LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { SplitSide } from "#/lib/diff/pairSplitRows.ts";
 import { emphasisStyle } from "#/lib/diff/themeEmphasis.ts";
+import { isTestFile } from "#/lib/tree/testFiles.ts";
 import { useAnchorSeek } from "./useAnchorSeek.ts";
 import { useOneSidedSelection } from "./useOneSidedSelection.ts";
 import {
@@ -104,6 +105,7 @@ function viewerData(
 		"data-language": file.language ?? "",
 		"data-layout": file.split ? "split" : "unified",
 		"data-signs": presentWhen(showSigns),
+		"data-test-file": presentWhen(isTestFile(file.path)),
 		// Washes and gutters follow the syntax theme's ground, not the page theme (#139).
 		"data-syntax": highlightAppearance(highlightTheme) ?? undefined,
 	};
