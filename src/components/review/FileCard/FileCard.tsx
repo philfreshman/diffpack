@@ -10,7 +10,8 @@ import { Button } from "#/components/ui/Button/Button.tsx";
 import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import { estimatedRows } from "#/lib/review/fileStream.ts";
-import type { DiffFileEntry, FileDiff } from "#/lib/worker/protocol.ts";
+import type { ReadAhead } from "#/lib/review/readAhead.ts";
+import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
 import { type CardModel, useCardModel } from "./useCardModel.ts";
 import { type FileLoad, useFileLoad } from "./useFileLoad.ts";
 import { useNearViewport } from "./useNearViewport.ts";
@@ -22,7 +23,7 @@ export interface FileCardProps {
 	entry: DiffFileEntry;
 	layout: StreamLayoutRefs;
 	display: RowDisplay & { split: boolean };
-	readFile: (entry: DiffFileEntry) => Promise<FileDiff>;
+	readAhead: ReadAhead;
 	viewed: boolean;
 	onViewedChange: (viewed: boolean) => void;
 	onCollapse: () => void;
@@ -35,7 +36,7 @@ export function FileCard({
 	entry,
 	layout,
 	display,
-	readFile,
+	readAhead,
 	viewed,
 	onViewedChange,
 	onCollapse,
@@ -46,7 +47,10 @@ export function FileCard({
 	const articleRef = useRef<HTMLElement>(null);
 	const [open, setOpen] = useStateResetOn(() => !viewed, [viewed]);
 	const near = useNearViewport(articleRef, layout.scrollerRef);
-	const { load, retry } = useFileLoad(entry, readFile, near && open);
+	const { load, retry } = useFileLoad(entry, readAhead, {
+		wanted: open,
+		urgent: near,
+	});
 	const card = useCardModel(entry.path, load, display.split);
 
 	function changeOpen(next: boolean) {
