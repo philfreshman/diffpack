@@ -79,6 +79,7 @@
 	--color-added: #10a564;
 	--color-removed: #e5484d;
 	--color-renamed: #6e56cf;
+	--color-test: #0969da;
 	--color-selected-surface: color-mix(
 		in srgb,
 		var(--color-brand) 26%,
@@ -256,6 +257,7 @@
 	--color-added: #34d399;
 	--color-removed: #ff6b6b;
 	--color-renamed: #9e8cfc;
+	--color-test: #58a6ff;
 	--color-selected-surface: color-mix(
 		in srgb,
 		var(--color-brand) 14%,
@@ -317,6 +319,7 @@
 	--color-added: #10a564;
 	--color-removed: #e5484d;
 	--color-renamed: #6e56cf;
+	--color-test: #0969da;
 }
 
 [data-syntax="dark"] {
@@ -327,6 +330,7 @@
 	--color-added: #34d399;
 	--color-removed: #ff6b6b;
 	--color-renamed: #9e8cfc;
+	--color-test: #58a6ff;
 }
 
 *,
