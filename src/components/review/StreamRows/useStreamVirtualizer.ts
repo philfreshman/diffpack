@@ -5,7 +5,10 @@ import {
 	type Virtualizer,
 } from "@tanstack/react-virtual";
 import { type RefObject, useLayoutEffect, useState } from "react";
+import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
 import { offsetWithin } from "#/components/review/streamGeometry.ts";
+import type { FileModel } from "#/lib/diff/fileModel.ts";
+import { rowLines } from "#/lib/diff/wrappedLines.ts";
 
 const DIFF_LINE_HEIGHT_PX = 23;
 
@@ -17,20 +20,25 @@ export interface StreamLayoutRefs {
 }
 
 export function useStreamVirtualizer(
-	count: number,
+	rows: FileModel["rows"],
+	columns: number,
 	bodyRef: RefObject<HTMLDivElement | null>,
 	{ scrollerRef, contentRef }: StreamLayoutRefs,
 ) {
 	"use no memo";
 
 	const scrollMargin = useScrollMargin(bodyRef, scrollerRef, contentRef);
+	const [lines] = useStateResetOn(
+		() => rowLines(rows, columns),
+		[rows, columns],
+	);
 
 	// fallow-ignore-next-line added-suppression -- the same React Compiler exception useRowVirtualizer.ts carries for TanStack Virtual
 	// oxlint-disable-next-line react/incompatible-library -- skipped by "use no memo": the virtualizer changes without a new identity
 	const virtualizer = useVirtualizer({
-		count,
+		count: rows.length,
 		getScrollElement: () => scrollerRef.current,
-		estimateSize: () => DIFF_LINE_HEIGHT_PX,
+		estimateSize: (index) => DIFF_LINE_HEIGHT_PX * lines.at(index),
 		overscan: 16,
 		scrollMargin,
 		initialOffset: () => scrollerRef.current?.scrollTop ?? 0,
@@ -38,6 +46,7 @@ export function useStreamVirtualizer(
 		useFlushSync: false,
 	});
 	virtualizer.shouldAdjustScrollPositionOnItemSizeChange = holdsViewportTop;
+	useLayoutEffect(() => virtualizer.measure(), [virtualizer, lines]);
 
 	return { virtualizer, scrollMargin };
 }
