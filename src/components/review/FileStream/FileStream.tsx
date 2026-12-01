@@ -5,8 +5,10 @@ import {
 	type FileCardProps,
 } from "#/components/review/FileCard/FileCard.tsx";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
+import type { ReadAhead } from "#/lib/review/readAhead.ts";
 import type { DiffFileEntry, FileDiff } from "#/lib/worker/protocol.ts";
 import { useFileStream } from "./useFileStream.ts";
+import { useReadAhead } from "./useReadAhead.ts";
 import styles from "./FileStream.module.css";
 
 export interface FileStreamHandle {
@@ -55,6 +57,7 @@ export function FileStream({
 			onViewedChange,
 			onCurrentFileChange,
 		);
+	const readAhead = useReadAhead(readFile);
 
 	useImperativeHandle(streamRef, () => ({
 		scrollToFile: navigation.scrollToFile,
@@ -80,7 +83,7 @@ export function FileStream({
 						onSelectFile={onSelectFile}
 						onSelectLine={onSelectLine}
 						onViewedChange={changeViewed}
-						readFile={readFile}
+						readAhead={readAhead}
 						viewed={viewed}
 					/>
 					<StreamEnd fileCount={files.length} />
@@ -96,7 +99,6 @@ export function FileStream({
 interface StreamCardsProps extends Pick<
 	FileStreamProps,
 	| "files"
-	| "readFile"
 	| "viewed"
 	| "onViewedChange"
 	| "onOpenFile"
@@ -104,6 +106,7 @@ interface StreamCardsProps extends Pick<
 	| "onSelectLine"
 > {
 	cardsRef: RefObject<HTMLDivElement | null>;
+	readAhead: ReadAhead;
 	layout: FileCardProps["layout"];
 	display: FileCardProps["display"];
 	onCollapse: (path: string) => void;
@@ -114,7 +117,7 @@ function StreamCards({
 	files,
 	layout,
 	display,
-	readFile,
+	readAhead,
 	viewed,
 	onViewedChange,
 	onCollapse,
@@ -135,7 +138,7 @@ function StreamCards({
 					onSelect={() => onSelectFile(entry.path)}
 					onSelectLine={(anchor) => onSelectLine(entry.path, anchor)}
 					onViewedChange={(isViewed) => onViewedChange(entry.path, isViewed)}
-					readFile={readFile}
+					readAhead={readAhead}
 					viewed={viewed.has(entry.path)}
 				/>
 			))}
