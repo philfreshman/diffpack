@@ -5,7 +5,6 @@ import {
 	type FileCardProps,
 } from "#/components/review/FileCard/FileCard.tsx";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
-import type { ReadAhead } from "#/lib/review/readAhead.ts";
 import type { DiffFileEntry, FileDiff } from "#/lib/worker/protocol.ts";
 import { useFileStream } from "./useFileStream.ts";
 import { useReadAhead } from "./useReadAhead.ts";
@@ -16,7 +15,11 @@ export interface FileStreamHandle {
 	stepFile: (direction: 1 | -1) => void;
 }
 
-export interface FileStreamProps {
+export interface FileStreamProps extends StreamProps {
+	comparison: string | null;
+}
+
+interface StreamProps {
 	streamRef: RefObject<FileStreamHandle | null>;
 	files: readonly DiffFileEntry[];
 	readFile: (entry: DiffFileEntry) => Promise<FileDiff>;
@@ -33,7 +36,11 @@ export interface FileStreamProps {
 	highlightTheme: string | null;
 }
 
-export function FileStream({
+export function FileStream({ comparison, ...stream }: FileStreamProps) {
+	return <ComparisonStream key={comparison} {...stream} />;
+}
+
+function ComparisonStream({
 	streamRef,
 	files,
 	readFile,
@@ -48,7 +55,7 @@ export function FileStream({
 	showSigns,
 	autohideScrollbar,
 	highlightTheme,
-}: FileStreamProps) {
+}: StreamProps) {
 	const { scrollerRef, contentRef, cardsRef, navigation, changeViewed } =
 		useFileStream(
 			files,
@@ -57,7 +64,7 @@ export function FileStream({
 			onViewedChange,
 			onCurrentFileChange,
 		);
-	const readAhead = useReadAhead(readFile);
+	const reading = useReadAhead(readFile, files.length, navigation.currentIndex);
 
 	useImperativeHandle(streamRef, () => ({
 		scrollToFile: navigation.scrollToFile,
@@ -83,7 +90,7 @@ export function FileStream({
 						onSelectFile={onSelectFile}
 						onSelectLine={onSelectLine}
 						onViewedChange={changeViewed}
-						readAhead={readAhead}
+						reading={reading}
 						viewed={viewed}
 					/>
 					<StreamEnd fileCount={files.length} />
@@ -106,7 +113,7 @@ interface StreamCardsProps extends Pick<
 	| "onSelectLine"
 > {
 	cardsRef: RefObject<HTMLDivElement | null>;
-	readAhead: ReadAhead;
+	reading: FileCardProps["reading"];
 	layout: FileCardProps["layout"];
 	display: FileCardProps["display"];
 	onCollapse: (path: string) => void;
@@ -117,7 +124,7 @@ function StreamCards({
 	files,
 	layout,
 	display,
-	readAhead,
+	reading,
 	viewed,
 	onViewedChange,
 	onCollapse,
@@ -127,10 +134,11 @@ function StreamCards({
 }: StreamCardsProps) {
 	return (
 		<div className={styles.cards} ref={cardsRef}>
-			{files.map((entry) => (
+			{files.map((entry, index) => (
 				<FileCard
 					display={display}
 					entry={entry}
+					index={index}
 					key={entry.path}
 					layout={layout}
 					onCollapse={() => onCollapse(entry.path)}
@@ -138,7 +146,7 @@ function StreamCards({
 					onSelect={() => onSelectFile(entry.path)}
 					onSelectLine={(anchor) => onSelectLine(entry.path, anchor)}
 					onViewedChange={(isViewed) => onViewedChange(entry.path, isViewed)}
-					readAhead={readAhead}
+					reading={reading}
 					viewed={viewed.has(entry.path)}
 				/>
 			))}

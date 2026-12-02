@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { type ParsedFile, parseFile } from "#/lib/diff/fileModel.ts";
 import { failureOf } from "#/lib/failure/failure.ts";
-import type { ReadAhead } from "#/lib/review/readAhead.ts";
+import type { FileRead, ReadAhead } from "#/lib/review/readAhead.ts";
+import type { ReadWindow } from "#/lib/review/readWindow.ts";
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
+import { useReadsAhead } from "./useReadsAhead.ts";
 
 type LoadOutcome =
 	| { state: "ready"; file: ParsedFile }
@@ -13,47 +15,53 @@ export type FileLoad = { state: "idle" } | { state: "loading" } | LoadOutcome;
 const IDLE: FileLoad = { state: "idle" };
 const LOADING: FileLoad = { state: "loading" };
 
-interface LoadDemand {
-	wanted: boolean;
-	urgent: boolean;
+export interface StreamReading {
+	readAhead: ReadAhead;
+	readWindow: ReadWindow;
+}
+
+interface CardFile {
+	entry: DiffFileEntry;
+	index: number;
+}
+
+interface CardView {
+	open: boolean;
+	near: boolean;
 }
 
 export function useFileLoad(
-	entry: DiffFileEntry,
-	readAhead: ReadAhead,
-	{ wanted, urgent }: LoadDemand,
+	{ entry, index }: CardFile,
+	{ readAhead, readWindow }: StreamReading,
+	{ open, near }: CardView,
 ): { load: FileLoad; retry: () => void } {
-	const [outcome, setOutcome] = useState<LoadOutcome | null>(null);
-	const settled = outcome !== null;
+	const [load, setLoad] = useState(IDLE);
+	const readsAhead = useReadsAhead(readWindow, index);
+	const wanted = open && (near || readsAhead);
+	const settled = load.state === "ready" || load.state === "error";
+	const waiting = wanted && load.state === "idle";
 
 	useEffect(() => {
 		if (!wanted || settled) return;
-		let current = true;
 
-		readAhead.read(entry).then(
-			(diff) => {
-				if (current) {
-					setOutcome({ state: "ready", file: parseFile(entry.path, diff) });
-				}
-			},
-			(error: unknown) => {
-				if (current) {
-					setOutcome({ state: "error", message: failureOf(error).message });
-				}
-			},
-		);
-
-		return () => {
-			current = false;
-		};
-	}, [entry, readAhead, wanted, settled]);
-
-	useEffect(() => {
-		if (urgent) readAhead.hurry(entry);
-	}, [entry, readAhead, urgent]);
+		return readAhead.request({
+			entry,
+			urgent: near,
+			onStart: () => setLoad(LOADING),
+			onRead: (read) => setLoad(outcomeOf(entry, read)),
+		});
+	}, [entry, readAhead, wanted, near, settled]);
 
 	return {
-		load: outcome ?? (wanted ? LOADING : IDLE),
-		retry: () => setOutcome(null),
+		load: waiting ? LOADING : load,
+		retry: () => setLoad(IDLE),
 	};
+}
+
+function outcomeOf(entry: DiffFileEntry, read: FileRead): LoadOutcome {
+	if (read.status === "rejected") {
+		return { state: "error", message: failureOf(read.reason).message };
+	}
+
+	return { state: "ready", file: parseFile(entry.path, read.value) };
 }

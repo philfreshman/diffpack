@@ -1,78 +1,65 @@
 import type { DiffFileEntry, FileDiff } from "#/lib/worker/protocol.ts";
 
-export interface ReadAhead {
-	read: (entry: DiffFileEntry) => Promise<FileDiff>;
-	hurry: (entry: DiffFileEntry) => void;
-	clear: () => void;
+export type FileRead = PromiseSettledResult<FileDiff>;
+
+interface ReadRequest {
+	entry: DiffFileEntry;
+	urgent: boolean;
+	onStart: () => void;
+	onRead: (read: FileRead) => void;
 }
 
-interface Job {
-	entry: DiffFileEntry;
-	diff: Promise<FileDiff>;
-	resolve: (diff: FileDiff) => void;
-	reject: (reason: unknown) => void;
+type Withdraw = () => void;
+
+export interface ReadAhead {
+	request: (asked: ReadRequest) => Withdraw;
 }
 
 export function createReadAhead(
 	readFile: (entry: DiffFileEntry) => Promise<FileDiff>,
 ): ReadAhead {
-	const jobs = new Map<string, Job>();
-	let waiting: Job[] = [];
-	let reading = false;
+	const requests = new Map<string, ReadRequest>();
+	let readingPath: string | null = null;
 
-	async function run(job: Job): Promise<void> {
-		reading = true;
-		try {
-			job.resolve(await readFile(job.entry));
-		} catch (error) {
-			job.reject(error);
-		} finally {
-			jobs.delete(job.entry.path);
-			reading = false;
-			readNext();
-		}
+	async function start({ entry, onStart }: ReadRequest): Promise<void> {
+		readingPath = entry.path;
+		onStart();
+		const [read] = await Promise.allSettled([readFile(entry)]);
+		finish(entry.path, read);
 	}
 
-	function readNext(): void {
-		if (reading) return;
-		const next = waiting.shift();
-		if (next) void run(next);
+	function finish(path: string, read: FileRead): void {
+		const request = requests.get(path);
+		requests.delete(path);
+		readingPath = null;
+		startNext();
+		request?.onRead(read);
 	}
 
-	function read(entry: DiffFileEntry): Promise<FileDiff> {
-		const known = jobs.get(entry.path);
-		if (known) return known.diff;
-
-		const job = jobFor(entry);
-		jobs.set(entry.path, job);
-		waiting.push(job);
-		readNext();
-
-		return job.diff;
+	function startNext(): void {
+		if (readingPath !== null) return;
+		const next = nextOf([...requests.values()]);
+		if (next) void start(next);
 	}
 
-	function hurry(entry: DiffFileEntry): void {
-		const job = waiting.find((it) => it.entry.path === entry.path);
-		if (!job) return;
+	function request(asked: ReadRequest): Withdraw {
+		const { path } = asked.entry;
+		requests.delete(path);
+		requests.set(path, asked);
+		startNext();
 
-		waiting = [job, ...waiting.filter((it) => it !== job)];
+		return () => withdraw(asked);
 	}
 
-	function clear(): void {
-		for (const job of waiting) jobs.delete(job.entry.path);
-		waiting = [];
+	function withdraw(asked: ReadRequest): void {
+		const { path } = asked.entry;
+		const waiting = path !== readingPath && requests.get(path) === asked;
+		if (waiting) requests.delete(path);
 	}
 
-	return { read, hurry, clear };
+	return { request };
 }
 
-function jobFor(entry: DiffFileEntry): Job {
-	let resolve: Job["resolve"] = () => undefined;
-	let reject: Job["reject"] = () => undefined;
-	const diff = new Promise<FileDiff>((onRead, onFail) => {
-		resolve = onRead;
-		reject = onFail;
-	});
-
-	return { entry, diff, resolve, reject };
+function nextOf(waiting: readonly ReadRequest[]): ReadRequest | undefined {
+	return waiting.find((request) => request.urgent) ?? waiting[0];
 }

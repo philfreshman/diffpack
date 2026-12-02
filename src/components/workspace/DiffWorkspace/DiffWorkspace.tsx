@@ -102,6 +102,7 @@ function ComparisonSection({ workspace }: { workspace: Workspace }) {
 }
 
 function streamOf({
+	session,
 	files,
 	changed,
 	review,
@@ -109,6 +110,7 @@ function streamOf({
 	viewer,
 }: Workspace): StreamProps {
 	return {
+		comparison: session.key,
 		streamRef: files.streamRef,
 		files: changed,
 		readFile: diffSession.readFile,
