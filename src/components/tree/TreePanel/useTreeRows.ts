@@ -11,6 +11,7 @@ export function useTreeRows(
 	tree: DiffFileEntry | null,
 	comparison: string,
 	viewedPaths: ReadonlySet<string> | undefined,
+	hideTests: boolean,
 ) {
 	const [filter, setFilter] = useState("");
 	const { value: onlyModified, set: setOnlyModified } =
@@ -29,11 +30,20 @@ export function useTreeRows(
 			visibleRows(tree, {
 				filter,
 				onlyModified,
+				hideTests,
 				hiddenPaths,
 				expandedKeys,
 				collapsedKeys,
 			}),
-		[tree, filter, onlyModified, hiddenPaths, expandedKeys, collapsedKeys],
+		[
+			tree,
+			filter,
+			onlyModified,
+			hideTests,
+			hiddenPaths,
+			expandedKeys,
+			collapsedKeys,
+		],
 	);
 
 	function narrow(change: () => void) {

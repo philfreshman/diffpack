@@ -5,6 +5,7 @@ import {
 	type ChangeSide,
 	DEFAULT_EMPHASIS,
 	ROW_SURFACES,
+	TEST_TINTS,
 	toHex,
 } from "#/lib/diff/emphasis.ts";
 import {
@@ -17,7 +18,7 @@ import { THEME_EMPHASIS } from "#/lib/diff/themeEmphasis.gen.ts";
 import { emphasisStyle, themeEmphasis } from "#/lib/diff/themeEmphasis.ts";
 import { contrast } from "./contrast.ts";
 
-const SIDES: readonly ChangeSide[] = ["added", "removed"];
+const SIDES: readonly ChangeSide[] = ["added", "removed", "test-added"];
 
 function rgb(hex: string): Rgb {
 	const value = Number.parseInt(hex.slice(1), 16);
@@ -94,13 +95,26 @@ describe("the colours the maths starts from", () => {
 			}
 		},
 	);
+
+	test.each(["light", "dark"] as const)(
+		"take the test tint from globals.css on %s rows",
+		async (appearance) => {
+			const css = await readFile("src/styles/globals.css", "utf8");
+			const frame = `[data-syntax="${appearance}"] {\n\t--color-background`;
+
+			expect(toHex(TEST_TINTS[appearance])).toBe(
+				cssToken(css, frame, "color-test"),
+			);
+		},
+	);
 });
 
 describe("emphasisStyle", () => {
-	test("sets the two emphasis colours for a theme", () => {
+	test("sets the emphasis colours for a theme", () => {
 		expect(emphasisStyle("monokai")).toEqual({
 			"--color-added-emphasis": "#4a682b",
 			"--color-removed-emphasis": "#713239",
+			"--color-test-added-emphasis": "#315681",
 		});
 	});
 

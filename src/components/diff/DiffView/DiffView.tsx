@@ -104,6 +104,7 @@ function viewerData(
 		"data-language": file.language ?? "",
 		"data-layout": file.split ? "split" : "unified",
 		"data-signs": presentWhen(showSigns),
+		"data-test-file": presentWhen(file.isTest),
 		// Washes and gutters follow the syntax theme's ground, not the page theme (#139).
 		"data-syntax": highlightAppearance(highlightTheme) ?? undefined,
 	};

@@ -35,6 +35,7 @@ const NESTED: DiffFileEntry = {
 const SHOW_ALL = {
 	filter: "",
 	onlyModified: false,
+	hideTests: false,
 	hiddenPaths: new Set<string>(),
 	expandedKeys: new Set<string>(),
 	collapsedKeys: new Set<string>(),
@@ -109,6 +110,65 @@ describe("visibleRows, hiding and only-modified", () => {
 		const rows = pathsShown(NESTED, { onlyModified: true });
 
 		expect(rows).toEqual(["lib", "lib/index.js", "package.json"]);
+	});
+});
+
+const WITH_TESTS = directory("", "modified", [
+	directory("src", "modified", [
+		file("src/lib.rs", "modified"),
+		file("src/parser_test.go", "modified"),
+	]),
+	directory("tests", "modified", [file("tests/parse.rs", "added")]),
+	file("Cargo.toml", "modified"),
+]);
+
+describe("visibleRows, hiding tests", () => {
+	test("leaves out test files, and a folder with only tests in it", () => {
+		const rows = pathsShown(WITH_TESTS, {
+			hideTests: true,
+			expandedKeys: new Set(["src", "tests"]),
+		});
+
+		expect(rows).toEqual(["src", "src/lib.rs", "Cargo.toml"]);
+	});
+
+	test("shows them when not asked to hide them", () => {
+		const rows = pathsShown(WITH_TESTS, {
+			expandedKeys: new Set(["src", "tests"]),
+		});
+
+		expect(rows).toEqual([
+			"src",
+			"src/lib.rs",
+			"src/parser_test.go",
+			"tests",
+			"tests/parse.rs",
+			"Cargo.toml",
+		]);
+	});
+
+	test("adds to the files hidden for being viewed", () => {
+		const rows = pathsShown(WITH_TESTS, {
+			hideTests: true,
+			hiddenPaths: new Set(["src/lib.rs"]),
+		});
+
+		expect(rows).toEqual(["Cargo.toml"]);
+	});
+
+	test("looks at each folder of a deep test tree once", () => {
+		const depth = 40;
+		let deepest = directory("testdata", "modified", [
+			file("testdata/fixture.go", "added"),
+		]);
+		for (let level = 0; level < depth; level++)
+			deepest = directory(`testdata/${level}`, "modified", [deepest]);
+		const tree = directory("", "modified", [
+			deepest,
+			file("main.go", "modified"),
+		]);
+
+		expect(pathsShown(tree, { hideTests: true })).toEqual(["main.go"]);
 	});
 });
 
