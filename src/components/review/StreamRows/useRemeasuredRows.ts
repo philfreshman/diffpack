@@ -47,6 +47,15 @@ export function useRemeasuredRows(
 	}, [virtualizer, rows, columns, scrollerRef]);
 }
 
+export function coversOffset(
+	virtualizer: StreamVirtualizer,
+	offset: number,
+): boolean {
+	const start = virtualizer.options.scrollMargin;
+
+	return start <= offset && offset < start + virtualizer.getTotalSize();
+}
+
 function staysInPlace(
 	row: HeldRow,
 	measured: RowLayout | null,
@@ -78,9 +87,7 @@ function rowAtViewportTop(
 	scroller: HTMLElement,
 ): HeldRow | null {
 	const offset = scroller.scrollTop;
-	const start = virtualizer.options.scrollMargin;
-	const end = start + virtualizer.getTotalSize();
-	if (offset < start || offset >= end) return null;
+	if (!coversOffset(virtualizer, offset)) return null;
 
 	const row = virtualizer.getVirtualItemForOffset(offset);
 
