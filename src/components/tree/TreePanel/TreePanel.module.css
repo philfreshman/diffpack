@@ -15,7 +15,7 @@
 	gap: var(--space-3);
 	width: 100%;
 	min-width: 220px;
-	padding: var(--space-4) var(--space-4) 0 var(--space-4);
+	padding: var(--workspace-inset) var(--workspace-inset) 0;
 	background-color: var(--color-canvas);
 }
 
@@ -27,7 +27,6 @@
 
 :global(html[data-tree-position="right"]) .content {
 	inset: 0 auto 0 0;
-	padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
 }
 
 :global(html[data-tree-collapsed]) .panel {
