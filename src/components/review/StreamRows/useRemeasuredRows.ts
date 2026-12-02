@@ -34,18 +34,17 @@ export function useRemeasuredRows(
 	});
 
 	useLayoutEffect(() => {
-		const body = bodyRef.current;
 		const scroller = scrollerRef.current;
 		const measured = measuredRef.current;
 		measuredRef.current = { rows, columns };
-		if (!body || !scroller) return;
+		if (!scroller) return;
 
-		const top = rowAtViewportTop(virtualizer, scroller, body);
+		const top = rowAtViewportTop(virtualizer, scroller);
 		const held = top && staysInPlace(top, measured, rows) ? top : null;
 		remeasure(virtualizer);
 		if (held) drawAround(virtualizer, held);
 		heldRef.current = held;
-	}, [virtualizer, rows, columns, bodyRef, scrollerRef]);
+	}, [virtualizer, rows, columns, scrollerRef]);
 }
 
 function staysInPlace(
@@ -77,9 +76,8 @@ function remeasure(virtualizer: StreamVirtualizer): void {
 function rowAtViewportTop(
 	virtualizer: StreamVirtualizer,
 	scroller: HTMLElement,
-	body: HTMLElement,
 ): HeldRow | null {
-	const offset = viewportTop(virtualizer, scroller, body);
+	const offset = scroller.scrollTop;
 	const start = virtualizer.options.scrollMargin;
 	const end = start + virtualizer.getTotalSize();
 	if (offset < start || offset >= end) return null;
