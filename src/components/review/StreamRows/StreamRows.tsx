@@ -12,7 +12,6 @@ import type { TextRange } from "#/lib/diff/inlineChange.ts";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { SplitSide } from "#/lib/diff/pairSplitRows.ts";
 import { emphasisStyle } from "#/lib/diff/themeEmphasis.ts";
-import { isTestFile } from "#/lib/files/testFiles.ts";
 import { ColumnProbe } from "./ColumnProbe.tsx";
 import { useLineColumns } from "./useLineColumns.ts";
 import {
@@ -64,7 +63,7 @@ export function StreamRows({
 			className={`${styles.rows} hljs`}
 			data-layout={model.split ? "split" : "unified"}
 			data-signs={display.showSigns ? "" : undefined}
-			data-test-file={isTestFile(model.path) ? "" : undefined}
+			data-test-file={model.isTest ? "" : undefined}
 			data-syntax={highlightAppearance(display.highlightTheme) ?? undefined}
 			ref={bodyRef}
 			style={
