@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { FILE_LAYOUT, ONLY_MODIFIED } from "#/lib/storage/settings.ts";
 import { tarball } from "./tarball.ts";
 
 const ENGINE = { timeout: 30_000 };
@@ -108,6 +109,30 @@ test("compares two archives at /custom, under a registry-style header", async ({
 
 	await expect(lines(page, "removed").first()).toContainText("let one;");
 	await expect(lines(page, "added").first()).toContainText("let two;");
+	await expect(page).toHaveURL(/\/custom$/);
+});
+
+test("opens an unchanged file from the tree while showing all files", async ({
+	page,
+}) => {
+	await page.addInitScript(
+		({ layout, onlyModified }) => {
+			localStorage.setItem(layout, "all");
+			localStorage.setItem(onlyModified, "false");
+		},
+		{ layout: FILE_LAYOUT.key, onlyModified: ONLY_MODIFIED.key },
+	);
+	await compareBoth(page);
+	await expect(page.getByTestId("file-stream")).toBeVisible();
+
+	await row(page, "README.md").click();
+
+	await expect(page.getByTestId("diff-view")).toHaveAttribute(
+		"data-path",
+		"README.md",
+		ENGINE,
+	);
+	await expect(lines(page, "unchanged").first()).toContainText("same");
 	await expect(page).toHaveURL(/\/custom$/);
 });
 
