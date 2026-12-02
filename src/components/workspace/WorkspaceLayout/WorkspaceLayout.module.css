@@ -15,13 +15,21 @@
 }
 
 .body {
+	--gap-beside-tree: var(--workspace-inset);
+	--gap-beside-window: var(--space-3);
+
 	display: flex;
 	flex: 1;
 	min-width: 0;
 	min-height: 0;
 	flex-direction: column;
 	gap: var(--space-3);
-	padding: var(--workspace-inset) var(--space-3) 0 var(--workspace-inset);
+	padding-block-start: var(--workspace-inset);
+	padding-inline: var(--gap-beside-tree) var(--gap-beside-window);
+}
+
+:global(html[data-tree-position="right"]) .body {
+	padding-inline: var(--gap-beside-window) var(--gap-beside-tree);
 }
 
 .section {
