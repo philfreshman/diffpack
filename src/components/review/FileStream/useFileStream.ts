@@ -19,8 +19,10 @@ export function useFileStream(
 		onCurrentFileChange,
 	);
 
+	const { keepPlace } = navigation;
+
 	function changeViewed(path: string, isViewed: boolean) {
-		if (isViewed) navigation.keepPlace(path);
+		if (isViewed) keepPlace(path);
 		onViewedChange(path, isViewed);
 	}
 
