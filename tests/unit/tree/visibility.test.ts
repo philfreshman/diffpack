@@ -155,6 +155,21 @@ describe("visibleRows, hiding tests", () => {
 
 		expect(rows).toEqual(["Cargo.toml"]);
 	});
+
+	test("looks at each folder of a deep test tree once", () => {
+		const depth = 40;
+		let deepest = directory("testdata", "modified", [
+			file("testdata/fixture.go", "added"),
+		]);
+		for (let level = 0; level < depth; level++)
+			deepest = directory(`testdata/${level}`, "modified", [deepest]);
+		const tree = directory("", "modified", [
+			deepest,
+			file("main.go", "modified"),
+		]);
+
+		expect(pathsShown(tree, { hideTests: true })).toEqual(["main.go"]);
+	});
 });
 
 describe("visibleRows, filtering", () => {
