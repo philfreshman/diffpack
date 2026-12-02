@@ -70,7 +70,7 @@ export const ONLY_MODIFIED = flag({
 
 export const TREE_LINE_COUNTS = flag({
 	key: "tree_show_line_counts",
-	fallback: false,
+	fallback: true,
 });
 
 export const HIDE_VIEWED = flag({
