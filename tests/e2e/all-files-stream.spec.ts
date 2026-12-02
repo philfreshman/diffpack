@@ -386,11 +386,6 @@ test("the row at the top keeps its place while the window is resized (unified)",
 test("the row at the top keeps its place while the window is resized (split)", async ({
 	page,
 }) => {
-	test.fail(
-		true,
-		"the rows drawn in the cards above wrap anew and push the top row away",
-	);
-
 	await expectTopRowToKeepItsPlace(page, "split");
 });
 

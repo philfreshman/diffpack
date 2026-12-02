@@ -9,7 +9,7 @@ import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
 import { offsetWithin } from "#/components/review/streamGeometry.ts";
 import type { FileModel } from "#/lib/diff/fileModel.ts";
 import { rowLines } from "#/lib/diff/wrappedLines.ts";
-import { useRemeasuredRows } from "./useRemeasuredRows.ts";
+import { coversOffset, useRemeasuredRows } from "./useRemeasuredRows.ts";
 
 const DIFF_LINE_HEIGHT_PX = 23;
 
@@ -82,10 +82,8 @@ function holdsViewportTop(
 	virtualizer: Virtualizer<HTMLDivElement, Element>,
 ): boolean {
 	const offset = virtualizer.scrollOffset ?? 0;
-	const start = virtualizer.options.scrollMargin;
-	const end = start + virtualizer.getTotalSize();
 
-	return item.start < offset && start <= offset && offset < end;
+	return item.start < offset && coversOffset(virtualizer, offset);
 }
 
 function correctOnly(
