@@ -94,6 +94,7 @@ function UploadPane({ workspace, chosen }: UploadPaneProps) {
 	if (summary && files.streaming)
 		return (
 			<FileStream
+				comparison={session.key}
 				streamRef={files.streamRef}
 				files={workspace.changed}
 				readFile={uploadSession.readFile}
