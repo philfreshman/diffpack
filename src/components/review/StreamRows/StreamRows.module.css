@@ -2,3 +2,13 @@
 	position: relative;
 	cursor: text;
 }
+
+.probe {
+	visibility: hidden;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.probe span {
+	white-space: nowrap;
+}
