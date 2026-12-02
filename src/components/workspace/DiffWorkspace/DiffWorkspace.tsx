@@ -30,7 +30,8 @@ import styles from "./DiffWorkspace.module.css";
 
 export function DiffWorkspace({ slug }: { slug: DiffSlug }) {
 	const workspace = useWorkspace(slug);
-	const { session, links, files, review, versionsFailure, pane } = workspace;
+	const { session, links, files, review, reviewFilter, versionsFailure, pane } =
+		workspace;
 
 	return (
 		// The e2e suites read the parsed URL and the session state from these attributes.
@@ -48,6 +49,7 @@ export function DiffWorkspace({ slug }: { slug: DiffSlug }) {
 					selectedPath={files.selectedPath}
 					onOpenFile={files.showFile}
 					viewedPaths={review.viewed}
+					hideTests={reviewFilter.hideTests}
 				/>
 			}
 		>

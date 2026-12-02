@@ -70,6 +70,16 @@
 	opacity: 0.6;
 }
 
+.test {
+	flex-shrink: 0;
+	padding-inline: var(--space-1);
+	border-radius: var(--radius-tag);
+	font-size: var(--text-caption);
+	line-height: var(--leading-tight);
+	color: var(--color-test);
+	background: color-mix(in srgb, var(--color-test) 12%, transparent);
+}
+
 .viewed {
 	display: flex;
 	flex-shrink: 0;
