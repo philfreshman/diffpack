@@ -13,6 +13,8 @@ import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { SplitSide } from "#/lib/diff/pairSplitRows.ts";
 import { emphasisStyle } from "#/lib/diff/themeEmphasis.ts";
 import { isTestFile } from "#/lib/tree/testFiles.ts";
+import { ColumnProbe } from "./ColumnProbe.tsx";
+import { useLineColumns } from "./useLineColumns.ts";
 import {
 	type StreamLayoutRefs,
 	useStreamVirtualizer,
@@ -45,8 +47,11 @@ export function StreamRows({
 	"use no memo";
 
 	const bodyRef = useRef<HTMLDivElement>(null);
+	const probeRef = useRef<HTMLSpanElement>(null);
+	const columns = useLineColumns(probeRef, model.split);
 	const { virtualizer, scrollMargin } = useStreamVirtualizer(
-		model.rows.length,
+		model.rows,
+		columns,
 		bodyRef,
 		layout,
 	);
@@ -89,6 +94,7 @@ export function StreamRows({
 					))}
 				</tbody>
 			</table>
+			<ColumnProbe probeRef={probeRef} split={model.split} />
 		</div>
 	);
 }
