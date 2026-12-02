@@ -46,8 +46,12 @@ export function useFileNavigation({
 
 	function showFile(path: string) {
 		setPickedPath(null);
-		if (streaming) streamRef.current?.scrollToFile(path);
+		if (streaming && isStreamed(path)) streamRef.current?.scrollToFile(path);
 		else openFile(path);
+	}
+
+	function isStreamed(path: string): boolean {
+		return changed.some((entry) => entry.path === path);
 	}
 
 	function followStream(path: string | null) {
