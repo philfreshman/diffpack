@@ -24,6 +24,7 @@ export function useRemeasuredRows(
 ): void {
 	const heldRef = useRef<HeldRow | null>(null);
 	const measuredRef = useRef<RowLayout | null>(null);
+	const lastSeenBodyTopRef = useRef<number | null>(null);
 
 	useLayoutEffect(() => {
 		const body = bodyRef.current;
@@ -36,15 +37,23 @@ export function useRemeasuredRows(
 	useLayoutEffect(() => {
 		const scroller = scrollerRef.current;
 		const measured = measuredRef.current;
+		const lastSeenBodyTop = lastSeenBodyTopRef.current;
 		measuredRef.current = { rows, columns };
-		if (!scroller) return;
+		if (!scroller || lastSeenBodyTop === null) return;
 
-		const top = rowAtViewportTop(virtualizer, scroller);
+		const top = rowAtLastSeenTop(virtualizer, scroller, lastSeenBodyTop);
 		const held = top && staysInPlace(top, measured, rows) ? top : null;
 		remeasure(virtualizer);
 		if (held) drawAround(virtualizer, held);
 		heldRef.current = held;
 	}, [virtualizer, rows, columns, scrollerRef]);
+
+	useLayoutEffect(() => {
+		const body = bodyRef.current;
+		const scroller = scrollerRef.current;
+		lastSeenBodyTopRef.current =
+			body && scroller ? offsetWithin(scroller, body) : null;
+	});
 }
 
 export function coversOffset(
@@ -82,11 +91,12 @@ function remeasure(virtualizer: StreamVirtualizer): void {
 	}
 }
 
-function rowAtViewportTop(
+function rowAtLastSeenTop(
 	virtualizer: StreamVirtualizer,
 	scroller: HTMLElement,
+	lastSeenBodyTop: number,
 ): HeldRow | null {
-	const offset = scroller.scrollTop;
+	const offset = viewportTopFrom(virtualizer, scroller, lastSeenBodyTop);
 	if (!coversOffset(virtualizer, offset)) return null;
 
 	const row = virtualizer.getVirtualItemForOffset(offset);
@@ -108,20 +118,26 @@ function putBack(
 	body: HTMLElement,
 ): void {
 	const wanted = startOf(virtualizer, index) - top;
-	const shift = Math.round(wanted - viewportTop(virtualizer, scroller, body));
+	const shift = Math.round(
+		wanted - measuredViewportTop(virtualizer, scroller, body),
+	);
 	if (shift !== 0) scroller.scrollTop += shift;
 }
 
-function viewportTop(
+function measuredViewportTop(
 	virtualizer: StreamVirtualizer,
 	scroller: HTMLElement,
 	body: HTMLElement,
 ): number {
-	return (
-		virtualizer.options.scrollMargin +
-		scroller.scrollTop -
-		offsetWithin(scroller, body)
-	);
+	return viewportTopFrom(virtualizer, scroller, offsetWithin(scroller, body));
+}
+
+function viewportTopFrom(
+	virtualizer: StreamVirtualizer,
+	scroller: HTMLElement,
+	bodyTop: number,
+): number {
+	return virtualizer.options.scrollMargin + scroller.scrollTop - bodyTop;
 }
 
 function startOf(virtualizer: StreamVirtualizer, index: number): number {
