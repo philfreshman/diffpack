@@ -28,36 +28,51 @@ export function visibleRows(
 ): TreeRow[] {
 	if (!root) return [];
 
+	const visibility = treeVisibility(withSoleRootOpen(root, view));
 	const rows: TreeRow[] = [];
-	for (const child of root.children ?? [])
-		collect(child, 0, withSoleRootOpen(root, view), rows);
+	for (const child of root.children ?? []) collect(child, 0, visibility, rows);
 
 	return rows;
 }
 
-function hasVisibleDescendant(entry: DiffFileEntry, view: TreeView): boolean {
-	return (entry.children ?? []).some(
-		(child) => isVisible(child, view) || hasVisibleDescendant(child, view),
-	);
+interface TreeVisibility {
+	view: TreeView;
+	isVisible: (entry: DiffFileEntry) => boolean;
+	hasVisibleDescendant: (entry: DiffFileEntry) => boolean;
 }
 
-function isVisible(entry: DiffFileEntry, view: TreeView): boolean {
-	// The whole path, not the name, so a matching folder brings its contents.
-	const matchesFilter = entry.path
-		.toLowerCase()
-		.includes(view.filter.toLowerCase());
-	const changed = entry.status !== "unchanged";
+function treeVisibility(view: TreeView): TreeVisibility {
+	const knownDescendants = new Map<DiffFileEntry, boolean>();
 
-	return (
-		matchesFilter && (!view.onlyModified || changed) && !isHidden(entry, view)
-	);
-}
+	function hasVisibleDescendant(entry: DiffFileEntry): boolean {
+		const known = knownDescendants.get(entry);
+		if (known !== undefined) return known;
 
-function isHidden(entry: DiffFileEntry, view: TreeView): boolean {
-	if (!hidesAnything(view)) return false;
-	if (entry.type === "file") return isHiddenFile(entry.path, view);
+		const found = (entry.children ?? []).some(
+			(child) => isVisible(child) || hasVisibleDescendant(child),
+		);
+		knownDescendants.set(entry, found);
+		return found;
+	}
 
-	return !hasVisibleDescendant(entry, view);
+	function isVisible(entry: DiffFileEntry): boolean {
+		// The whole path, not the name, so a matching folder brings its contents.
+		const matchesFilter = entry.path
+			.toLowerCase()
+			.includes(view.filter.toLowerCase());
+		const changed = entry.status !== "unchanged";
+
+		return matchesFilter && (!view.onlyModified || changed) && !isHidden(entry);
+	}
+
+	function isHidden(entry: DiffFileEntry): boolean {
+		if (!hidesAnything(view)) return false;
+		if (entry.type === "file") return isHiddenFile(entry.path, view);
+
+		return !hasVisibleDescendant(entry);
+	}
+
+	return { view, isVisible, hasVisibleDescendant };
 }
 
 function hidesAnything(view: TreeView): boolean {
@@ -81,10 +96,11 @@ function withSoleRootOpen(root: DiffFileEntry, view: TreeView): TreeView {
 function collect(
 	entry: DiffFileEntry,
 	depth: number,
-	view: TreeView,
+	visibility: TreeVisibility,
 	rows: TreeRow[],
 ): void {
-	if (!isVisible(entry, view) && !hasVisibleDescendant(entry, view)) return;
+	const { view, isVisible, hasVisibleDescendant } = visibility;
+	if (!isVisible(entry) && !hasVisibleDescendant(entry)) return;
 
 	const children = entry.children ?? [];
 	const hasChildren = children.length > 0;
@@ -95,10 +111,10 @@ function collect(
 		(view.expandedKeys.has(entry.path) ||
 			(narrowed &&
 				!view.collapsedKeys.has(entry.path) &&
-				hasVisibleDescendant(entry, view)));
+				hasVisibleDescendant(entry)));
 
 	rows.push({ entry, depth, expanded, hasChildren });
 	if (!expanded) return;
 
-	for (const child of children) collect(child, depth + 1, view, rows);
+	for (const child of children) collect(child, depth + 1, visibility, rows);
 }
