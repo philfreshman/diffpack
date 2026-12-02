@@ -47,6 +47,38 @@ describe("wrappedLineCount", () => {
 		expect(wrappedLineCount("\t\tabcde", 20)).toBe(2);
 	});
 
+	test("a run of wide characters fills every line, two columns each", () => {
+		expect(wrappedLineCount("日".repeat(5), 10)).toBe(1);
+		expect(wrappedLineCount("日".repeat(6), 10)).toBe(2);
+		expect(wrappedLineCount(`aaaaaa ${"日".repeat(6)}`, 10)).toBe(2);
+	});
+
+	test("a wide character that meets the last single column moves to the next line", () => {
+		expect(wrappedLineCount("日".repeat(5), 11)).toBe(1);
+		expect(wrappedLineCount("日".repeat(10), 11)).toBe(2);
+		expect(wrappedLineCount("日".repeat(11), 11)).toBe(3);
+		expect(wrappedLineCount("aaaaaaaaa日", 10)).toBe(2);
+	});
+
+	test("emoji sequences and combining marks count by what they draw", () => {
+		expect(wrappedLineCount("👨\u200d👩\u200d👧".repeat(5), 10)).toBe(1);
+		expect(wrappedLineCount("👨\u200d👩\u200d👧".repeat(6), 10)).toBe(2);
+		expect(wrappedLineCount("e\u0301".repeat(10), 10)).toBe(1);
+		expect(wrappedLineCount("e\u0301".repeat(11), 10)).toBe(2);
+	});
+
+	test("counts lines of a million characters", () => {
+		const million = 1_000_000;
+
+		expect(wrappedLineCount("a".repeat(million), 100)).toBe(10_000);
+		expect(wrappedLineCount("-".repeat(million), 100)).toBe(10_000);
+		expect(wrappedLineCount(" ".repeat(million), 100)).toBe(1);
+		expect(wrappedLineCount("日".repeat(million), 100)).toBe(20_000);
+		expect(wrappedLineCount("é".repeat(million), 100)).toBe(10_000);
+		expect(wrappedLineCount(`${"a".repeat(million)}日`, 100)).toBe(10_001);
+		expect(wrappedLineCount(`日${"\u0301".repeat(million)}`, 100)).toBe(1);
+	});
+
 	test("counts one line when no column width is known", () => {
 		expect(wrappedLineCount("a".repeat(500), 0)).toBe(1);
 	});
