@@ -12,16 +12,13 @@ import {
 	FETCHING,
 } from "#/lib/session/buildProgress.ts";
 import type { DiffSessionState } from "#/lib/session/diffSession.ts";
-import {
-	changedFiles,
-	summarizeTree,
-	type TreeSummary,
-} from "#/lib/session/tree.ts";
+import { summarizeTree, type TreeSummary } from "#/lib/session/tree.ts";
 import { buildPath, type DiffSlug, namesComparison } from "#/lib/url/slug.ts";
 import type { DiffFileEntry, DiffRequest } from "#/lib/worker/protocol.ts";
 import { useDiffSession } from "../useDiffSession.ts";
 import { useFileNavigation } from "../useFileNavigation.ts";
 import { useLineLink } from "../useLineLink.ts";
+import { useReviewFilter } from "../useReviewFilter.ts";
 import { useVersions } from "../useVersions.ts";
 import { useViewerSettings } from "../useViewerSettings.ts";
 import {
@@ -46,7 +43,8 @@ export function useWorkspace(slug: DiffSlug) {
 		viewer.whitespace.known ? viewer.whitespace.value : null,
 	);
 	// The arrows skip unchanged files, which the tree hides by default.
-	const changed = changedFiles(session.tree);
+	const reviewFilter = useReviewFilter(session.tree, session.file?.path ?? "");
+	const changed = reviewFilter.files;
 
 	// The header's list, shared through the query cache: no second request.
 	const versions = useVersions(adapter, slug.package);
@@ -80,6 +78,7 @@ export function useWorkspace(slug: DiffSlug) {
 		viewer,
 		highlight,
 		session,
+		reviewFilter,
 		changed,
 		vulnerabilities,
 		lineLink,

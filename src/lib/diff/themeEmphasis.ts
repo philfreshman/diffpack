@@ -3,6 +3,7 @@ import {
 	DEFAULT_EMPHASIS,
 	emphasisColour,
 	ROW_SURFACES,
+	TEST_TINTS,
 	toHex,
 } from "#/lib/diff/emphasis.ts";
 import type { HighlightAppearance } from "#/lib/diff/highlightThemes.ts";
@@ -14,6 +15,7 @@ export type EmphasisPair = Record<ChangeSide, string>;
 const EMPHASIS_PROPERTIES: Record<ChangeSide, string> = {
 	added: "--color-added-emphasis",
 	removed: "--color-removed-emphasis",
+	"test-added": "--color-test-added-emphasis",
 };
 
 export function themeEmphasis(
@@ -35,6 +37,7 @@ export function themeEmphasis(
 	return {
 		added: markFor("added", addition),
 		removed: markFor("removed", deletion),
+		"test-added": markFor("test-added", [TEST_TINTS[appearance]]),
 	};
 }
 
@@ -47,5 +50,6 @@ export function emphasisStyle(
 	return {
 		[EMPHASIS_PROPERTIES.added]: pair.added,
 		[EMPHASIS_PROPERTIES.removed]: pair.removed,
+		[EMPHASIS_PROPERTIES["test-added"]]: pair["test-added"],
 	};
 }
