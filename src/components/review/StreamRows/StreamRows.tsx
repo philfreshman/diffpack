@@ -12,7 +12,7 @@ import type { TextRange } from "#/lib/diff/inlineChange.ts";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { SplitSide } from "#/lib/diff/pairSplitRows.ts";
 import { emphasisStyle } from "#/lib/diff/themeEmphasis.ts";
-import { isTestFile } from "#/lib/tree/testFiles.ts";
+import { isTestFile } from "#/lib/files/testFiles.ts";
 import { ColumnProbe } from "./ColumnProbe.tsx";
 import { useLineColumns } from "./useLineColumns.ts";
 import {
