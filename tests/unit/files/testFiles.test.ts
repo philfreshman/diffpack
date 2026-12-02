@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { isTestFile } from "#/lib/tree/testFiles.ts";
+import { isTestFile } from "#/lib/files/testFiles.ts";
 
 describe("isTestFile, by the folder a file is in", () => {
 	test.each([

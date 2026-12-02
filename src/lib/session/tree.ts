@@ -1,4 +1,4 @@
-import { isTestFile } from "#/lib/tree/testFiles.ts";
+import { isTestFile } from "#/lib/files/testFiles.ts";
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
 
 export function flattenFiles(tree: DiffFileEntry | null): DiffFileEntry[] {

@@ -1,5 +1,5 @@
+import { isTestFile } from "#/lib/files/testFiles.ts";
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
-import { isTestFile } from "./testFiles.ts";
 
 export interface TreeRow {
 	entry: DiffFileEntry;

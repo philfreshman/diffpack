@@ -10,7 +10,7 @@ import {
 	FolderIcon,
 	FolderOpenIcon,
 } from "#/components/ui/icons.tsx";
-import { isTestFile } from "#/lib/tree/testFiles.ts";
+import { isTestFile } from "#/lib/files/testFiles.ts";
 import { rowKey, type TreeRow } from "#/lib/tree/visibility.ts";
 import type { DiffFileEntry, DiffStatus } from "#/lib/worker/protocol.ts";
 import { useTreeNavigation } from "./useTreeNavigation.ts";
