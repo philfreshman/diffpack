@@ -10,6 +10,7 @@ import {
 	FolderIcon,
 	FolderOpenIcon,
 } from "#/components/ui/icons.tsx";
+import { isTestFile } from "#/lib/files/testFiles.ts";
 import { rowKey, type TreeRow } from "#/lib/tree/visibility.ts";
 import type { DiffFileEntry, DiffStatus } from "#/lib/worker/protocol.ts";
 import { useTreeNavigation } from "./useTreeNavigation.ts";
@@ -71,6 +72,10 @@ function isSelected(row: TreeRow, selectedPath: string): boolean {
 	return row.entry.type === "file" && row.entry.path === selectedPath;
 }
 
+function isTestRow({ entry }: TreeRow): boolean {
+	return entry.type === "file" && isTestFile(entry.path);
+}
+
 function isViewed(row: TreeRow, viewedPaths: ReadonlySet<string>): boolean {
 	return row.entry.type === "file" && viewedPaths.has(row.entry.path);
 }
@@ -97,6 +102,7 @@ function FileTreeRow({
 }: FileTreeRowProps) {
 	const { entry, expanded, hasChildren } = row;
 	const key = rowKey(entry);
+	const test = isTestRow(row);
 
 	return (
 		// oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the tree owns the keyboard, per the ARIA practices guide
@@ -129,6 +135,7 @@ function FileTreeRow({
 			<span className={styles.name} data-testid="name">
 				{nameOf(entry.path)}
 			</span>
+			{test && <TestMark />}
 			{viewed && <ViewedMark />}
 			{lineCounts && <LineCounts entry={entry} />}
 		</div>
@@ -139,6 +146,14 @@ function rowTitle(entry: DiffFileEntry): string {
 	return entry.status === "renamed" && entry.oldPath
 		? `Renamed from ${entry.oldPath}`
 		: entry.path;
+}
+
+function TestMark() {
+	return (
+		<span className={styles.test} title="Test file" data-testid="test-mark">
+			test
+		</span>
+	);
 }
 
 function ViewedMark() {

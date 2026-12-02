@@ -35,7 +35,7 @@ export function UploadWorkspace({
 	archives,
 }: UploadWorkspaceProps) {
 	const workspace = useUploadWorkspace(session, viewer);
-	const { files, review } = workspace;
+	const { files, review, reviewFilter } = workspace;
 
 	return (
 		<WorkspaceLayout
@@ -49,6 +49,7 @@ export function UploadWorkspace({
 					selectedPath={files.selectedPath}
 					onOpenFile={files.showFile}
 					viewedPaths={review.viewed}
+					hideTests={reviewFilter.hideTests}
 				/>
 			}
 		>

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { GA_SCRIPT } from "#/lib/analytics.ts";
 import * as settings from "#/lib/storage/settings.ts";
 import {
+	HIDE_TESTS,
 	HIDE_VIEWED,
 	AUTOHIDE_SCROLLBAR,
 	FILE_LAYOUT,
@@ -170,6 +171,18 @@ const CASES: Case[] = [
 		],
 		[
 			["yes", false],
+			["", false],
+		],
+	),
+	reading(
+		HIDE_TESTS,
+		[
+			["true", true],
+			["false", false],
+		],
+		[
+			["yes", false],
+			["TRUE", false],
 			["", false],
 		],
 	),

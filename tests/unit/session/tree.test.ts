@@ -2,6 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 import {
 	changedFiles,
 	countChangedFiles,
+	filesToReview,
 	findFile,
 	flattenFiles,
 	summarizeTree,
@@ -99,6 +100,50 @@ describe("changedFiles", () => {
 
 	test("a comparison with nothing in it lists nothing", () => {
 		expect(changedFiles(null)).toEqual([]);
+	});
+});
+
+describe("filesToReview", () => {
+	const tree: DiffFileEntry = {
+		path: "",
+		type: "directory",
+		status: "modified",
+		children: [
+			{ path: "go.mod", type: "file", status: "unchanged" },
+			{ path: "router.go", type: "file", status: "modified" },
+			{ path: "router_test.go", type: "file", status: "modified" },
+			{
+				path: "testdata",
+				type: "directory",
+				status: "added",
+				children: [
+					{ path: "testdata/routes.txt", type: "file", status: "added" },
+				],
+			},
+		],
+	};
+
+	const pathsOf = (entries: DiffFileEntry[]) =>
+		entries.map((entry) => entry.path);
+
+	test("are the changed files, tests among them, when tests are shown", () => {
+		expect(
+			pathsOf(filesToReview(tree, { hideTests: false, openPath: "" })),
+		).toEqual(["router.go", "router_test.go", "testdata/routes.txt"]);
+	});
+
+	test("leave the tests out when they are hidden", () => {
+		expect(
+			pathsOf(filesToReview(tree, { hideTests: true, openPath: "" })),
+		).toEqual(["router.go"]);
+	});
+
+	test("keep a hidden test in its place while it is the open file", () => {
+		expect(
+			pathsOf(
+				filesToReview(tree, { hideTests: true, openPath: "router_test.go" }),
+			),
+		).toEqual(["router.go", "router_test.go"]);
 	});
 });
 
