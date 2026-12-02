@@ -127,17 +127,23 @@ describe("filesToReview", () => {
 		entries.map((entry) => entry.path);
 
 	test("are the changed files, tests among them, when tests are shown", () => {
-		expect(pathsOf(filesToReview(tree, { hideTests: false }))).toEqual([
-			"router.go",
-			"router_test.go",
-			"testdata/routes.txt",
-		]);
+		expect(
+			pathsOf(filesToReview(tree, { hideTests: false, openPath: "" })),
+		).toEqual(["router.go", "router_test.go", "testdata/routes.txt"]);
 	});
 
 	test("leave the tests out when they are hidden", () => {
-		expect(pathsOf(filesToReview(tree, { hideTests: true }))).toEqual([
-			"router.go",
-		]);
+		expect(
+			pathsOf(filesToReview(tree, { hideTests: true, openPath: "" })),
+		).toEqual(["router.go"]);
+	});
+
+	test("keep a hidden test in its place while it is the open file", () => {
+		expect(
+			pathsOf(
+				filesToReview(tree, { hideTests: true, openPath: "router_test.go" }),
+			),
+		).toEqual(["router.go", "router_test.go"]);
 	});
 });
 

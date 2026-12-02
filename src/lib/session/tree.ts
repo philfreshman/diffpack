@@ -24,16 +24,19 @@ export function changedFiles(tree: DiffFileEntry | null): DiffFileEntry[] {
 
 export interface ReviewOptions {
 	hideTests: boolean;
+	openPath: string;
 }
 
 export function filesToReview(
 	tree: DiffFileEntry | null,
-	{ hideTests }: ReviewOptions,
+	{ hideTests, openPath }: ReviewOptions,
 ): DiffFileEntry[] {
 	const changed = changedFiles(tree);
 	if (!hideTests) return changed;
 
-	return changed.filter((entry) => !isTestFile(entry.path));
+	return changed.filter(
+		(entry) => entry.path === openPath || !isTestFile(entry.path),
+	);
 }
 
 export function countChangedFiles(tree: DiffFileEntry | null): number {
