@@ -10,9 +10,13 @@ import { Button } from "#/components/ui/Button/Button.tsx";
 import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import { estimatedRows } from "#/lib/review/fileStream.ts";
-import type { DiffFileEntry, FileDiff } from "#/lib/worker/protocol.ts";
+import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
 import { type CardModel, useCardModel } from "./useCardModel.ts";
-import { type FileLoad, useFileLoad } from "./useFileLoad.ts";
+import {
+	type FileLoad,
+	type StreamReading,
+	useFileLoad,
+} from "./useFileLoad.ts";
 import { useNearViewport } from "./useNearViewport.ts";
 import styles from "./FileCard.module.css";
 
@@ -20,9 +24,10 @@ const LINE_COUNT = new Intl.NumberFormat("en-US");
 
 export interface FileCardProps {
 	entry: DiffFileEntry;
+	index: number;
 	layout: StreamLayoutRefs;
 	display: RowDisplay & { split: boolean };
-	readFile: (entry: DiffFileEntry) => Promise<FileDiff>;
+	reading: StreamReading;
 	viewed: boolean;
 	onViewedChange: (viewed: boolean) => void;
 	onCollapse: () => void;
@@ -33,9 +38,10 @@ export interface FileCardProps {
 
 export function FileCard({
 	entry,
+	index,
 	layout,
 	display,
-	readFile,
+	reading,
 	viewed,
 	onViewedChange,
 	onCollapse,
@@ -46,7 +52,10 @@ export function FileCard({
 	const articleRef = useRef<HTMLElement>(null);
 	const [open, setOpen] = useStateResetOn(() => !viewed, [viewed]);
 	const near = useNearViewport(articleRef, layout.scrollerRef);
-	const { load, retry } = useFileLoad(entry, readFile, near && open);
+	const { load, retry } = useFileLoad({ entry, index }, reading, {
+		open,
+		near,
+	});
 	const card = useCardModel(entry.path, load, display.split);
 
 	function changeOpen(next: boolean) {
@@ -119,7 +128,9 @@ function CardBody({
 	}
 
 	if (!model) {
-		return <Placeholder entry={entry} loading={load.state === "loading"} />;
+		return (
+			<Placeholder entry={entry} loading={near && load.state === "loading"} />
+		);
 	}
 
 	if (model.rows.length === 0) {
