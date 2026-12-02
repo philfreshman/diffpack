@@ -193,8 +193,8 @@ const CASES: Case[] = [
 			["false", false],
 		],
 		[
-			["yes", false],
-			["", false],
+			["yes", true],
+			["", true],
 		],
 	),
 	reading(
