@@ -123,7 +123,6 @@ function FileTreeRow({
 			data-type={entry.type}
 			data-status={entry.status}
 			data-viewed={viewed || undefined}
-			data-test-file={test || undefined}
 			title={rowTitle(entry)}
 			onClick={() => onActivate(row)}
 		>
