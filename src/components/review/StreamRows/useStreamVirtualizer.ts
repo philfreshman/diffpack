@@ -9,6 +9,7 @@ import { useStateResetOn } from "#/components/lifecycle/useStateResetOn.ts";
 import { offsetWithin } from "#/components/review/streamGeometry.ts";
 import type { FileModel } from "#/lib/diff/fileModel.ts";
 import { rowLines } from "#/lib/diff/wrappedLines.ts";
+import { useRemeasuredRows } from "./useRemeasuredRows.ts";
 
 const DIFF_LINE_HEIGHT_PX = 23;
 
@@ -46,7 +47,7 @@ export function useStreamVirtualizer(
 		useFlushSync: false,
 	});
 	virtualizer.shouldAdjustScrollPositionOnItemSizeChange = holdsViewportTop;
-	useLayoutEffect(() => virtualizer.measure(), [virtualizer, lines]);
+	useRemeasuredRows(virtualizer, { rows, columns }, bodyRef, scrollerRef);
 
 	return { virtualizer, scrollMargin };
 }
