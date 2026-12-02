@@ -16,12 +16,14 @@ import {
 	type RowSpan,
 } from "#/lib/diff/scrollbar.ts";
 import type { FileView } from "#/lib/diff/viewMemory.ts";
+import { isTestFile } from "#/lib/files/testFiles.ts";
 import type { FileDiff } from "#/lib/worker/protocol.ts";
 
 export interface ParsedFile {
 	path: string;
 	lines: DiffLine[];
 	language: string | null;
+	isTest: boolean;
 	changes: ReadonlyMap<number, TextRange>;
 }
 
@@ -43,6 +45,7 @@ export function parseFile(path: string, diff: FileDiff): ParsedFile {
 		path,
 		lines,
 		language: detectLanguage(path, lines),
+		isTest: isTestFile(path),
 		changes: inlineChanges(lines),
 	};
 }

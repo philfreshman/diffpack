@@ -187,3 +187,21 @@ describe("switching to split view", () => {
 		expect(split.differences).toBe(unified.differences);
 	});
 });
+
+describe("parseFile, telling test files apart", () => {
+	const UNCHANGED = { isDiff: false, data: "one" };
+
+	test("marks a test file once, for every view of it", () => {
+		const model = fileModel(
+			parseFile("test/parse.js", UNCHANGED),
+			FOLDED,
+			true,
+		);
+
+		expect(model.isTest).toBe(true);
+	});
+
+	test("leaves product code unmarked", () => {
+		expect(parseFile("lib/parse.js", UNCHANGED).isTest).toBe(false);
+	});
+});
