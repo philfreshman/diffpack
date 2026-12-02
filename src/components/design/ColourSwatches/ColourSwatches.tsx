@@ -51,6 +51,7 @@ const COLOUR_GROUPS = [
 			"--color-added",
 			"--color-removed",
 			"--color-renamed",
+			"--color-test",
 		],
 	},
 	{

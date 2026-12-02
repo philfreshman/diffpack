@@ -16,7 +16,7 @@ const entries = await Promise.all(
 await Bun.write(
 	OUTPUT,
 	`export const THEME_EMPHASIS: Readonly<
-	Record<string, { added: string; removed: string }>
+	Record<string, { added: string; removed: string; "test-added": string }>
 > = ${JSON.stringify(Object.fromEntries(entries))};
 `,
 );

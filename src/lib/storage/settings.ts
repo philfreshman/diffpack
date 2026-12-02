@@ -78,6 +78,11 @@ export const HIDE_VIEWED = flag({
 	fallback: false,
 });
 
+export const HIDE_TESTS = flag({
+	key: "tree_hide_tests",
+	fallback: false,
+});
+
 export const TREE_POSITION = oneOf({
 	key: "tree_position",
 	values: TREE_POSITIONS,
