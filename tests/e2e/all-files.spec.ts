@@ -1,5 +1,9 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { FILE_LAYOUT, VIEWED_FILES } from "#/lib/storage/settings.ts";
+import {
+	FILE_LAYOUT,
+	ONLY_MODIFIED,
+	VIEWED_FILES,
+} from "#/lib/storage/settings.ts";
 
 const EXPRESS = "/npm/express/4.18.2/5.1.0";
 const CHANGED_FILES = 14;
@@ -242,6 +246,30 @@ test("a click on a card's header selects its file in the tree until the stream s
 		"aria-selected",
 		"false",
 	);
+});
+
+test("an unchanged file picked in the tree opens on its own, every line unchanged", async ({
+	page,
+}) => {
+	await page.addInitScript(
+		(key) => localStorage.setItem(key, "false"),
+		ONLY_MODIFIED.key,
+	);
+	await showAllFiles(page);
+	const unchanged = page
+		.getByRole("treeitem")
+		.and(page.locator("[data-type='file'][data-status='unchanged']"))
+		.first();
+	const path = (await unchanged.getAttribute("data-path")) ?? "";
+
+	await unchanged.click();
+
+	await expect(page).toHaveURL(`${EXPRESS}/${path}`);
+	const view = page.getByTestId("diff-view");
+	await expect(view).toHaveAttribute("data-path", path, ENGINE);
+	await expect(view.locator("tr[data-type='unchanged']").first()).toBeVisible();
+	await expect(view.locator("tr[data-type='added']")).toHaveCount(0);
+	await expect(view.locator("tr[data-type='removed']")).toHaveCount(0);
 });
 
 test("a card opens its file on its own", async ({ page }) => {
