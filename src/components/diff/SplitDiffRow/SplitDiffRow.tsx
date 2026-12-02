@@ -7,8 +7,8 @@ import { highlightLine } from "#/lib/diff/highlight.ts";
 import type { TextRange } from "#/lib/diff/inlineChange.ts";
 import { anchorOfLine, type LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { SplitSide } from "#/lib/diff/pairSplitRows.ts";
+import { type Side, splitHalf } from "./splitHalf.tsx";
 import rowStyles from "#/components/diff/DiffRow/DiffRow.module.css";
-import styles from "./SplitDiffRow.module.css";
 
 export function SplitDiffRow({
 	left,
@@ -68,27 +68,30 @@ function Half({
 	change: TextRange | undefined;
 	language: string | null;
 	onSelectLine: (anchor: LineAnchor) => void;
-	side: "left" | "right";
+	side: Side;
 }) {
 	const line = cell?.line;
 	const number = side === "left" ? line?.oldNumber : line?.newNumber;
 	const anchor = line ? anchorOfLine(line) : null;
 
-	return (
-		<td
-			className={styles.half}
-			data-side={side}
-			data-type={line?.type ?? "none"}
-		>
-			<span className={`${rowStyles.gutter} ${styles.gutter}`}>
+	return splitHalf(side, {
+		frame: (frame, cells) => (
+			<td {...frame} data-type={line?.type ?? "none"}>
+				{cells}
+			</td>
+		),
+		number: (className) => (
+			<span className={className}>
 				<LineNumber
 					anchor={anchor}
 					number={number ?? null}
 					onSelect={onSelectLine}
 				/>
 			</span>
+		),
+		content: (className) => (
 			<span
-				className={rowStyles.content}
+				className={className}
 				data-change={line?.type}
 				data-testid={`${side}-content`}
 				// Escaped by the highlighter either way; see `DiffRow`.
@@ -99,6 +102,6 @@ function Half({
 						: "",
 				}}
 			/>
-		</td>
-	);
+		),
+	});
 }

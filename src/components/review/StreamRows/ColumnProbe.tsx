@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
-import rowStyles from "#/components/diff/DiffRow/DiffRow.module.css";
-import splitStyles from "#/components/diff/SplitDiffRow/SplitDiffRow.module.css";
+import { DiffProbeRow } from "#/components/diff/DiffRow/DiffProbeRow.tsx";
+import { SplitProbeRow } from "#/components/diff/SplitDiffRow/SplitProbeRow.tsx";
 import styles from "./StreamRows.module.css";
 
 const PROBE_TEXT = "0".repeat(16);
@@ -11,29 +11,13 @@ interface ColumnProbeProps {
 }
 
 export function ColumnProbe({ split, probeRef }: ColumnProbeProps) {
-	const content = (
-		<span className={rowStyles.content} ref={probeRef}>
-			{PROBE_TEXT}
-		</span>
-	);
+	const ProbeRow = split ? SplitProbeRow : DiffProbeRow;
 
 	return (
-		<div aria-hidden="true" className={`${rowStyles.row} ${styles.probe}`}>
-			{split ? (
-				<>
-					<span className={splitStyles.half} data-side="left">
-						<span className={rowStyles.gutter} />
-						{content}
-					</span>
-					<span className={splitStyles.half} data-side="right" />
-				</>
-			) : (
-				<>
-					<span className={rowStyles.gutter} />
-					<span className={rowStyles.gutter} />
-					{content}
-				</>
-			)}
-		</div>
+		<ProbeRow
+			className={styles.probe}
+			contentRef={probeRef}
+			text={PROBE_TEXT}
+		/>
 	);
 }

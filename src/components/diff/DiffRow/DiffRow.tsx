@@ -7,6 +7,7 @@ import { highlightLine } from "#/lib/diff/highlight.ts";
 import type { TextRange } from "#/lib/diff/inlineChange.ts";
 import { anchorOfLine } from "#/lib/diff/lineAnchor.ts";
 import type { DiffLine } from "#/lib/diff/parseUnifiedDiff.ts";
+import { unifiedCells } from "./unifiedCells.tsx";
 import styles from "./DiffRow.module.css";
 
 export function DiffRow({
@@ -35,37 +36,45 @@ export function DiffRow({
 			ref={ref}
 			style={style}
 		>
-			<td
-				className={styles.gutter}
-				data-testid="old-number"
-				data-fill={line.oldNumber === null ? undefined : line.type}
-			>
-				<LineNumber
-					anchor={anchor}
-					number={line.oldNumber}
-					onSelect={onSelectLine}
-				/>
-			</td>
-			<td
-				className={styles.gutter}
-				data-testid="new-number"
-				data-fill={line.newNumber === null ? undefined : line.type}
-			>
-				<LineNumber
-					anchor={anchor}
-					number={line.newNumber}
-					onSelect={onSelectLine}
-				/>
-			</td>
-			<td
-				className={styles.content}
-				data-change={line.type}
-				// highlightLine escapes everything it does not highlight.
-				// oxlint-disable-next-line react/no-danger -- the highlighter's output is markup by definition
-				dangerouslySetInnerHTML={{
-					__html: highlightLine(line.content, language, change) || " ",
-				}}
-			/>
+			{unifiedCells({
+				oldNumber: (gutter) => (
+					<td
+						className={gutter}
+						data-testid="old-number"
+						data-fill={line.oldNumber === null ? undefined : line.type}
+					>
+						<LineNumber
+							anchor={anchor}
+							number={line.oldNumber}
+							onSelect={onSelectLine}
+						/>
+					</td>
+				),
+				newNumber: (gutter) => (
+					<td
+						className={gutter}
+						data-testid="new-number"
+						data-fill={line.newNumber === null ? undefined : line.type}
+					>
+						<LineNumber
+							anchor={anchor}
+							number={line.newNumber}
+							onSelect={onSelectLine}
+						/>
+					</td>
+				),
+				content: (content) => (
+					<td
+						className={content}
+						data-change={line.type}
+						// highlightLine escapes everything it does not highlight.
+						// oxlint-disable-next-line react/no-danger -- the highlighter's output is markup by definition
+						dangerouslySetInnerHTML={{
+							__html: highlightLine(line.content, language, change) || " ",
+						}}
+					/>
+				),
+			})}
 		</tr>
 	);
 }
