@@ -4,14 +4,11 @@ import { useHighlightTheme } from "#/components/diff/useHighlightTheme.ts";
 import type { ViewedFiles } from "#/components/review/useViewedFiles.ts";
 import { useFileNavigation } from "#/components/workspace/useFileNavigation.ts";
 import type { LineLink } from "#/components/workspace/useLineLink.ts";
+import { useReviewFilter } from "#/components/workspace/useReviewFilter.ts";
 import type { ViewerSettings } from "#/components/workspace/useViewerSettings.ts";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import type { DiffSessionState } from "#/lib/session/diffSession.ts";
-import {
-	filesToReview,
-	summarizeTree,
-	type TreeSummary,
-} from "#/lib/session/tree.ts";
+import { summarizeTree, type TreeSummary } from "#/lib/session/tree.ts";
 import { uploadSession } from "#/lib/session/uploadSession.ts";
 
 export type UploadWorkspaceState = ReturnType<typeof useUploadWorkspace>;
@@ -21,10 +18,9 @@ export function useUploadWorkspace(
 	viewer: ViewerSettings,
 ) {
 	const highlight = useHighlightTheme();
-	const changed = filesToReview(session.tree, {
-		hideTests: viewer.hideTests.value,
-	});
 	const openPath = session.file?.path ?? "";
+	const reviewFilter = useReviewFilter(session.tree, openPath);
+	const changed = reviewFilter.files;
 	const shown = useFileModel(session.key, session.file, viewer.split.value);
 	const summary = shownSummary(session);
 	const review = useViewedInMemory();
@@ -48,6 +44,7 @@ export function useUploadWorkspace(
 		session,
 		viewer,
 		highlight,
+		reviewFilter,
 		changed,
 		shown,
 		summary,

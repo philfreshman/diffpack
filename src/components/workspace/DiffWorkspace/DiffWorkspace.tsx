@@ -30,7 +30,7 @@ import styles from "./DiffWorkspace.module.css";
 
 export function DiffWorkspace({ slug }: { slug: DiffSlug }) {
 	const workspace = useWorkspace(slug);
-	const { session, links, files, review, viewer, versionsFailure, pane } =
+	const { session, links, files, review, reviewFilter, versionsFailure, pane } =
 		workspace;
 
 	return (
@@ -49,7 +49,7 @@ export function DiffWorkspace({ slug }: { slug: DiffSlug }) {
 					selectedPath={files.selectedPath}
 					onOpenFile={files.showFile}
 					viewedPaths={review.viewed}
-					hideTests={viewer.hideTests}
+					hideTests={reviewFilter.hideTests}
 				/>
 			}
 		>
