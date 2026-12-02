@@ -63,6 +63,7 @@ export function StreamRows({
 			className={`${styles.rows} hljs`}
 			data-layout={model.split ? "split" : "unified"}
 			data-signs={display.showSigns ? "" : undefined}
+			data-test-file={model.isTest ? "" : undefined}
 			data-syntax={highlightAppearance(display.highlightTheme) ?? undefined}
 			ref={bodyRef}
 			style={

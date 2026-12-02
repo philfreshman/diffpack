@@ -1,7 +1,7 @@
 import type { Rgb } from "#/lib/diff/colour.ts";
 import type { HighlightAppearance } from "#/lib/diff/highlightThemes.ts";
 
-export type ChangeSide = "added" | "removed";
+export type ChangeSide = "added" | "removed" | "test-added";
 
 export interface EmphasisInput {
 	side: ChangeSide;
@@ -17,10 +17,12 @@ export const ROW_SURFACES: Record<HighlightAppearance, SideColours> = {
 	light: {
 		added: { r: 0xe6, g: 0xff, b: 0xec },
 		removed: { r: 0xff, g: 0xee, b: 0xf0 },
+		"test-added": { r: 0xdd, g: 0xf4, b: 0xff },
 	},
 	dark: {
 		added: { r: 0x23, g: 0x33, b: 0x29 },
 		removed: { r: 0x44, g: 0x2d, b: 0x30 },
+		"test-added": { r: 0x1c, g: 0x2b, b: 0x3d },
 	},
 };
 
@@ -28,11 +30,18 @@ export const DEFAULT_EMPHASIS: Record<HighlightAppearance, SideColours> = {
 	light: {
 		added: { r: 0xac, g: 0xf2, b: 0xbd },
 		removed: { r: 0xfd, g: 0xb8, b: 0xc0 },
+		"test-added": { r: 0x9f, g: 0xd4, b: 0xff },
 	},
 	dark: {
 		added: { r: 0x33, g: 0x6d, b: 0x43 },
 		removed: { r: 0x71, g: 0x32, b: 0x39 },
+		"test-added": { r: 0x2c, g: 0x57, b: 0x88 },
 	},
+};
+
+export const TEST_TINTS: Record<HighlightAppearance, Rgb> = {
+	light: { r: 0x09, g: 0x69, b: 0xda },
+	dark: { r: 0x58, g: 0xa6, b: 0xff },
 };
 
 const STRONGEST_MIX = 0.6;
@@ -58,6 +67,7 @@ interface HueRange {
 const SIDE_HUES: Record<ChangeSide, HueRange> = {
 	added: { from: 70, to: 170 },
 	removed: { from: 320, to: 30 },
+	"test-added": { from: 190, to: 250 },
 };
 
 const LUMINANCE_WEIGHTS = { r: 0.2126, g: 0.7152, b: 0.0722 };

@@ -107,7 +107,6 @@ test("marks each changed file with a coloured status file icon, and keeps names 
 	await expect(removedIcon).toHaveCSS("color", removedColour);
 	await expect(manifest.getByTestId("name")).toHaveCSS("color", foreground);
 	await expect(removed.getByTestId("name")).toHaveCSS("color", foreground);
-	await expect(manifest.getByTestId("added")).toHaveCount(0);
 });
 
 async function tokenColour(page: Page, token: string): Promise<string> {
@@ -231,40 +230,41 @@ test("an unchanged file, brought back by only modified, opens with every line un
 	await expect(view.locator("tr[data-type='removed']")).toHaveCount(0);
 });
 
-test("line counts, in the tree's menu, show how much each file changed, and are remembered", async ({
+test("line counts show how much each file changed from the first visit, and hiding them is remembered", async ({
 	page,
 }) => {
 	await page.goto(EXPRESS);
 	await ready(page);
 	const manifest = row(page, "package.json");
-	await openTreeOptions(page);
-	await expect(option(page, "Line counts")).toHaveAttribute(
-		"aria-pressed",
-		"false",
-	);
-
-	await option(page, "Line counts").click();
-
-	await expect(option(page, "Line counts")).toHaveAttribute(
-		"aria-pressed",
-		"true",
-	);
 	// Shape, not numbers: the counts come from the engine and real archives.
 	await expect(manifest.getByTestId("added")).toHaveText(/^\+\d+$/);
 	await expect(manifest.getByTestId("removed")).toHaveText(/^-\d+$/);
 	await expect(row(page, "lib").first().getByTestId("removed")).toHaveText(
 		/^-\d+$/,
 	);
+	await openTreeOptions(page);
+	await expect(option(page, "Line counts")).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
+
+	await option(page, "Line counts").click();
+
+	await expect(option(page, "Line counts")).toHaveAttribute(
+		"aria-pressed",
+		"false",
+	);
+	await expect(manifest.getByTestId("added")).toHaveCount(0);
 	expect(
 		await page.evaluate(
 			(key) => localStorage.getItem(key),
 			TREE_LINE_COUNTS.key,
 		),
-	).toBe("true");
+	).toBe("false");
 
 	await page.reload();
 	await ready(page);
-	await expect(manifest.getByTestId("added")).toHaveText(/^\+\d+$/);
+	await expect(manifest.getByTestId("added")).toHaveCount(0);
 });
 
 test("a folder opens and shuts on click, and stays shut", async ({ page }) => {
