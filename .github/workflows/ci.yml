@@ -19,7 +19,7 @@ env:
   # `@types/bun`; CI should not silently move ahead of either.
   # Renovate bumps both in the same weekly PR.
   # renovate: datasource=npm depName=bun
-  BUN_VERSION: 1.4.4
+  BUN_VERSION: 1.4.5
 
 jobs:
   changes:
@@ -193,7 +193,7 @@ jobs:
       # It fails instead, so a broken root or an ignore pattern that swallows
       # `src/` cannot pass unnoticed. A PR that changes no source file does not
       # trip it: the audit still analyses the project.
-      - uses: fallow-rs/fallow@8cc305d74aeb77b7ab316388f8ab41cce20a394f # v3.43.1
+      - uses: fallow-rs/fallow@4c2eede9e2335822a275bf1bbd2a9023286d25a4 # v3.49.0
         with:
           command: audit
           gate: new-only
@@ -247,12 +247,12 @@ jobs:
           set -o pipefail
           bun run --silent check:coverage-gaps | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - uses: fallow-rs/fallow@8cc305d74aeb77b7ab316388f8ab41cce20a394f # v3.43.1
+      - uses: fallow-rs/fallow@4c2eede9e2335822a275bf1bbd2a9023286d25a4 # v3.49.0
         if: ${{ !cancelled() }}
         with:
           format: sarif
 
-      - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: ${{ !cancelled() }}
         with:
           sarif_file: fallow-results.sarif
@@ -288,7 +288,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       # `fail-on-empty-analysis`: see the PR gate above.
-      - uses: fallow-rs/fallow@8cc305d74aeb77b7ab316388f8ab41cce20a394f # v3.43.1
+      - uses: fallow-rs/fallow@4c2eede9e2335822a275bf1bbd2a9023286d25a4 # v3.49.0
         with:
           fail-on-empty-analysis: true
 
@@ -338,12 +338,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: bunx fallow health --format github-summary >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: fallow-rs/fallow@8cc305d74aeb77b7ab316388f8ab41cce20a394f # v3.43.1
+      - uses: fallow-rs/fallow@4c2eede9e2335822a275bf1bbd2a9023286d25a4 # v3.49.0
         if: ${{ !cancelled() }}
         with:
           format: sarif
 
-      - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: ${{ !cancelled() }}
         with:
           sarif_file: fallow-results.sarif
