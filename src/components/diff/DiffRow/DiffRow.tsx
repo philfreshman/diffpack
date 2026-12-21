@@ -32,6 +32,7 @@ export function DiffRow({
 			className={styles.row}
 			data-index={index}
 			data-selected={selected ? "" : undefined}
+			data-test-code={line.isTest ? "" : undefined}
 			data-type={line.type}
 			ref={ref}
 			style={style}

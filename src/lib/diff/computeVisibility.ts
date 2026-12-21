@@ -7,6 +7,7 @@ export type DiffRow =
 			start: number;
 			end: number;
 			count: number;
+			hiddenTestLines: number;
 			expanders: Expander[];
 	  };
 
@@ -22,6 +23,7 @@ export interface Expander extends LineRange {
 export interface DiffView {
 	expanded: ReadonlySet<number>;
 	expandAll: boolean;
+	hideTests?: boolean;
 }
 
 export const CONTEXT_LINES = 3;
@@ -43,6 +45,7 @@ export function computeVisibility(
 			start: foldStart,
 			end,
 			count: end - foldStart + 1,
+			hiddenTestLines: countTestLines(lines, foldStart, end),
 			expanders: expandersFor(foldStart, end, lines.length),
 		});
 		foldStart = null;
@@ -69,21 +72,45 @@ function visibleFlags(lines: DiffLine[], view: DiffView): boolean[] {
 		return new Array<boolean>(lines.length).fill(true);
 	}
 
-	const shown = new Array<boolean>(lines.length).fill(false);
+	const nearChange = flagsAroundChanges(lines, view);
+
+	// A line revealed by hand brings no context, or a click would reveal more than it offered.
+	return lines.map(
+		(line, index) =>
+			view.expanded.has(index) ||
+			(nearChange[index] === true && !isHiddenTest(line, view)),
+	);
+}
+
+function flagsAroundChanges(
+	lines: readonly DiffLine[],
+	view: DiffView,
+): boolean[] {
+	const near = new Array<boolean>(lines.length).fill(false);
 
 	for (const [index, line] of lines.entries()) {
-		// A line revealed by hand brings no context, or a click would reveal more than it offered.
-		if (view.expanded.has(index)) shown[index] = true;
-		if (line.type === "unchanged") continue;
+		if (line.type === "unchanged" || isHiddenTest(line, view)) continue;
 
-		shown[index] = true;
-		for (let step = 1; step <= CONTEXT_LINES; step++) {
-			if (index - step >= 0) shown[index - step] = true;
-			if (index + step < lines.length) shown[index + step] = true;
-		}
+		near.fill(
+			true,
+			Math.max(0, index - CONTEXT_LINES),
+			index + CONTEXT_LINES + 1,
+		);
 	}
 
-	return shown;
+	return near;
+}
+
+function isHiddenTest(line: DiffLine, view: DiffView): boolean {
+	return view.hideTests === true && line.isTest === true;
+}
+
+function countTestLines(
+	lines: readonly DiffLine[],
+	start: number,
+	end: number,
+): number {
+	return lines.slice(start, end + 1).filter((line) => line.isTest).length;
 }
 
 // A fold touching the top or bottom only opens whole: a partial reveal would leave a sliver at the edge.

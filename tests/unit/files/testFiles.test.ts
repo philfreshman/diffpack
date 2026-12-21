@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { isTestFile } from "#/lib/files/testFiles.ts";
+import { isTestEntry, isTestFile } from "#/lib/files/testFiles.ts";
 
 describe("isTestFile, by the folder a file is in", () => {
 	test.each([
@@ -66,5 +66,16 @@ describe("isTestFile, by the name of the file", () => {
 		"go.test.mod",
 	])("%s is not", (path) => {
 		expect(isTestFile(path)).toBe(false);
+	});
+});
+
+describe("isTestEntry", () => {
+	test("is a file the engine found to be all test code, whatever its name", () => {
+		expect(isTestEntry({ path: "src/naive.rs", testOnly: true })).toBe(true);
+		expect(isTestEntry({ path: "src/naive.rs" })).toBe(false);
+	});
+
+	test("is still a file the path rule matches", () => {
+		expect(isTestEntry({ path: "router_test.go" })).toBe(true);
 	});
 });

@@ -60,10 +60,17 @@ export function CollapsedRow({
 				)}
 				<span
 					className={hasBothWaysExpander ? undefined : styles.text}
-				>{`@@ Collapsed ${fold.count} lines @@`}</span>
+				>{`@@ ${foldLabel(fold)} @@`}</span>
 			</td>
 		</tr>
 	);
+}
+
+function foldLabel({ count, hiddenTestLines }: Fold): string {
+	const collapsed = `Collapsed ${count} lines`;
+	if (hiddenTestLines === 0) return collapsed;
+
+	return `${collapsed}, ${hiddenTestLines} changed in tests`;
 }
 
 function ExpandButton({

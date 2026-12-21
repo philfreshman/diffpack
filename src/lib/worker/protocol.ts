@@ -17,12 +17,14 @@ export type DiffFileEntry = {
 	status: DiffStatus;
 	added?: number;
 	removed?: number;
+	testOnly?: boolean;
 	children?: DiffFileEntry[];
 };
 
 export type FileDiff = {
 	data: string;
 	isDiff: boolean;
+	testLines?: number[];
 };
 
 export type DiffRequest = {

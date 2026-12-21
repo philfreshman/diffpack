@@ -108,6 +108,7 @@ function streamOf({
 	files,
 	changed,
 	review,
+	reviewFilter,
 	links,
 	viewer,
 }: Workspace): StreamProps {
@@ -124,6 +125,7 @@ function streamOf({
 		onSelectFile: files.pickStreamFile,
 		onSelectLine: links.selectStreamLine,
 		split: viewer.split.value,
+		hideTests: reviewFilter.hideTests.value,
 	};
 }
 

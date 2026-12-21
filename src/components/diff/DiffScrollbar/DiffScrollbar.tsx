@@ -60,6 +60,7 @@ export function DiffScrollbar({
 				<span
 					className={styles.marker}
 					data-testid="diff-marker"
+					data-test-code={marker.isTest ? "" : undefined}
 					data-type={marker.type}
 					key={`${marker.type}-${marker.start}`}
 					style={{

@@ -1,6 +1,10 @@
 import { useState } from "react";
 import type { LineRange } from "#/lib/diff/computeVisibility.ts";
-import { type FileModel, fileModel } from "#/lib/diff/fileModel.ts";
+import {
+	type FileModel,
+	fileModel,
+	type RowLayout,
+} from "#/lib/diff/fileModel.ts";
 import {
 	emptyMemory,
 	fileView,
@@ -23,13 +27,13 @@ export interface CardModel {
 export function useCardModel(
 	path: string,
 	load: FileLoad,
-	split: boolean,
+	layout: RowLayout,
 ): CardModel {
 	const [memory, setMemory] = useState(emptyMemory);
 	const [largeAccepted, setLargeAccepted] = useState(false);
 	const model =
 		load.state === "ready"
-			? fileModel(load.file, fileView(memory, path), split)
+			? fileModel(load.file, fileView(memory, path), layout)
 			: null;
 
 	return {
