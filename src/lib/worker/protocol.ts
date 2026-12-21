@@ -17,6 +17,7 @@ export type DiffFileEntry = {
 	status: DiffStatus;
 	added?: number;
 	removed?: number;
+	testOnly?: boolean;
 	children?: DiffFileEntry[];
 };
 

@@ -16,7 +16,7 @@ import {
 	type RowSpan,
 } from "#/lib/diff/scrollbar.ts";
 import type { FileView } from "#/lib/diff/viewMemory.ts";
-import { isTestFile } from "#/lib/files/testFiles.ts";
+import { isTestEntry, type JudgedFile } from "#/lib/files/testFiles.ts";
 import type { FileDiff } from "#/lib/worker/protocol.ts";
 
 export interface ParsedFile {
@@ -38,14 +38,15 @@ export interface FileModel extends ParsedFile {
 	markers(spans: readonly RowSpan[]): Marker[];
 }
 
-export function parseFile(path: string, diff: FileDiff): ParsedFile {
+export function parseFile(file: JudgedFile, diff: FileDiff): ParsedFile {
+	const { path } = file;
 	const lines = parseUnifiedDiff(diff);
 
 	return {
 		path,
 		lines,
 		language: detectLanguage(path, lines),
-		isTest: isTestFile(path),
+		isTest: isTestEntry(file),
 		changes: inlineChanges(lines),
 	};
 }
