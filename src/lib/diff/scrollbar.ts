@@ -1,4 +1,9 @@
-import { type Change, type LaidOutRow, rowChange } from "#/lib/diff/changes.ts";
+import {
+	addsTestCode,
+	type Change,
+	type LaidOutRow,
+	rowChange,
+} from "#/lib/diff/changes.ts";
 
 export interface Viewport {
 	scrollTop: number;
@@ -69,6 +74,7 @@ function scrollForThumbTop(
 /** `start` and `end` are fractions of the file height: `0` is the top, `1` the bottom. */
 export interface Marker {
 	type: Change;
+	isTest: boolean;
 	start: number;
 	end: number;
 }
@@ -98,12 +104,18 @@ export function changeMarkers(
 			return;
 		}
 
-		if (open && open.type === type) {
+		const isTest = addsTestCode(row);
+		if (open && open.type === type && open.isTest === isTest) {
 			open.end = span.end / height;
 			return;
 		}
 
-		open = { type, start: span.start / height, end: span.end / height };
+		open = {
+			type,
+			isTest,
+			start: span.start / height,
+			end: span.end / height,
+		};
 		markers.push(open);
 	});
 

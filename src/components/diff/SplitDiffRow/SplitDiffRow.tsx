@@ -76,7 +76,11 @@ function Half({
 
 	return splitHalf(side, {
 		frame: (frame, cells) => (
-			<td {...frame} data-type={line?.type ?? "none"}>
+			<td
+				{...frame}
+				data-test-code={line?.isTest ? "" : undefined}
+				data-type={line?.type ?? "none"}
+			>
 				{cells}
 			</td>
 		),

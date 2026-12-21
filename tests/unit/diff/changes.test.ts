@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { rowChange } from "#/lib/diff/changes.ts";
+import { addsTestCode, rowChange } from "#/lib/diff/changes.ts";
 import type { DiffRow } from "#/lib/diff/computeVisibility.ts";
 import type { SplitRow } from "#/lib/diff/pairSplitRows.ts";
 import type { DiffLine } from "#/lib/diff/parseUnifiedDiff.ts";
@@ -53,5 +53,35 @@ describe("rowChange", () => {
 			"added",
 			null,
 		]);
+	});
+});
+
+describe("addsTestCode", () => {
+	const testLine = (type: DiffLine["type"]): DiffLine => ({
+		...line(type),
+		isTest: true,
+	});
+	const row = (changed: DiffLine): DiffRow => ({
+		kind: "line",
+		index: 0,
+		line: changed,
+	});
+
+	test("is true only of an added line that is test code", () => {
+		expect(addsTestCode(row(testLine("added")))).toBe(true);
+		expect(addsTestCode(row(testLine("removed")))).toBe(false);
+		expect(addsTestCode(row(line("added")))).toBe(false);
+		expect(addsTestCode(fold)).toBe(false);
+	});
+
+	test("reads the new side of a split row", () => {
+		const pair = (left: DiffLine, right: DiffLine): SplitRow => ({
+			kind: "pair",
+			left: { index: 0, line: left },
+			right: { index: 1, line: right },
+		});
+
+		expect(addsTestCode(pair(line("removed"), testLine("added")))).toBe(true);
+		expect(addsTestCode(pair(testLine("removed"), line("added")))).toBe(false);
 	});
 });

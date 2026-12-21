@@ -24,6 +24,7 @@ export type DiffFileEntry = {
 export type FileDiff = {
 	data: string;
 	isDiff: boolean;
+	testLines?: number[];
 };
 
 export type DiffRequest = {
