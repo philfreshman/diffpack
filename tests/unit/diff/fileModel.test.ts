@@ -45,6 +45,9 @@ const [REPLACED = 0] = DIFFERENCES;
 const FOLDED = fileView(emptyMemory(), PATH);
 const EXPANDED = fileView(withExpandAll(emptyMemory(), PATH, true), PATH);
 
+const UNIFIED = { split: false, hideTests: false };
+const SPLIT = { split: true, hideTests: false };
+
 const VIEWS: [string, FileView, boolean][] = [
 	["folded", FOLDED, false],
 	["folded and split", FOLDED, true],
@@ -75,7 +78,7 @@ function evenSpans(model: FileModel): RowSpan[] {
 }
 
 describe.each(VIEWS)("%s", (_, view, split) => {
-	const model = fileModel(FILE, view, split);
+	const model = fileModel(FILE, view, { split, hideTests: false });
 
 	test("counts exactly the differences the arrows stop at", () => {
 		expect(model.differences).toBe(stops(model).length);
@@ -98,7 +101,7 @@ describe.each(VIEWS)("%s", (_, view, split) => {
 });
 
 describe("stepping through the differences", () => {
-	const model = fileModel(FILE, FOLDED, false);
+	const model = fileModel(FILE, FOLDED, UNIFIED);
 	const [first = 0, second = 0, last = 0] = stops(model);
 
 	test("goes to the next difference below the row the reader is on", () => {
@@ -121,7 +124,7 @@ describe("stepping through the differences", () => {
 		const unchanged = fileModel(
 			parseFile({ path: "README.md" }, { isDiff: false, data: "one\ntwo" }),
 			FOLDED,
-			false,
+			UNIFIED,
 		);
 
 		expect(unchanged.differences).toBe(0);
@@ -131,8 +134,8 @@ describe("stepping through the differences", () => {
 
 describe("expanding and folding the whole file", () => {
 	test("moves the stops to where the differences now are", () => {
-		const folded = fileModel(FILE, FOLDED, false);
-		const expanded = fileModel(FILE, EXPANDED, false);
+		const folded = fileModel(FILE, FOLDED, UNIFIED);
+		const expanded = fileModel(FILE, EXPANDED, UNIFIED);
 
 		expect(stops(expanded)).toEqual(DIFFERENCES);
 		expect(stops(folded)).not.toEqual(stops(expanded));
@@ -143,15 +146,15 @@ describe("expanding and folding the whole file", () => {
 		const opened = withExpandAll(emptyMemory(), PATH, true);
 		const refolded = withExpandAll(opened, PATH, false);
 
-		expect(stops(fileModel(FILE, fileView(refolded, PATH), false))).toEqual(
-			stops(fileModel(FILE, FOLDED, false)),
+		expect(stops(fileModel(FILE, fileView(refolded, PATH), UNIFIED))).toEqual(
+			stops(fileModel(FILE, FOLDED, UNIFIED)),
 		);
 	});
 });
 
 describe("opening a fold", () => {
 	test("moves the stops below it down, and leaves the ones above", () => {
-		const folded = fileModel(FILE, FOLDED, false);
+		const folded = fileModel(FILE, FOLDED, UNIFIED);
 		const fold = folded.rows.find(
 			(row) => row.kind === "collapsed" && row.start > REPLACED,
 		);
@@ -161,7 +164,7 @@ describe("opening a fold", () => {
 			start: fold.start,
 			end: fold.end,
 		});
-		const opened = fileModel(FILE, fileView(memory, PATH), false);
+		const opened = fileModel(FILE, fileView(memory, PATH), UNIFIED);
 
 		// One fold row became one row per line it held.
 		const [above = 0, ...below] = stops(folded);
@@ -175,8 +178,8 @@ describe("opening a fold", () => {
 
 describe("switching to split view", () => {
 	test("sets a replacement's two sides opposite each other, as one stop", () => {
-		const unified = fileModel(FILE, FOLDED, false);
-		const split = fileModel(FILE, FOLDED, true);
+		const unified = fileModel(FILE, FOLDED, UNIFIED);
+		const split = fileModel(FILE, FOLDED, SPLIT);
 		const changes = (model: FileModel) =>
 			model.rows.map(rowChange).filter((change) => change !== null);
 
@@ -198,7 +201,7 @@ describe("parseFile, telling test files apart", () => {
 		const model = fileModel(
 			parseFile({ path: "test/parse.js" }, UNCHANGED),
 			FOLDED,
-			true,
+			SPLIT,
 		);
 
 		expect(model.isTest).toBe(true);
@@ -207,10 +210,34 @@ describe("parseFile, telling test files apart", () => {
 	test("leaves product code unmarked", () => {
 		expect(parseFile({ path: "lib/parse.js" }, UNCHANGED).isTest).toBe(false);
 	});
+});
 
-	test("marks a file the engine found to be all test code", () => {
-		const file = { path: "src/checks.rs", testOnly: true };
+describe("fileModel, hiding test code inside a file", () => {
+	const DIFF = {
+		isDiff: true,
+		data: [
+			"--- from/src/lib.rs",
+			"+++ to/src/lib.rs",
+			"+ fn product() {}",
+			...untouched(20, 1),
+			"+ #[test]",
+			"+ fn checks() {}",
+		].join("\n"),
+		testLines: [21, 22],
+	};
+	const HIDING = { split: false, hideTests: true };
 
-		expect(parseFile(file, UNCHANGED).isTest).toBe(true);
+	test("the arrows step past the tests it folds away", () => {
+		const file = parseFile({ path: "src/lib.rs" }, DIFF);
+
+		expect(fileModel(file, FOLDED, UNIFIED).differences).toBe(2);
+		expect(fileModel(file, FOLDED, HIDING).differences).toBe(1);
+	});
+
+	test("a test file opened on purpose is shown in full", () => {
+		const file = parseFile({ path: "src/checks.rs", testOnly: true }, DIFF);
+
+		expect(file.isTest).toBe(true);
+		expect(fileModel(file, FOLDED, HIDING).differences).toBe(2);
 	});
 });

@@ -1,6 +1,11 @@
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import type { LineRange } from "#/lib/diff/computeVisibility.ts";
-import { type FileModel, fileModel, parseFile } from "#/lib/diff/fileModel.ts";
+import {
+	type FileModel,
+	fileModel,
+	parseFile,
+	type RowLayout,
+} from "#/lib/diff/fileModel.ts";
 import {
 	emptyMemory,
 	fileView,
@@ -29,7 +34,7 @@ export interface FileModelControls extends FileModel {
 export function useFileModel(
 	comparisonKey: string | null,
 	open: OpenFile | null,
-	split: boolean,
+	{ split, hideTests }: RowLayout,
 ): FileModelControls | null {
 	const shown = useShownFile(open);
 	const { view, reveal, setExpandAll, rememberScroll } = useFileMemory(
@@ -40,8 +45,8 @@ export function useFileModel(
 
 	const file = useMemo(() => shown && parseFile(shown, shown.diff), [shown]);
 	const model = useMemo(
-		() => file && fileModel(file, view, split),
-		[file, view, split],
+		() => file && fileModel(file, view, { split, hideTests }),
+		[file, view, split, hideTests],
 	);
 
 	const stepDifference = useCallback(

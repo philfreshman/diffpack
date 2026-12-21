@@ -52,7 +52,10 @@ export function useWorkspace(slug: DiffSlug) {
 
 	const lineLink = useLineLink(adapter, slug);
 	// What is on screen, not what was last asked for: it lags while the blur shows.
-	const shown = useFileModel(session.key, session.file, viewer.split.value);
+	const shown = useFileModel(session.key, session.file, {
+		split: viewer.split.value,
+		hideTests: reviewFilter.hideTests.value,
+	});
 
 	const versionsFailure = versions.error && failureOf(versions.error);
 	const progress = shownProgress(session, slug, vulnerabilities.scan.status);

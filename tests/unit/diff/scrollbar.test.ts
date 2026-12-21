@@ -132,6 +132,7 @@ describe("changeMarkers", () => {
 				start: 1,
 				end: 8,
 				count: 8,
+				hiddenTestLines: 0,
 				expanders: [],
 			},
 			{ kind: "line", index: 9, line: line("added") },
