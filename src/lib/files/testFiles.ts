@@ -18,6 +18,15 @@ const PYTHON_TEST_SUFFIX = "_test.py";
 const PYTHON_EXTENSION = ".py";
 const SCRIPT_TEST_SUFFIX = /\.(test|spec|test-d)\.[cm]?[jt]sx?$/;
 
+export interface JudgedFile {
+	path: string;
+	testOnly?: boolean | undefined;
+}
+
+export function isTestEntry({ path, testOnly }: JudgedFile): boolean {
+	return testOnly === true || isTestFile(path);
+}
+
 export function isTestFile(path: string): boolean {
 	const segments = path.split("/");
 	const name = segments.pop() ?? "";

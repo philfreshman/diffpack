@@ -21,7 +21,10 @@ export function useUploadWorkspace(
 	const openPath = session.file?.path ?? "";
 	const reviewFilter = useReviewFilter(session.tree, openPath);
 	const changed = reviewFilter.files;
-	const shown = useFileModel(session.key, session.file, viewer.split.value);
+	const shown = useFileModel(session.key, session.file, {
+		split: viewer.split.value,
+		hideTests: reviewFilter.hideTests.value,
+	});
 	const summary = shownSummary(session);
 	const review = useViewedInMemory();
 	const lineLink = useLineSelection(openPath);

@@ -341,7 +341,8 @@
 	--color-test: #58a6ff;
 }
 
-[data-test-file] > * {
+[data-test-file] > *,
+[data-test-code] {
 	--color-added: var(--color-test);
 	--color-added-surface: var(--color-test-added-surface);
 	--color-added-gutter: var(--color-test-added-gutter);

@@ -32,6 +32,7 @@ export interface OpenFile extends ShownFailure {
 	path: string;
 	status: "loading" | "ready" | "error";
 	diff: FileDiff | null;
+	testOnly?: boolean | undefined;
 }
 
 export interface DiffSessionState extends ShownFailure {
@@ -210,7 +211,13 @@ async function openNamedFile<C extends AnyComparison>(
 	try {
 		const diff = await source.getFile(comparison, entry.path, entry.oldPath);
 		if (!stillOpen()) return;
-		showFile(store, { path, status: "ready", diff, ...NO_FAILURE });
+		showFile(store, {
+			path,
+			status: "ready",
+			diff,
+			testOnly: entry.testOnly,
+			...NO_FAILURE,
+		});
 	} catch (error) {
 		if (!stillOpen()) return;
 		showFile(store, {

@@ -8,6 +8,7 @@ import {
 import type { StreamLayoutRefs } from "#/components/review/StreamRows/useStreamVirtualizer.ts";
 import { Button } from "#/components/ui/Button/Button.tsx";
 import { Spinner } from "#/components/ui/Spinner/Spinner.tsx";
+import type { RowLayout } from "#/lib/diff/fileModel.ts";
 import type { LineAnchor } from "#/lib/diff/lineAnchor.ts";
 import { estimatedRows } from "#/lib/review/fileStream.ts";
 import type { DiffFileEntry } from "#/lib/worker/protocol.ts";
@@ -26,7 +27,7 @@ export interface FileCardProps {
 	entry: DiffFileEntry;
 	index: number;
 	layout: StreamLayoutRefs;
-	display: RowDisplay & { split: boolean };
+	display: RowDisplay & RowLayout;
 	reading: StreamReading;
 	viewed: boolean;
 	onViewedChange: (viewed: boolean) => void;
@@ -56,7 +57,7 @@ export function FileCard({
 		open,
 		near,
 	});
-	const card = useCardModel(entry.path, load, display.split);
+	const card = useCardModel(entry.path, load, display);
 
 	function changeOpen(next: boolean) {
 		if (!next) onCollapse();

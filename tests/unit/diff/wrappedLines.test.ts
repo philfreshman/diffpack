@@ -113,6 +113,7 @@ describe("rowLines", () => {
 			start: 0,
 			end: 40,
 			count: 40,
+			hiddenTestLines: 0,
 			expanders: [],
 		};
 		const lines = rowLines([fold], 10);

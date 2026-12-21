@@ -22,6 +22,7 @@ function fold(start: number, end: number): DiffRow {
 		start,
 		end,
 		count: end - start + 1,
+		hiddenTestLines: 0,
 		expanders: [],
 	};
 }

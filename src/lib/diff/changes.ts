@@ -17,6 +17,16 @@ export function rowChange(row: LaidOutRow): Change | null {
 	return left ?? right;
 }
 
+export function addsTestCode(row: LaidOutRow): boolean {
+	const line = row.kind === "pair" ? row.right?.line : lineOf(row);
+
+	return line?.type === "added" && line.isTest === true;
+}
+
+function lineOf(row: DiffRow): DiffLine | undefined {
+	return row.kind === "line" ? row.line : undefined;
+}
+
 function lineChange(line: DiffLine | undefined): Change | null {
 	return !line || line.type === "unchanged" ? null : line.type;
 }

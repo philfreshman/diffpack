@@ -248,12 +248,14 @@ From the engine's text to rows on screen, all pure functions in `src/lib/diff/`:
 
 1. **`parseUnifiedDiff`**: engine output (`FileDiff { data, isDiff }`) → `DiffLine[]`. The engine
    emits every line, marked, with no `@@` hunks, so line numbers are counted here. The
-   `--- from/` / `+++ to/` headers are dropped.
+   `--- from/` / `+++ to/` headers are dropped. The rows the engine lists in `testLines` (Rust test
+   code) are marked `isTest`, which tints an added line blue.
 2. **`parseFile`** (`fileModel.ts`): lines plus the language, decided once per file, from the
    extension first and a sampled `highlightAuto` otherwise.
 3. **`computeVisibility`**: lines plus the reader's `DiffView` (lines opened by hand,
    expand-all) → `DiffRow[]`: changes, 3 lines of context, and a `collapsed` fold for every
    other run. Each fold carries its `Expander`s and their ranges, so the button does no arithmetic.
+   With Hide tests on, changed test lines fold too, unless the whole file is a test.
 4. **`pairSplitRows`**: in split view, the same rows as `SplitRow[]`, with a run of removals set
    opposite the additions that replaced it.
 5. **`fileModel`**: all of the above for one view, plus `differences`, the stops the toolbar
