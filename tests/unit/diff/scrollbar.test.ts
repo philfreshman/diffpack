@@ -102,7 +102,7 @@ describe("changeMarkers", () => {
 		const rows = unified(["unchanged", "added", "added", "unchanged"]);
 
 		expect(changeMarkers(rows, evenSpans(4))).toEqual([
-			{ type: "added", start: 0.25, end: 0.75 },
+			{ type: "added", isTest: false, start: 0.25, end: 0.75 },
 		]);
 	});
 	test("marks a replaced line in split view as one change, not two", () => {
@@ -120,20 +120,26 @@ describe("changeMarkers", () => {
 		];
 
 		expect(changeMarkers(rows, evenSpans(2))).toEqual([
-			{ type: "modified", start: 0, end: 0.5 },
+			{ type: "modified", isTest: false, start: 0, end: 0.5 },
 		]);
 	});
 
 	test("does not join two changes across the fold between them", () => {
 		const rows: DiffRow[] = [
 			{ kind: "line", index: 0, line: line("added") },
-			{ kind: "collapsed", start: 1, end: 8, count: 8, expanders: [] },
+			{
+				kind: "collapsed",
+				start: 1,
+				end: 8,
+				count: 8,
+				expanders: [],
+			},
 			{ kind: "line", index: 9, line: line("added") },
 		];
 
 		expect(changeMarkers(rows, evenSpans(3))).toEqual([
-			{ type: "added", start: 0, end: 1 / 3 },
-			{ type: "added", start: 2 / 3, end: 1 },
+			{ type: "added", isTest: false, start: 0, end: 1 / 3 },
+			{ type: "added", isTest: false, start: 2 / 3, end: 1 },
 		]);
 	});
 
@@ -145,7 +151,7 @@ describe("changeMarkers", () => {
 		];
 
 		expect(changeMarkers(rows, spans)).toEqual([
-			{ type: "added", start: 0.75, end: 1 },
+			{ type: "added", isTest: false, start: 0.75, end: 1 },
 		]);
 	});
 
@@ -154,5 +160,21 @@ describe("changeMarkers", () => {
 		expect(changeMarkers(unified(["added"]), [{ start: 0, end: 0 }])).toEqual(
 			[],
 		);
+	});
+});
+
+describe("changeMarkers, telling test code apart", () => {
+	test("gives added test lines a band of their own", () => {
+		const [product, checks] = unified(["added", "added"]);
+		if (checks?.kind !== "line" || !product) throw new Error("no rows");
+		const rows = [
+			product,
+			{ ...checks, line: { ...checks.line, isTest: true } },
+		];
+
+		expect(changeMarkers(rows, evenSpans(2))).toEqual([
+			{ type: "added", isTest: false, start: 0, end: 0.5 },
+			{ type: "added", isTest: true, start: 0.5, end: 1 },
+		]);
 	});
 });

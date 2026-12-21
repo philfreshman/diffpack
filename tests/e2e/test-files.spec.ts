@@ -102,6 +102,8 @@ test("hide tests takes them out of the tree and the all-files list, and is remem
 
 const BASE64 = "/crates/base64/0.21.7/0.22.0";
 const RUST_TEST_ONLY_FILE = "src/engine/naive.rs";
+const RUST_SOURCE_FILE = "src/lib.rs";
+const HEX = "/crates/hex/0.4.2/0.4.3";
 
 test("marks a Rust file that is all test code, whatever its name", async ({
 	page,
@@ -118,4 +120,23 @@ test("marks a Rust file that is all test code, whatever its name", async ({
 	await expect(
 		treeFile(page, RUST_TEST_ONLY_FILE).getByTestId("test-mark"),
 	).toBeVisible();
+});
+
+test("tints the test code inside a Rust source file", async ({ page }) => {
+	await page.addInitScript((key) => {
+		localStorage.setItem(key, "light");
+	}, THEME_SELECTION.key);
+	await ready(page, `${HEX}/${RUST_SOURCE_FILE}`);
+	const viewer = page.getByTestId("diff-view");
+	await expect(viewer).toHaveAttribute("data-path", RUST_SOURCE_FILE, ENGINE);
+	await expect(viewer).not.toHaveAttribute("data-test-file");
+
+	await page.getByTestId("diff-scroller").evaluate((scroller) => {
+		scroller.scrollTop = scroller.scrollHeight;
+	});
+	const addedTestRow = viewer.locator("tr[data-test-code][data-type='added']");
+	await expect(addedTestRow.first()).toHaveCSS(
+		"background-color",
+		LIGHT_TEST_ADDED_SURFACE,
+	);
 });
