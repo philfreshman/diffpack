@@ -63,5 +63,5 @@ function outcomeOf(entry: DiffFileEntry, read: FileRead): LoadOutcome {
 		return { state: "error", message: failureOf(read.reason).message };
 	}
 
-	return { state: "ready", file: parseFile(entry.path, read.value) };
+	return { state: "ready", file: parseFile(entry, read.value) };
 }

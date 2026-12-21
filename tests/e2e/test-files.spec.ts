@@ -99,3 +99,23 @@ test("hide tests takes them out of the tree and the all-files list, and is remem
 		cards(page).and(page.locator(`[data-path="${TEST_FILE}"]`)),
 	).toHaveCount(1);
 });
+
+const BASE64 = "/crates/base64/0.21.7/0.22.0";
+const RUST_TEST_ONLY_FILE = "src/engine/naive.rs";
+
+test("marks a Rust file that is all test code, whatever its name", async ({
+	page,
+}) => {
+	await ready(page, `${BASE64}/${RUST_TEST_ONLY_FILE}`);
+	const viewer = page.getByTestId("diff-view");
+	await expect(viewer).toHaveAttribute(
+		"data-path",
+		RUST_TEST_ONLY_FILE,
+		ENGINE,
+	);
+
+	await expect(viewer).toHaveAttribute("data-test-file");
+	await expect(
+		treeFile(page, RUST_TEST_ONLY_FILE).getByTestId("test-mark"),
+	).toBeVisible();
+});

@@ -38,10 +38,7 @@ export function useFileModel(
 	);
 	const viewport = useRef<DiffViewHandle>(null);
 
-	const file = useMemo(
-		() => shown && parseFile(shown.path, shown.diff),
-		[shown],
-	);
+	const file = useMemo(() => shown && parseFile(shown, shown.diff), [shown]);
 	const model = useMemo(
 		() => file && fileModel(file, view, split),
 		[file, view, split],

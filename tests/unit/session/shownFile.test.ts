@@ -25,6 +25,18 @@ describe("shownFile", () => {
 		).toEqual(MANIFEST);
 	});
 
+	test("carries over that the file is all test code", () => {
+		const shown = shownFile(null, {
+			path: "src/naive.rs",
+			status: "ready",
+			diff: MANIFEST.diff,
+			testOnly: true,
+			...NO_FAILURE,
+		});
+
+		expect(shown?.testOnly).toBe(true);
+	});
+
 	test("keeps the file being read while the next one is fetched", () => {
 		expect(shownFile(MANIFEST, opening("lib/view.js"))).toEqual(MANIFEST);
 	});

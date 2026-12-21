@@ -132,6 +132,15 @@ describe("visibleRows, hiding tests", () => {
 		expect(rows).toEqual(["src", "src/lib.rs", "Cargo.toml"]);
 	});
 
+	test("leaves out a file the engine found to be all test code", () => {
+		const tree = directory("", "modified", [
+			{ ...file("naive.rs", "modified"), testOnly: true },
+			file("lib.rs", "modified"),
+		]);
+
+		expect(pathsShown(tree, { hideTests: true })).toEqual(["lib.rs"]);
+	});
+
 	test("shows them when not asked to hide them", () => {
 		const rows = pathsShown(WITH_TESTS, {
 			expandedKeys: new Set(["src", "tests"]),

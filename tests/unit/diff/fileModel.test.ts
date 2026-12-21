@@ -17,24 +17,27 @@ function untouched(n: number, from: number): string[] {
 }
 
 // Three differences with folds between them: a replacement (lines 10–13), an addition (34–35) and a removal (56).
-const FILE = parseFile(PATH, {
-	isDiff: true,
-	data: [
-		"--- from/index.js",
-		"+++ to/index.js",
-		...untouched(10, 1),
-		"- one",
-		"+ ONE",
-		"- two",
-		"+ TWO",
-		...untouched(20, 11),
-		"+ added",
-		"+ added again",
-		...untouched(20, 31),
-		"- gone",
-		...untouched(10, 51),
-	].join("\n"),
-});
+const FILE = parseFile(
+	{ path: PATH },
+	{
+		isDiff: true,
+		data: [
+			"--- from/index.js",
+			"+++ to/index.js",
+			...untouched(10, 1),
+			"- one",
+			"+ ONE",
+			"- two",
+			"+ TWO",
+			...untouched(20, 11),
+			"+ added",
+			"+ added again",
+			...untouched(20, 31),
+			"- gone",
+			...untouched(10, 51),
+		].join("\n"),
+	},
+);
 
 const DIFFERENCES = [10, 34, 56];
 const [REPLACED = 0] = DIFFERENCES;
@@ -116,7 +119,7 @@ describe("stepping through the differences", () => {
 
 	test("a file nothing happened to has nothing to count or step to", () => {
 		const unchanged = fileModel(
-			parseFile("README.md", { isDiff: false, data: "one\ntwo" }),
+			parseFile({ path: "README.md" }, { isDiff: false, data: "one\ntwo" }),
 			FOLDED,
 			false,
 		);
@@ -193,7 +196,7 @@ describe("parseFile, telling test files apart", () => {
 
 	test("marks a test file once, for every view of it", () => {
 		const model = fileModel(
-			parseFile("test/parse.js", UNCHANGED),
+			parseFile({ path: "test/parse.js" }, UNCHANGED),
 			FOLDED,
 			true,
 		);
@@ -202,6 +205,12 @@ describe("parseFile, telling test files apart", () => {
 	});
 
 	test("leaves product code unmarked", () => {
-		expect(parseFile("lib/parse.js", UNCHANGED).isTest).toBe(false);
+		expect(parseFile({ path: "lib/parse.js" }, UNCHANGED).isTest).toBe(false);
+	});
+
+	test("marks a file the engine found to be all test code", () => {
+		const file = { path: "src/checks.rs", testOnly: true };
+
+		expect(parseFile(file, UNCHANGED).isTest).toBe(true);
 	});
 });
