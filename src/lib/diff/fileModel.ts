@@ -38,6 +38,11 @@ export interface FileModel extends ParsedFile {
 	markers(spans: readonly RowSpan[]): Marker[];
 }
 
+export interface RowLayout {
+	split: boolean;
+	hideTests: boolean;
+}
+
 export function parseFile(file: JudgedFile, diff: FileDiff): ParsedFile {
 	const { path } = file;
 	const lines = parseUnifiedDiff(diff);
@@ -54,9 +59,12 @@ export function parseFile(file: JudgedFile, diff: FileDiff): ParsedFile {
 export function fileModel(
 	file: ParsedFile,
 	view: FileView,
-	split: boolean,
+	{ split, hideTests }: RowLayout,
 ): FileModel {
-	const unified = computeVisibility(file.lines, view);
+	const unified = computeVisibility(file.lines, {
+		...view,
+		hideTests: hideTests && !file.isTest,
+	});
 	const rows = split ? pairSplitRows(unified) : unified;
 	const stops = differenceStops(rows);
 

@@ -107,6 +107,7 @@ function UploadPane({ workspace, chosen }: UploadPaneProps) {
 				onSelectFile={files.pickStreamFile}
 				onSelectLine={workspace.selectStreamLine}
 				split={viewer.split.value}
+				hideTests={workspace.reviewFilter.hideTests.value}
 				showSigns={viewer.signs.value}
 				autohideScrollbar={viewer.autohide.value}
 				highlightTheme={highlight.theme}

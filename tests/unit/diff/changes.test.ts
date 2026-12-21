@@ -21,6 +21,7 @@ const fold: DiffRow = {
 	start: 0,
 	end: 9,
 	count: 10,
+	hiddenTestLines: 0,
 	expanders: [],
 };
 
@@ -35,7 +36,7 @@ describe("rowChange", () => {
 		]);
 	});
 
-	test("a fold is never a change: it only ever holds untouched lines", () => {
+	test("a fold is never a change, even when it hides changed test lines", () => {
 		expect(rowChange(fold)).toBeNull();
 	});
 

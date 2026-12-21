@@ -122,7 +122,9 @@ test("marks a Rust file that is all test code, whatever its name", async ({
 	).toBeVisible();
 });
 
-test("tints the test code inside a Rust source file", async ({ page }) => {
+test("tints and folds the test code inside a Rust source file", async ({
+	page,
+}) => {
 	await page.addInitScript((key) => {
 		localStorage.setItem(key, "light");
 	}, THEME_SELECTION.key);
@@ -139,4 +141,11 @@ test("tints the test code inside a Rust source file", async ({ page }) => {
 		"background-color",
 		LIGHT_TEST_ADDED_SURFACE,
 	);
+
+	await setHideTests(page, true);
+
+	await expect(viewer.locator("tr[data-test-code]")).toHaveCount(0);
+	await expect(
+		viewer.getByTestId("fold").filter({ hasText: "changed in tests" }).first(),
+	).toBeVisible();
 });

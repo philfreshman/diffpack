@@ -111,3 +111,49 @@ describe("computeVisibility expanders on a fold", () => {
 		]);
 	});
 });
+
+describe("computeVisibility hiding test code", () => {
+	const PRODUCT_CHANGE = 10;
+	const FIRST_TEST = 12;
+	const LAST_TEST = 15;
+	const LINES: DiffLine[] = Array.from({ length: 31 }, (_, index) => {
+		if (index === PRODUCT_CHANGE) return removed(index + 1);
+		if (index >= FIRST_TEST && index <= LAST_TEST)
+			return { ...removed(index + 1), isTest: true };
+		return unchanged(index + 1);
+	});
+	const HIDING = { ...NOTHING_EXPANDED, hideTests: true };
+
+	function shownIndexes(view: Parameters<typeof computeVisibility>[1]) {
+		return computeVisibility(LINES, view).flatMap((row) =>
+			row.kind === "line" ? [row.index] : [],
+		);
+	}
+
+	test("folds changed test lines, even within a product change's context", () => {
+		expect(shownIndexes(HIDING)).toEqual([7, 8, 9, 10, 11]);
+	});
+
+	test("says how many changed test lines each fold holds", () => {
+		const hidden = computeVisibility(LINES, HIDING).flatMap((row) =>
+			row.kind === "collapsed" ? [row.hiddenTestLines] : [],
+		);
+
+		expect(hidden).toEqual([0, 4]);
+	});
+
+	test("shows them all when tests are not hidden", () => {
+		expect(shownIndexes(NOTHING_EXPANDED)).toEqual([
+			7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+		]);
+	});
+
+	test("still opens one by hand, and every one with expand all", () => {
+		expect(
+			shownIndexes({ ...HIDING, expanded: new Set([FIRST_TEST]) }),
+		).toContain(FIRST_TEST);
+		expect(shownIndexes({ ...HIDING, expandAll: true })).toHaveLength(
+			LINES.length,
+		);
+	});
+});
