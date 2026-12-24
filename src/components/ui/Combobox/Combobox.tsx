@@ -5,7 +5,7 @@ import { useComboboxRoot } from "./useComboboxRoot.ts";
 import popoverStyles from "#/components/ui/Popover/Popover.module.css";
 import styles from "./Combobox.module.css";
 
-export interface ComboboxProps<T> {
+interface ComboboxProps<T> {
 	label: string;
 	items: readonly T[];
 	inputValue: string;

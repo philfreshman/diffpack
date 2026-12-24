@@ -5,7 +5,7 @@ export interface TextRange {
 	end: number;
 }
 
-export interface InlineChange {
+interface InlineChange {
 	removed: TextRange;
 	added: TextRange;
 }

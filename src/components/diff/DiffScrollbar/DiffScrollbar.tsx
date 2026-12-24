@@ -6,16 +6,13 @@ import styles from "./DiffScrollbar.module.css";
 
 const NO_MARKERS: readonly Marker[] = [];
 
-export interface DiffScrollbarProps {
+interface DiffScrollbarProps {
 	scrollerRef: RefObject<HTMLElement | null>;
 	autohide: boolean;
 	markers?: readonly Marker[];
 }
 
-export interface FileScrollbarProps extends Omit<
-	DiffScrollbarProps,
-	"markers"
-> {
+interface FileScrollbarProps extends Omit<DiffScrollbarProps, "markers"> {
 	file: Pick<FileModel, "markers">;
 	/** Every row's span, estimated until drawn; not just the rendered items. */
 	spans: readonly RowSpan[];

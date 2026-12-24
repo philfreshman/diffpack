@@ -17,7 +17,7 @@ const LABELS: Record<ThemeSelection, string> = {
 	system: "Switch to light theme",
 };
 
-export type ThemeTogglePlacement = "floating" | "inline";
+type ThemeTogglePlacement = "floating" | "inline";
 
 export function ThemeToggle({
 	placement = "floating",

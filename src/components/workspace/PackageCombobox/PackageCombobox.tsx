@@ -23,7 +23,7 @@ const SHORTCUT = "/";
 
 export const PACKAGE_LABEL = "Package Name";
 
-export interface PackageComboboxProps {
+interface PackageComboboxProps {
 	adapter: RegistryAdapter;
 	selected: string;
 }

@@ -1,6 +1,6 @@
 import type { ResolvedTheme } from "#/lib/theme.ts";
 
-export interface HighlightTheme {
+interface HighlightTheme {
 	/** Persisted in the old app's spelling (inconsistent `base16/` prefix): do not change. */
 	value: string;
 	label: string;

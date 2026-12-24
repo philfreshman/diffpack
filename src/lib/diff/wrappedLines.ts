@@ -25,7 +25,7 @@ export function wrappedLineCount(text: string, columns: number): number {
 	return cursor.lines;
 }
 
-export interface RowLines {
+interface RowLines {
 	at(index: number): number;
 }
 

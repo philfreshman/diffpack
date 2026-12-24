@@ -12,7 +12,7 @@ const HUNK_HEADER = "@@";
 const REMOVED_SIGN = "-";
 const ADDED_SIGN = "+";
 
-export interface FixCommitClient {
+interface FixCommitClient {
 	files(commit: FixCommit, signal?: AbortSignal): Promise<CommitFile[]>;
 }
 

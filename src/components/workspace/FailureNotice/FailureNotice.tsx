@@ -4,7 +4,7 @@ import { ProxyLimitNotice } from "../ProxyLimitNotice/ProxyLimitNotice.tsx";
 import { ViewportCenter } from "../ViewportCenter/ViewportCenter.tsx";
 import styles from "./FailureNotice.module.css";
 
-export interface ShownFailure {
+interface ShownFailure {
 	message: string | null;
 	code?: FailureCode | null;
 	resetsAt?: string | null;

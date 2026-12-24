@@ -5,9 +5,9 @@ import { DownloadIcon, ExternalLinkIcon } from "#/components/ui/icons.tsx";
 import type { VersionLinkCopy } from "#/lib/registries/types.ts";
 import styles from "./VersionCombobox.module.css";
 
-export type VersionFieldAppearance = "field" | "bare";
+type VersionFieldAppearance = "field" | "bare";
 
-export interface VersionComboboxProps {
+interface VersionComboboxProps {
 	label: string;
 	versions: readonly string[];
 	value: string;

@@ -4,7 +4,7 @@ import type { RegistryAdapter } from "#/lib/registries/types.ts";
 // Shared so `list` keeps its identity and effects on it do not refire.
 const NONE: string[] = [];
 
-export interface Versions {
+interface Versions {
 	list: string[];
 	loading: boolean;
 	error: Error | null;

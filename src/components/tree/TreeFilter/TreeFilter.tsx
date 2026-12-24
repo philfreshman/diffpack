@@ -6,7 +6,7 @@ import { useKeyShortcut } from "#/components/ui/useKeyShortcut.ts";
 import { sidebar } from "#/lib/tree/sidebar.ts";
 import styles from "./TreeFilter.module.css";
 
-export interface TreeFilterProps {
+interface TreeFilterProps {
 	filter: string;
 	onFilterChange: (filter: string) => void;
 }

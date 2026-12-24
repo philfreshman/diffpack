@@ -5,7 +5,7 @@ import {
 	rowChange,
 } from "#/lib/diff/changes.ts";
 
-export interface Viewport {
+interface Viewport {
 	scrollTop: number;
 	scrollHeight: number;
 	clientHeight: number;

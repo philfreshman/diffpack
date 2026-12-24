@@ -28,7 +28,7 @@ const STRIP: readonly StripFace[] = [
 	...(FIRST_FACE ? [{ ...FIRST_FACE, key: "first-face-copy" }] : []),
 ];
 
-export interface RegistryRollerProps {
+interface RegistryRollerProps {
 	selected: RegistryAdapter;
 	rolling: boolean;
 	onChoose: (adapter: RegistryAdapter) => void;

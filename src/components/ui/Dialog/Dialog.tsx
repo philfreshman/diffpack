@@ -4,7 +4,7 @@ import { IconButton } from "../IconButton/IconButton.tsx";
 import { CloseIcon } from "../icons.tsx";
 import styles from "./Dialog.module.css";
 
-export interface DialogProps {
+interface DialogProps {
 	open: boolean;
 	onClose: () => void;
 	title: string;

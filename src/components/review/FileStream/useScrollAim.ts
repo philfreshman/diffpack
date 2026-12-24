@@ -6,7 +6,7 @@ import { cardAt, usePinnedCard } from "./usePinnedCard.ts";
 const USER_SCROLL_EVENTS = ["wheel", "touchstart", "pointerdown"] as const;
 const SMOOTH_REACH_IN_VIEWPORTS = 2;
 
-export interface ScrollAim {
+interface ScrollAim {
 	aimedIndexRef: RefObject<number | null>;
 	scrollToIndex: (index: number, behavior: ScrollBehavior) => void;
 	scrollToTop: (behavior: ScrollBehavior) => void;
