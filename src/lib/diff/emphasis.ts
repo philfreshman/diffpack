@@ -3,7 +3,7 @@ import type { HighlightAppearance } from "#/lib/diff/highlightThemes.ts";
 
 export type ChangeSide = "added" | "removed" | "test-added";
 
-export interface EmphasisInput {
+interface EmphasisInput {
 	side: ChangeSide;
 	hints: readonly Rgb[];
 	surface: Rgb;

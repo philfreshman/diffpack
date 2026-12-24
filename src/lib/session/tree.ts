@@ -22,7 +22,7 @@ export function changedFiles(tree: DiffFileEntry | null): DiffFileEntry[] {
 	return flattenFiles(tree).filter((entry) => entry.status !== "unchanged");
 }
 
-export interface ReviewOptions {
+interface ReviewOptions {
 	hideTests: boolean;
 	openPath: string;
 }

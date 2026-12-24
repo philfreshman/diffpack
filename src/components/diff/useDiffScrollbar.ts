@@ -9,7 +9,7 @@ import {
 
 const HIDE_DELAY = 600;
 
-export interface DiffScrollbar {
+interface DiffScrollbar {
 	/** `null` while the file fits on screen. */
 	thumb: Thumb | null;
 	shown: boolean;

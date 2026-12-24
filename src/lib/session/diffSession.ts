@@ -20,7 +20,7 @@ import {
 } from "./buildProgress.ts";
 import { findFile } from "./tree.ts";
 
-export type SessionStatus = "idle" | "loading" | "ready" | "error";
+type SessionStatus = "idle" | "loading" | "ready" | "error";
 
 interface ShownFailure {
 	error: string | null;

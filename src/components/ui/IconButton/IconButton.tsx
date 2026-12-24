@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import styles from "./IconButton.module.css";
 
 /** `className` is for placement, not restyling; it is appended so it wins ties. */
-export interface IconButtonProps extends ComponentPropsWithoutRef<"button"> {
+interface IconButtonProps extends ComponentPropsWithoutRef<"button"> {
 	"aria-label": string;
 }
 

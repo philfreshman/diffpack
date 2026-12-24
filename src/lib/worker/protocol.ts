@@ -111,9 +111,7 @@ type FailedResponse = { id: number; ok: false; error: string } & Omit<
 	"message"
 >;
 
-export type WorkerResponse =
-	| { id: number; ok: true; data: unknown }
-	| FailedResponse;
+type WorkerResponse = { id: number; ok: true; data: unknown } | FailedResponse;
 
 export type ArchiveSide = "from" | "to";
 
@@ -122,7 +120,7 @@ export interface ArchiveFetched {
 	failure: Failure | null;
 }
 
-export interface WorkerProgress {
+interface WorkerProgress {
 	id: number;
 	fetched: ArchiveFetched;
 }

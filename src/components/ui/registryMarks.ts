@@ -1,6 +1,6 @@
 import type { RegistryId } from "#/lib/registries/types.ts";
 
-export interface MarkLayer {
+interface MarkLayer {
 	d: string;
 	tone?: "secondary";
 }

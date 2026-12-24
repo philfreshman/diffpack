@@ -19,7 +19,7 @@ const AWAY_FROM_EDGE: Record<TreePosition, FoldOutSide> = {
 	right: "left",
 };
 
-export interface TreeMenuProps {
+interface TreeMenuProps {
 	onlyModified: boolean;
 	onOnlyModifiedChange: (onlyModified: boolean) => void;
 	lineCounts: boolean;

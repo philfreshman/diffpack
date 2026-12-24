@@ -1,6 +1,6 @@
 import type { TreeRow } from "./visibility.ts";
 
-export type TreeCommand =
+type TreeCommand =
 	| { kind: "focus"; index: number }
 	| { kind: "activate"; index: number }
 	| { kind: "toggle"; index: number; expanded: boolean };

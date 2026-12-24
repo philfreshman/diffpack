@@ -3,7 +3,7 @@ import type { ArchiveFetched } from "#/lib/worker/protocol.ts";
 
 export type StepState = "waiting" | "running" | "done" | "failed";
 
-export interface StepProgress {
+interface StepProgress {
 	state: StepState;
 	failure: Failure | null;
 }
@@ -14,7 +14,7 @@ export interface BuildProgress {
 	diff: StepProgress;
 }
 
-export type StepName = keyof BuildProgress;
+type StepName = keyof BuildProgress;
 
 export interface StepFailure {
 	step: StepName;
