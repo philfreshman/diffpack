@@ -6,7 +6,7 @@ function prefersReducedMotion(): boolean {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export interface Roll {
+interface Roll {
 	step: number;
 	snapping: boolean;
 	finishStep: () => void;

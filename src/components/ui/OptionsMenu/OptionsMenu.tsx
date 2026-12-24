@@ -31,7 +31,7 @@ type CloseMenuThen = (then: () => void) => void;
 
 const CloseMenuThenContext = createContext<CloseMenuThen>((then) => then());
 
-export interface OptionsMenuProps {
+interface OptionsMenuProps {
 	label: string;
 	icon: ReactNode;
 	triggerClassName?: string;

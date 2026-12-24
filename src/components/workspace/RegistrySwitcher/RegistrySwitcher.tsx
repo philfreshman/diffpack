@@ -15,7 +15,7 @@ export interface SwitcherChoice {
 
 const CHOICES: readonly SwitcherChoice[] = [...registryAdapters, CUSTOM_SOURCE];
 
-export interface RegistrySwitcherProps {
+interface RegistrySwitcherProps {
 	selected: SwitcherChoice;
 	leading?: ReactNode;
 }

@@ -15,7 +15,7 @@ import { usePanelResize } from "./usePanelResize.ts";
 import { useTreeRows } from "./useTreeRows.ts";
 import styles from "./TreePanel.module.css";
 
-export interface TreePanelProps {
+interface TreePanelProps {
 	tree: DiffFileEntry | null;
 	comparison: string;
 	selectedPath: string;

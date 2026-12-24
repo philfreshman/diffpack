@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./Band.module.css";
 
-export interface BandProps {
+interface BandProps {
 	id?: string;
 	label?: string;
 	title?: ReactNode;

@@ -2,7 +2,7 @@ import type { RegistryAdapter } from "#/lib/registries/types.ts";
 import { SITE_NAME, siteUrl } from "./site.ts";
 import { buildPath, type DiffSlug } from "./slug.ts";
 
-export interface DocumentMeta {
+interface DocumentMeta {
 	title: string;
 	description: string;
 }

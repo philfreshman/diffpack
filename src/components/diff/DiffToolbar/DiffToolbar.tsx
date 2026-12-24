@@ -17,7 +17,7 @@ import {
 import type { FileLayout } from "#/lib/review/fileStream.ts";
 import styles from "./DiffToolbar.module.css";
 
-export interface DiffToolbarProps {
+interface DiffToolbarProps {
 	/** `""` when no file is open. */
 	path: string;
 	fileIndex: number;
