@@ -11,7 +11,7 @@ const QUERY_URL = `${OSV_API_ORIGIN}/v1/query`;
 const MAX_PAGES = 20;
 const TOO_MANY_PAGES = `OSV.dev: more than ${MAX_PAGES} pages of results`;
 
-export interface OsvClient {
+interface OsvClient {
 	query(
 		registry: RegistryId,
 		name: string,

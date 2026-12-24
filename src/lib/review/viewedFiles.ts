@@ -1,6 +1,6 @@
 import type { DiffRequest } from "#/lib/worker/protocol.ts";
 
-export interface ReviewedComparison {
+interface ReviewedComparison {
 	id: string;
 	paths: readonly string[];
 }

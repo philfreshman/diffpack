@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import popoverStyles from "#/components/ui/Popover/Popover.module.css";
 import styles from "./Menu.module.css";
 
-export interface MenuProps {
+interface MenuProps {
 	label: string;
 	trigger: ReactNode;
 	triggerClassName?: string;

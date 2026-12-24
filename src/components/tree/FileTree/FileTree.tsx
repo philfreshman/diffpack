@@ -16,7 +16,7 @@ import type { DiffFileEntry, DiffStatus } from "#/lib/worker/protocol.ts";
 import { useTreeNavigation } from "./useTreeNavigation.ts";
 import styles from "./FileTree.module.css";
 
-export interface FileTreeProps {
+interface FileTreeProps {
 	rows: readonly TreeRow[];
 	selectedPath: string;
 	viewedPaths?: ReadonlySet<string>;

@@ -17,7 +17,7 @@ function useDebouncedValue<T>(value: T, delay: number): T {
 	return debounced;
 }
 
-export interface PackageSearch {
+interface PackageSearch {
 	results: SearchResult[];
 	loading: boolean;
 	searching: boolean;

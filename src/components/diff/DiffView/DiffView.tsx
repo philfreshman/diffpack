@@ -24,7 +24,7 @@ import {
 import { useScrollMemory } from "./useScrollMemory.ts";
 import styles from "./DiffView.module.css";
 
-export interface DiffViewProps {
+interface DiffViewProps {
 	file: FileModelControls;
 	header: ReactNode;
 	folded: boolean;

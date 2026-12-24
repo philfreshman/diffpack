@@ -17,7 +17,7 @@ import {
 import type { OpenFile } from "#/lib/session/diffSession.ts";
 import { type ShownFile, shownFile } from "#/lib/session/shownFile.ts";
 
-export interface DiffViewHandle {
+interface DiffViewHandle {
 	topRow: () => number;
 	scrollToRow: (index: number) => void;
 }

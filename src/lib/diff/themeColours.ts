@@ -1,6 +1,6 @@
 import type { Rgb } from "#/lib/diff/colour.ts";
 
-export interface ThemeColours {
+interface ThemeColours {
 	background: Rgb;
 	text: Rgb[];
 	addition: Rgb[];
