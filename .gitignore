@@ -49,3 +49,10 @@ fallow-results.json
 
 # Third-party checkouts for local benchmarking (not part of the build)
 vendor/
+
+# Claude Code: local files stay out, the shared rules and settings go in. The
+# first line is for people who ignore the folder in all their repositories.
+!.claude/
+.claude/*
+!.claude/rules/
+!.claude/settings.json
