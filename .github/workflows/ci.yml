@@ -51,6 +51,9 @@ jobs:
     name: conventional commits
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,6 +70,20 @@ jobs:
             echo "$bad"
             exit 1
           fi
+
+      - name: Check that no commit credits Claude
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: scripts/check-attribution.sh commits "$BASE" "$HEAD"
+
+      - name: Check that the pull request does not credit Claude
+        if: ${{ github.event.pull_request.user.login != 'renovate[bot]' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: scripts/check-attribution.sh pull-request "$NUMBER" "$BRANCH"
 
   # Everything that needs no browser, so a broken type or a failing unit test
   # is red in well under a minute rather than behind a Chromium download and

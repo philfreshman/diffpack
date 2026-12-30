@@ -164,7 +164,7 @@ five jobs — none of which needs a Rust toolchain, since the engine arrives pre
 
 | Job | Runs | Needs |
 | :--- | :--- | :--- |
-| `conventional commits` | fails on a commit in the PR whose message is not a Conventional Commit | git, PRs only |
+| `conventional commits` | fails on a commit in the PR whose message is not a Conventional Commit, and on a commit, description or branch name that credits Claude | git, PRs only |
 | `typecheck, lint, unit tests` | `typecheck`, `lint`, `format:check`, `test`, `check:badge`, `check:coverage-badge` | bun only |
 | `end-to-end` | `test:e2e` | bun + Chromium |
 | `fallow audit (PR gate)` | `fallow audit --gate new-only`, `fallow security --gate newly-reachable`, `check:coverage-gaps`, SARIF upload | bun, PRs only |

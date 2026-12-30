@@ -378,6 +378,8 @@ server function).
   header, a blank line, and a brief body saying why; the longer explanation goes in the PR
   description.
 - Commits and PRs carry no AI attribution: no `Co-Authored-By` trailer, no "Generated with" line.
+  The `commit-msg` hook and the `conventional commits` CI job reject it, and branches named `claude/…`
+  too (`scripts/check-attribution.sh`).
 - After a PR merges: switch to `development`, pull, then delete the merged local branch and its
   worktree.
 - Write commit messages, PR descriptions and docs in plain, direct language. When a technical term
