@@ -9,6 +9,27 @@ const SAMPLE_CHARS = 20_000;
 // sampled whole froze the page for ~20s.
 const SAMPLE_LINE_CHARS = 400;
 
+const DETECTABLE_LANGUAGES = [
+	"bash",
+	"css",
+	"diff",
+	"dockerfile",
+	"go",
+	"ini",
+	"javascript",
+	"json",
+	"makefile",
+	"markdown",
+	"perl",
+	"php",
+	"python",
+	"ruby",
+	"rust",
+	"typescript",
+	"xml",
+	"yaml",
+];
+
 // Extension first: guessing from a diff, with both versions interleaved,
 // misreads files (express's `package.json` comes out as Perl).
 export function detectLanguage(path: string, lines: DiffLine[]): string | null {
@@ -18,7 +39,7 @@ export function detectLanguage(path: string, lines: DiffLine[]): string | null {
 	const sample = detectionSample(lines);
 	if (!sample) return null;
 
-	return hljs.highlightAuto(sample).language ?? null;
+	return hljs.highlightAuto(sample, DETECTABLE_LANGUAGES).language ?? null;
 }
 
 function languageFromPath(path: string): string | null {
