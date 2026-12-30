@@ -17,7 +17,7 @@ export type Fetcher = (
 	init?: RequestInit,
 ) => Promise<Response>;
 
-export interface RegistryCapabilities {
+interface RegistryCapabilities {
 	searchPlaceholder: string;
 }
 

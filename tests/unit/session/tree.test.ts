@@ -138,6 +138,17 @@ describe("filesToReview", () => {
 		).toEqual(["router.go"]);
 	});
 
+	test("leave out a file the engine found to be all test code", () => {
+		const naive: DiffFileEntry = {
+			path: "src/naive.rs",
+			type: "file",
+			status: "modified",
+			testOnly: true,
+		};
+
+		expect(filesToReview(naive, { hideTests: true, openPath: "" })).toEqual([]);
+	});
+
 	test("keep a hidden test in its place while it is the open file", () => {
 		expect(
 			pathsOf(

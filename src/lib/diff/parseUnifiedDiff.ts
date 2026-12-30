@@ -5,6 +5,7 @@ export interface DiffLine {
 	content: string;
 	oldNumber: number | null;
 	newNumber: number | null;
+	isTest?: boolean;
 }
 
 export function parseUnifiedDiff(file: FileDiff): DiffLine[] {
@@ -49,7 +50,18 @@ export function parseUnifiedDiff(file: FileDiff): DiffLine[] {
 		}
 	}
 
+	markTestLines(lines, file.testLines ?? []);
 	return lines;
+}
+
+function markTestLines(
+	lines: readonly DiffLine[],
+	testLines: readonly number[],
+): void {
+	for (const index of testLines) {
+		const line = lines[index];
+		if (line) line.isTest = true;
+	}
 }
 
 function isHeader(raw: string): boolean {

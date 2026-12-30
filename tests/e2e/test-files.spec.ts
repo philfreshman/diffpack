@@ -99,3 +99,92 @@ test("hide tests takes them out of the tree and the all-files list, and is remem
 		cards(page).and(page.locator(`[data-path="${TEST_FILE}"]`)),
 	).toHaveCount(1);
 });
+
+const BASE64 = "/crates/base64/0.21.7/0.22.0";
+const RUST_TEST_ONLY_FILE = "src/engine/naive.rs";
+const RUST_SOURCE_FILE = "src/lib.rs";
+const HEX = "/crates/hex/0.4.2/0.4.3";
+
+test("marks a Rust file that is all test code, whatever its name", async ({
+	page,
+}) => {
+	await ready(page, `${BASE64}/${RUST_TEST_ONLY_FILE}`);
+	const viewer = page.getByTestId("diff-view");
+	await expect(viewer).toHaveAttribute(
+		"data-path",
+		RUST_TEST_ONLY_FILE,
+		ENGINE,
+	);
+
+	await expect(viewer).toHaveAttribute("data-test-file");
+	await expect(
+		treeFile(page, RUST_TEST_ONLY_FILE).getByTestId("test-mark"),
+	).toBeVisible();
+});
+
+test("tints and folds the test code inside a Rust source file", async ({
+	page,
+}) => {
+	await page.addInitScript((key) => {
+		localStorage.setItem(key, "light");
+	}, THEME_SELECTION.key);
+	await ready(page, `${HEX}/${RUST_SOURCE_FILE}`);
+	const viewer = page.getByTestId("diff-view");
+	await expect(viewer).toHaveAttribute("data-path", RUST_SOURCE_FILE, ENGINE);
+	await expect(viewer).not.toHaveAttribute("data-test-file");
+
+	await page.getByTestId("diff-scroller").evaluate((scroller) => {
+		scroller.scrollTop = scroller.scrollHeight;
+	});
+	const addedTestRow = viewer.locator("tr[data-test-code][data-type='added']");
+	await expect(addedTestRow.first()).toHaveCSS(
+		"background-color",
+		LIGHT_TEST_ADDED_SURFACE,
+	);
+
+	await setHideTests(page, true);
+
+	await expect(viewer.locator("tr[data-test-code]")).toHaveCount(0);
+	await expect(
+		viewer.getByTestId("fold").filter({ hasText: "changed in tests" }).first(),
+	).toBeVisible();
+});
+
+const MAESTS = "/npm/maests/2.8.5/2.8.6";
+const IN_SOURCE_TEST_FILE = "src/rewrite-code.ts";
+const ADDED_TEST_LINE = 'it("rewrite runScript", () => {';
+const ADDED_PRODUCT_LINE = "export const rewriteCode = async (fullFlowPath";
+const TALL_ENOUGH_TO_RENDER_EVERY_ROW = { width: 1280, height: 6000 };
+
+test("tints and folds the Vitest blocks inside a TypeScript source file", async ({
+	page,
+}) => {
+	await page.setViewportSize(TALL_ENOUGH_TO_RENDER_EVERY_ROW);
+	await page.addInitScript((key) => {
+		localStorage.setItem(key, "light");
+	}, THEME_SELECTION.key);
+	await ready(page, `${MAESTS}/${IN_SOURCE_TEST_FILE}`);
+	const viewer = page.getByTestId("diff-view");
+	await expect(viewer).toHaveAttribute(
+		"data-path",
+		IN_SOURCE_TEST_FILE,
+		ENGINE,
+	);
+	await expect(viewer).not.toHaveAttribute("data-test-file");
+
+	const addedRows = viewer.locator("tr[data-type='added']");
+	const testRow = addedRows.filter({ hasText: ADDED_TEST_LINE });
+	const productRow = addedRows.filter({ hasText: ADDED_PRODUCT_LINE });
+	await expect(testRow).toHaveAttribute("data-test-code");
+	await expect(testRow).toHaveCSS("background-color", LIGHT_TEST_ADDED_SURFACE);
+	await expect(productRow).toBeVisible();
+	await expect(productRow).not.toHaveAttribute("data-test-code");
+
+	await setHideTests(page, true);
+
+	await expect(viewer.locator("tr[data-test-code]")).toHaveCount(0);
+	await expect(
+		viewer.getByTestId("fold").filter({ hasText: "changed in tests" }).first(),
+	).toBeVisible();
+	await expect(productRow).toBeVisible();
+});

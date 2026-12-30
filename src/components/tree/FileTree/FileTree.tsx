@@ -10,13 +10,13 @@ import {
 	FolderIcon,
 	FolderOpenIcon,
 } from "#/components/ui/icons.tsx";
-import { isTestFile } from "#/lib/files/testFiles.ts";
+import { isTestEntry } from "#/lib/files/testFiles.ts";
 import { rowKey, type TreeRow } from "#/lib/tree/visibility.ts";
 import type { DiffFileEntry, DiffStatus } from "#/lib/worker/protocol.ts";
 import { useTreeNavigation } from "./useTreeNavigation.ts";
 import styles from "./FileTree.module.css";
 
-export interface FileTreeProps {
+interface FileTreeProps {
 	rows: readonly TreeRow[];
 	selectedPath: string;
 	viewedPaths?: ReadonlySet<string>;
@@ -73,7 +73,7 @@ function isSelected(row: TreeRow, selectedPath: string): boolean {
 }
 
 function isTestRow({ entry }: TreeRow): boolean {
-	return entry.type === "file" && isTestFile(entry.path);
+	return entry.type === "file" && isTestEntry(entry);
 }
 
 function isViewed(row: TreeRow, viewedPaths: ReadonlySet<string>): boolean {

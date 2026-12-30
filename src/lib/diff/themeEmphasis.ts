@@ -10,7 +10,7 @@ import type { HighlightAppearance } from "#/lib/diff/highlightThemes.ts";
 import { readThemeColours } from "#/lib/diff/themeColours.ts";
 import { THEME_EMPHASIS } from "#/lib/diff/themeEmphasis.gen.ts";
 
-export type EmphasisPair = Record<ChangeSide, string>;
+type EmphasisPair = Record<ChangeSide, string>;
 
 const EMPHASIS_PROPERTIES: Record<ChangeSide, string> = {
 	added: "--color-added-emphasis",

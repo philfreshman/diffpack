@@ -149,6 +149,9 @@ test("the summary names the advisories an update fixes and those it keeps", asyn
 test("says so when neither version has a known vulnerability", async ({
 	page,
 }) => {
+	await page.route("https://api.osv.dev/**", (route) =>
+		route.fulfill({ json: {} }),
+	);
 	await page.goto(NODE);
 	await ready(page);
 

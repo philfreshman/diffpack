@@ -31,6 +31,7 @@ interface StreamProps {
 	onSelectFile: (path: string) => void;
 	onSelectLine: (path: string, anchor: LineAnchor) => void;
 	split: boolean;
+	hideTests: boolean;
 	showSigns: boolean;
 	autohideScrollbar: boolean;
 	highlightTheme: string | null;
@@ -52,6 +53,7 @@ function ComparisonStream({
 	onSelectFile,
 	onSelectLine,
 	split,
+	hideTests,
 	showSigns,
 	autohideScrollbar,
 	highlightTheme,
@@ -82,7 +84,7 @@ function ComparisonStream({
 				<div className={styles.content} ref={contentRef}>
 					<StreamCards
 						cardsRef={cardsRef}
-						display={{ split, showSigns, highlightTheme }}
+						display={{ split, hideTests, showSigns, highlightTheme }}
 						files={files}
 						layout={{ scrollerRef, contentRef }}
 						onCollapse={navigation.keepPlace}

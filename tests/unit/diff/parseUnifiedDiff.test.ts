@@ -86,3 +86,27 @@ describe("parseUnifiedDiff reading markers", () => {
 		]);
 	});
 });
+
+describe("parseUnifiedDiff marking test code", () => {
+	test("marks the rows the engine names, counted after the header", () => {
+		const lines = parseUnifiedDiff({
+			isDiff: true,
+			data: [
+				"--- from/lib.rs",
+				"+++ to/lib.rs",
+				"  fn a() {}",
+				"- fn b() {}",
+				"+ #[test]",
+				"+ fn checks() {}",
+			].join("\n"),
+			testLines: [2, 3],
+		});
+
+		expect(lines.map((line) => line.isTest === true)).toEqual([
+			false,
+			false,
+			true,
+			true,
+		]);
+	});
+});
