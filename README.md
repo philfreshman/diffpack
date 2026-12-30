@@ -117,7 +117,7 @@ consumes it and never builds it:
 | change what you see | a PR here |
 | change how a diff is computed | a PR in **diffpack-engine** |
 | try an engine change before releasing it | `DIFFPACK_ENGINE_LOCAL=../diffpack-engine/pkg bun run dev` |
-| ship an engine change | tag `v*` there, then bump the version here |
+| ship an engine change | bump `version` in `Cargo.toml` and merge `development` into `main` there, then bump the version here |
 
 Nothing here compiles Rust — not `dev`, not `build`, not CI, not the Vercel deploy. The cost of
 that is a seam: an engine change is not proved against the app until its version moves in
