@@ -37,7 +37,7 @@ describe("detectLanguage", () => {
 test("decides from the head of the file, not the whole of it", () => {
 	// Sampling keeps a long file cheap; reading all of this one would answer "css".
 	const lines = unchanged(
-		...Array.from({ length: 200 }, (_, index) => `\t"key${index}": 1,`),
+		...Array.from({ length: 200 }, (_, index) => `\t"key${index}": "value",`),
 		...Array.from({ length: 4000 }, () => "a { color: red; }"),
 	);
 
@@ -47,7 +47,7 @@ test("decides from the head of the file, not the whole of it", () => {
 test("reads the head of a line rather than the whole of it", () => {
 	// A minified file is one huge line, and `highlightAuto` over all of it freezes the page.
 	const head = ".button { color: red; padding: 4px; } ".repeat(11);
-	const tail = '{"name":"node","version":"26.7.0"},'.repeat(12_000);
+	const tail = 'const name = require("node");'.repeat(12_000);
 
 	expect(detectLanguage(".eslintcache", unchanged(head + tail))).toBe("css");
 });
