@@ -37,6 +37,10 @@ export default defineConfig({
 		},
 		rules: {
 			"jsx-a11y/control-has-associated-label": "off",
+			"jsx-a11y/no-noninteractive-tabindex": [
+				"error",
+				{ roles: ["tabpanel", "separator"] },
+			],
 			"jsx-a11y/prefer-tag-over-role": "off",
 			"react/button-has-type": "error",
 			"react/no-array-index-key": "error",
