@@ -251,7 +251,7 @@ From the engine's text to rows on screen, all pure functions in `src/lib/diff/`:
    `--- from/` / `+++ to/` headers are dropped. The rows the engine lists in `testLines` (Rust test
    code) are marked `isTest`, which tints an added line blue.
 2. **`parseFile`** (`fileModel.ts`): lines plus the language, decided once per file, from the
-   extension first and a sampled `highlightAuto` otherwise.
+   extension first and otherwise a sampled `highlightAuto` over `DETECTABLE_LANGUAGES`.
 3. **`computeVisibility`**: lines plus the reader's `DiffView` (lines opened by hand,
    expand-all) → `DiffRow[]`: changes, 3 lines of context, and a `collapsed` fold for every
    other run. Each fold carries its `Expander`s and their ranges, so the button does no arithmetic.
