@@ -58,10 +58,10 @@
 		"nitro": "3.0.261103-rc",
 		"oxc-transform-react": "0.158.0",
 		"typescript": "7.0.2",
-		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-		"vite-plus": "1.9.0"
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+		"vite-plus": "1.12.0"
 	},
 	"overrides": {
-		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
 	}
 }
